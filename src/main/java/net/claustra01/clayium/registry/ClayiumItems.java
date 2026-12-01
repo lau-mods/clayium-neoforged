@@ -93,12 +93,12 @@ public final class ClayiumItems {
         CMaterials.bind(CMaterials.DENSE_CLAY, CShape.BLOCK, () -> ClayiumItems.byPath("dense_clay").get());
         CMaterials.bind(CMaterials.IND_CLAY, CShape.BLOCK, () -> ClayiumItems.byPath("industrial_clay").get());
         CMaterials.bind(CMaterials.ADVIND_CLAY, CShape.BLOCK, () -> ClayiumItems.byPath("advanced_industrial_clay").get());
-        CMaterials.bind(CMaterials.OCTUPLE_CLAY, CShape.BLOCK, () -> ClayiumItems.byPath("octuple_energetic_clay").get());
+        CMaterials.bind(CMaterials.OCTUPLE_CLAY, CShape.BLOCK, () -> ClayiumItems.byPath("octuple_compressed_energetic_clay").get());
         for (String path : ClayiumBlocks.all().keySet()) {
             if (path.endsWith("_block")) {
                 String prefix = path.substring(0, path.length() - "_block".length());
                 CMaterials.byName().values().stream()
-                        .filter(m -> m.idPrefix().equals(prefix))
+                        .filter(m -> m != CMaterials.OCTUPLE_CLAY && m.idPrefix().equals(prefix))
                         .findFirst()
                         .ifPresent(mat -> CMaterials.bind(mat, CShape.BLOCK, () -> ClayiumItems.byPath(path).get()));
             }

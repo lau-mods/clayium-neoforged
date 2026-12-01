@@ -151,6 +151,10 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
         return this.chestContainer != null;
     }
 
+    public int getResultSlotIndex() {
+        return this.resultSlotIndex;
+    }
+
     private void updateCraftingResult() {
         if (this.level == null) {
             return;

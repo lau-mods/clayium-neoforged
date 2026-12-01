@@ -1,11 +1,13 @@
 package net.claustra01.clayium.blockentity;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup.PermutationMatch;
+import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -85,7 +87,13 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
         if (this.overrideRecipesForTest != null) {
             return this.overrideRecipesForTest;
         }
-        return ClayMachineRecipeLookup.recipesForCategory(this.level, this.recipeCategoryId);
+        List<ClayMachineRecipe> base = ClayMachineRecipeLookup.recipesForCategory(this.level, this.recipeCategoryId);
+        if ("fluid_transfer_machine".equals(this.recipeCategoryId)) {
+            List<ClayMachineRecipe> combined = new ArrayList<>(base);
+            combined.addAll(FluidTransferMachineRecipes.buildDisplayRecipes());
+            return combined;
+        }
+        return base;
     }
 
     protected boolean canCraftOutputs(ClayMachineRecipe recipe) {
@@ -106,13 +114,19 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
     protected PermutationMatch findCurrentMatch(boolean fromBuffers) {
         int a = fromBuffers ? 4 : 0;
         int b = fromBuffers ? 5 : 1;
-        return ClayMachineRecipeLookup.findBestTwoInput(
+        ItemStack stackA = getStack(a);
+        ItemStack stackB = getStack(b);
+        PermutationMatch match = ClayMachineRecipeLookup.findBestTwoInput(
                 getAvailableRecipes(),
-                getStack(a),
-                getStack(b),
+                stackA,
+                stackB,
                 getRecipeTier(),
                 this::canCraftOutputs
         );
+        if (match == null && "fluid_transfer_machine".equals(this.recipeCategoryId)) {
+            return FluidTransferMachineRecipes.findDynamicMatch(stackA, stackB, getRecipeTier(), this::canCraftOutputs);
+        }
+        return match;
     }
 
     @Override

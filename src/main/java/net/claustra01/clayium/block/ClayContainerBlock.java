@@ -373,14 +373,18 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
                 ? Component.literal(container.getCustomName())
                 : container.getBlockState().getBlock().getName();
 
-        if (container instanceof net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity) {
+        if (container instanceof net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity machine) {
+            String catId = machine instanceof ChemicalMetalSeparatorBlockEntity
+                    ? "chemical_metal_separator"
+                    : machine.getRecipeCategoryId();
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new ProcessingMachineMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new ProcessingMachineMenu(id, inv, targetPos, interactionPos, catId),
                             title),
                     buf -> {
                         buf.writeBlockPos(targetPos);
                         buf.writeBlockPos(interactionPos);
+                        buf.writeUtf(catId);
                     });
             return true;
         }

@@ -1,6 +1,7 @@
 package net.claustra01.clayium.registry;
 
 import net.claustra01.clayium.ClayiumMod;
+import net.claustra01.clayium.item.FluidCapsuleFluidHandler;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -75,6 +76,21 @@ public final class ClayiumCapabilities {
                 ClayiumBlockEntities.CLAY_INTERFACE.get(),
                 (be, side) -> be.getDelegatedFluidHandler(side)
         );
+
+        String[] capsulePaths = {
+                "fluid_capsule_1000",
+                "fluid_capsule_125",
+                "fluid_capsule_25",
+                "fluid_capsule_5",
+                "fluid_capsule_1"
+        };
+        for (String path : capsulePaths) {
+            event.registerItem(
+                    Capabilities.FluidHandler.ITEM,
+                    (stack, ctx) -> new FluidCapsuleFluidHandler(stack),
+                    ClayiumItems.byPath(path).get()
+            );
+        }
     }
 
     private static <T extends net.claustra01.clayium.blockentity.ClayContainerBlockEntity> void registerContainerItemHandler(

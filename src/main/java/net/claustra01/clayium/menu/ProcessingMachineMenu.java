@@ -12,8 +12,10 @@ import net.claustra01.clayium.blockentity.ChemicalMetalSeparatorBlockEntity;
 import net.claustra01.clayium.blockentity.ChemicalReactorBlockEntity;
 import net.claustra01.clayium.blockentity.PANDuplicatorBlockEntity;
 import net.claustra01.clayium.blockentity.ReactorBlockEntity;
+import net.claustra01.clayium.item.FluidCapsuleItem;
 import net.claustra01.clayium.network.IClayButtonMenu;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
+import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumMenus;
 import net.minecraft.core.BlockPos;
@@ -46,19 +48,36 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     private final int layoutKind;
     private final int resultSlotNum;
     private final int progressMode;
+    private final String recipeCategoryId;
 
     private final ContainerData syncedData;
     private final int[] clientSynced = new int[27];
 
     public ProcessingMachineMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos(), buf.readableBytes() > 0 ? buf.readUtf() : "");
     }
 
     public ProcessingMachineMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+        this(containerId, playerInv, targetPos, interactionPos, "");
+    }
+
+    public ProcessingMachineMenu(
+            int containerId,
+            Inventory playerInv,
+            BlockPos targetPos,
+            BlockPos interactionPos,
+            String syncedCategoryId) {
         super(ClayiumMenus.PROCESSING_MACHINE.get(), containerId, playerInv, interactionPos, null, null);
         BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.machine = be instanceof AbstractClayMachineBlockEntity m ? m : null;
         this.container = this.machine != null ? wrapContainer(this.machine) : new SimpleContainer(20);
+        if (syncedCategoryId != null && !syncedCategoryId.isEmpty()) {
+            this.recipeCategoryId = syncedCategoryId;
+        } else if (this.machine instanceof ChemicalMetalSeparatorBlockEntity) {
+            this.recipeCategoryId = "chemical_metal_separator";
+        } else {
+            this.recipeCategoryId = this.machine != null ? this.machine.getRecipeCategoryId() : "";
+        }
 
         if (this.machine instanceof ChemicalMetalSeparatorBlockEntity) {
             this.layoutKind = 4;
@@ -310,7 +329,11 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
         }
     }
 
-    private int getInputSlotCount() {
+    public String getRecipeCategoryId() {
+        return this.recipeCategoryId;
+    }
+
+    public int getInputSlotCount() {
         return switch (this.layoutKind) {
             case 1, 3 -> 2;
             default -> 1;
@@ -320,9 +343,13 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     @Override
     protected boolean canTransferToMachineInventory(ItemStack stack) {
         if (this.machine instanceof ChemicalMetalSeparatorBlockEntity) {
-            return stack.is(ClayiumItems.byPath("ind_clay_dust").get());
+            return stack.is(ClayiumItems.byPath("industrial_clay_dust").get());
         }
-        String categoryId = this.machine != null ? this.machine.getRecipeCategoryId() : "";
+        String categoryId = getRecipeCategoryId();
+        if ("fluid_transfer_machine".equals(categoryId)) {
+            return stack.getItem() instanceof FluidCapsuleItem
+                    || FluidTransferMachineRecipes.getFluidHandler(stack.copyWithCount(1)).isPresent();
+        }
         if (!categoryId.isEmpty() && this.level != null) {
             var recipes = ClayMachineRecipeLookup.recipesForCategory(this.level, categoryId);
             if (!recipes.isEmpty()) {

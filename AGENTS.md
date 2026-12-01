@@ -173,8 +173,8 @@ CE→FE の変換効率、発電量、出力上限、容量、出力方向、レ
 | 11 | 特殊機能・ワールド生成 | 完了 | ガジェット、特殊ツール、レーザー、リアクター、範囲操作、ワールド生成等の未移植機能を解消 | レーザー・反射鏡・マーカー4種・範囲機械3種・ガジェット16種&ホルダー・特殊ツール・ClayShooter&投擲体2種・粘土樹&鉱脈DataGen(2回連続runData決定性一致・4,235 JSON)を実装し全46テスト・build成功を確認 |
 | 12 | PAN ネットワーク | 完了 | 通常 PAN ケーブル、Core、Adapter 等を移植し、導通・描画・当たり判定を検証 | 通常PANケーブル(4/16)・IPANConductor導通・PANCore(13圧縮粘土10^1..10^13・CMS・禁止除外・反復コスト解決)・PANAdapter(1/2/4/8頁・加工機械/作業台/かまど3ファクトリ・レーザー&CAスケーリング)・PANDuplicator連携・GUI/CustomPacketPayloadを移植し全50テスト・verifyスクリプト・build成功を確認 |
 | 13 | FE 連携 | 完了 | RF 発電機を FE に置換し、変換量・制御・容量・出力方向を検証 | FEGeneratorSpecs・FEGeneratorBlock・FEGeneratorBlockEntity・方向付きIEnergyStorage Capability・自動搬出/上限クランプ・simulate非破壊・赤石出力停止・オーバークロック倍率計算・FEGeneratorMenu(24short同期)/Screen・ツールチップ・パイプ接続判定を移植し、全56テスト(FEIntegrationTest 6件含む)・DataGen/レシピ検証・build成功を確認 |
-| 14 | JEI 連携 | ▶ 作業中 | 原版 NEI 相当のレシピ表示・検索・GUI 連携を移植し、未導入時も正常動作 | — |
-| 15 | 原版との比較・全体検証 | 未着手 | 第13節の完了条件をすべて確認し、未移植・未検証事項を解消 | — |
+| 14 | JEI 連携 | 完了 | 原版 NEI 相当のレシピ表示・検索・GUI 連携を移植し、未導入時も正常動作 | ClayiumJeiPlugin・32カテゴリ(25機械+CMS+WorkTable+5説明)・Smelter倍率&原版ソート・確率順展開・触媒・GUIクリック領域・3種TransferInfo・動的特殊クラフト表示・カプセルIFluidHandlerItem&FluidTransferMachine動的レシピ整合を実装し、JEI非依存隔離・全61テスト・build成功を確認 |
+| 15 | 原版との比較・全体検証 | ▶ 作業中 | 第13節の完了条件をすべて確認し、未移植・未検証事項を解消 | — |
 
 移植の区切りがよいタイミングで適度に Git コミットを作成する。論理的な変更ごとに分割し、可能な限りビルド可能な状態を維持する。既存の原版取り込みコミット `035c53fc` は基準として保持する。既存の無関係な変更をコミットに混ぜず、原版資料・ビルド生成物・実行環境をコミットしない。ユーザー指示なしにリモートへ push しない。
 
