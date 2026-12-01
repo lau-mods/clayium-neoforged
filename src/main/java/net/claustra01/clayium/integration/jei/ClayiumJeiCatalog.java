@@ -196,26 +196,32 @@ public final class ClayiumJeiCatalog {
         return btn != 0 ? btn : a.id().compareTo(b.id());
     };
 
-    private static final List<MachineCategorySpec> MACHINE_SPECS = buildMachineSpecs();
-    private static final Map<String, MachineCategorySpec> MACHINE_SPEC_BY_ID;
-
-    static {
-        Map<String, MachineCategorySpec> map = new LinkedHashMap<>();
-        for (MachineCategorySpec spec : MACHINE_SPECS) {
-            map.put(spec.categoryId(), spec);
-        }
-        MACHINE_SPEC_BY_ID = Map.copyOf(map);
-    }
+    private static volatile @Nullable List<MachineCategorySpec> machineSpecs;
+    private static volatile @Nullable Map<String, MachineCategorySpec> machineSpecById;
 
     private ClayiumJeiCatalog() {}
 
+    private static synchronized void ensureSpecsInitialized() {
+        if (machineSpecs == null) {
+            List<MachineCategorySpec> specs = List.copyOf(buildMachineSpecs());
+            Map<String, MachineCategorySpec> byId = new LinkedHashMap<>();
+            for (MachineCategorySpec spec : specs) {
+                byId.put(spec.categoryId(), spec);
+            }
+            machineSpecById = Map.copyOf(byId);
+            machineSpecs = specs;
+        }
+    }
+
     public static List<MachineCategorySpec> machineCategorySpecs() {
-        return MACHINE_SPECS;
+        ensureSpecsInitialized();
+        return machineSpecs;
     }
 
     @Nullable
     public static MachineCategorySpec machineCategorySpec(String categoryId) {
-        return MACHINE_SPEC_BY_ID.get(categoryId);
+        ensureSpecsInitialized();
+        return machineSpecById.get(categoryId);
     }
 
     private static List<MachineCategorySpec> buildMachineSpecs() {
