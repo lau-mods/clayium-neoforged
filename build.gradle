@@ -96,6 +96,9 @@ dependencies {
     compileOnly "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
     localRuntime "mezz.jei:jei-${minecraft_version}-neoforge:${jei_version}"
 
+    testImplementation "mezz.jei:jei-${minecraft_version}-common-api:${jei_version}"
+    testImplementation "mezz.jei:jei-${minecraft_version}-neoforge-api:${jei_version}"
+
     testImplementation "org.junit.jupiter:junit-jupiter:5.11.4"
     testRuntimeOnly "org.junit.platform:junit-platform-launcher:1.11.4"
 }

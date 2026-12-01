@@ -77,7 +77,7 @@ public class SaltExtractorBlockEntity extends CobblestoneGeneratorBlockEntity {
             this.doingWork = true;
             while (this.progress >= PROGRESS_MAX) {
                 markForSync();
-                ItemStack salt = new ItemStack(ClayiumItems.byPath("salt_dust").get());
+                ItemStack salt = new ItemStack(ClayiumItems.byPath("salt").get());
                 this.progress -= PROGRESS_MAX;
                 ClayiumTransfer.produceItemStack(salt, this.items, 0, this.inventoryX * this.inventoryY, getInventoryStackLimit(0));
                 if (this.externalControlState > 0) {

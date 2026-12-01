@@ -39,7 +39,8 @@ class NoLegacyDepsTest {
                 }
                 String rel = mainJava.relativize(file).toString().replace('\\', '/');
                 boolean clientAllowed = rel.startsWith("net/claustra01/clayium/client/")
-                        || rel.startsWith("net/claustra01/clayium/compat/jei/");
+                        || rel.startsWith("net/claustra01/clayium/compat/jei/")
+                        || rel.startsWith("net/claustra01/clayium/integration/jei/");
                 if (!clientAllowed) {
                     assertTrue(
                             !content.contains("net.minecraft.client."),
