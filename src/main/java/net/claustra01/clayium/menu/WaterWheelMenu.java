@@ -34,7 +34,7 @@ public class WaterWheelMenu extends ClayiumBaseMenu {
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
-                if (wheel == null) {
+                if (wheel == null || level.isClientSide) {
                     return switch (index) {
                         case 0 -> syncedProgress;
                         case 1 -> syncedEfficiency;

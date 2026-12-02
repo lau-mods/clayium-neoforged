@@ -40,6 +40,15 @@ public final class ClayMachineRecipeLookup {
             Collection<ClayMachineRecipe> recipes,
             ItemStack input,
             int machineTier) {
+        return findBestSingle(recipes, input, machineTier, r -> true);
+    }
+
+    @Nullable
+    public static ClayMachineRecipe findBestSingle(
+            Collection<ClayMachineRecipe> recipes,
+            ItemStack input,
+            int machineTier,
+            Predicate<ClayMachineRecipe> canFitOutputs) {
         if (input.isEmpty() || recipes.isEmpty()) {
             return null;
         }
@@ -50,6 +59,9 @@ public final class ClayMachineRecipeLookup {
                 continue;
             }
             if (!recipe.inputs().get(0).test(input)) {
+                continue;
+            }
+            if (!canFitOutputs.test(recipe)) {
                 continue;
             }
             if (best == null || recipe.priority() > bestPriority) {

@@ -6,6 +6,7 @@ import javax.annotation.Nullable;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
+import net.claustra01.clayium.transfer.ClayiumTransfer;
 import net.claustra01.clayium.util.UtilTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
@@ -84,22 +85,34 @@ public class CentrifugeBlockEntity extends AbstractClayMachineBlockEntity {
         return ClayMachineRecipeLookup.findBestSingle(recipes, material, getRecipeTier());
     }
 
+    protected boolean canCraftOutputs(ClayMachineRecipe recipe) {
+        List<ItemStack> results = recipe.results();
+        if (results.isEmpty()) {
+            return false;
+        }
+        int count = Math.min(this.resultSlotNum, results.size());
+        return ClayiumTransfer.canProduceItemStacks(
+                results.subList(0, count),
+                this.items,
+                1,
+                1 + this.resultSlotNum,
+                getInventoryStackLimit(1)
+        );
+    }
+
+    @Nullable
+    protected ClayMachineRecipe findCraftableRecipe(ItemStack material) {
+        Collection<ClayMachineRecipe> recipes = this.overrideRecipesForTest != null
+                ? this.overrideRecipesForTest
+                : ClayMachineRecipeLookup.recipesForCategory(this.level, "centrifuge");
+        return ClayMachineRecipeLookup.findBestSingle(recipes, material, getRecipeTier(), this::canCraftOutputs);
+    }
+
     protected boolean canCraft(ItemStack material) {
         if (material.isEmpty()) {
             return false;
         }
-        ClayMachineRecipe recipe = findRecipe(material);
-        if (recipe == null || recipe.results().isEmpty()) {
-            return false;
-        }
-        List<ItemStack> results = recipe.results();
-        int count = Math.min(this.resultSlotNum, results.size());
-        for (int i = 0; i < count; i++) {
-            if (!canFitOutputStack(i + 1, results.get(i))) {
-                return false;
-            }
-        }
-        return true;
+        return findCraftableRecipe(material) != null;
     }
 
     @Override
@@ -111,7 +124,7 @@ public class CentrifugeBlockEntity extends AbstractClayMachineBlockEntity {
     @Override
     public void proceedCraft() {
         if (getStack(5).isEmpty()) {
-            ClayMachineRecipe recipe = findRecipe(getStack(0));
+            ClayMachineRecipe recipe = findCraftableRecipe(getStack(0));
             if (recipe == null) {
                 return;
             }
@@ -120,7 +133,7 @@ public class CentrifugeBlockEntity extends AbstractClayMachineBlockEntity {
 
         if (consumeClayEnergy(this.machineConsumingEnergy)) {
             if (getStack(5).isEmpty()) {
-                ClayMachineRecipe recipe = findRecipe(getStack(0));
+                ClayMachineRecipe recipe = findCraftableRecipe(getStack(0));
                 if (recipe == null) {
                     return;
                 }
@@ -136,20 +149,25 @@ public class CentrifugeBlockEntity extends AbstractClayMachineBlockEntity {
             this.machineCraftTime++;
             this.doingWork = true;
             if (this.machineCraftTime >= this.machineTimeToCraft) {
-                ClayMachineRecipe recipe = findRecipe(getStack(5));
+                ClayMachineRecipe recipe = findCraftableRecipe(getStack(5));
+                if (recipe == null) {
+                    recipe = findRecipe(getStack(5));
+                }
                 this.machineCraftTime = 0L;
                 this.machineConsumingEnergy = 0L;
                 if (recipe != null) {
                     List<ItemStack> results = recipe.results();
                     int count = Math.min(this.resultSlotNum, results.size());
+                    int slotLimit = getInventoryStackLimit(1);
                     for (int i = 0; i < count; i++) {
-                        addOutputStack(i + 1, results.get(i));
+                        ClayiumTransfer.produceItemStack(results.get(i), this.items, 1, 1 + this.resultSlotNum, slotLimit);
                     }
                     ItemStack buf = getStack(5);
                     buf.shrink(recipe.inputs().get(0).count());
                     if (buf.isEmpty()) {
                         setStack(5, ItemStack.EMPTY);
                     }
+                    markForSync();
                 } else {
                     setStack(5, ItemStack.EMPTY);
                 }

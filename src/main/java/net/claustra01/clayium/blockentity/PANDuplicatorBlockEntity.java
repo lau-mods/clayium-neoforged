@@ -117,7 +117,9 @@ public class PANDuplicatorBlockEntity extends AbstractClayMachineBlockEntity imp
     @Override
     public boolean canProceedCraft() {
         PANConversionEntry entry = getResult();
-        return entry != null && ClayiumTransfer.canProduceItemStack(entry.stack(), this.items, 2, 3, getInventoryStackLimit(2)) >= 1;
+        return entry != null
+                && ClayiumTransfer.canProduceItemStack(entry.stack(), this.items, 2, 3, getInventoryStackLimit(2))
+                        >= entry.stack().getCount();
     }
 
     @Override

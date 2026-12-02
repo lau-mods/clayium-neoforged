@@ -28,6 +28,7 @@ public class ClayWorkTableMenu extends AbstractContainerMenu implements IClayBut
     private final BlockPos pos;
     private final Level level;
     private final ContainerData data;
+    private final int[] clientSynced = new int[4];
 
     public ClayWorkTableMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         this(containerId, playerInv, buf.readBlockPos());
@@ -40,7 +41,9 @@ public class ClayWorkTableMenu extends AbstractContainerMenu implements IClayBut
         BlockEntity be = this.level.getBlockEntity(pos);
         this.blockEntity = be instanceof ClayWorkTableBlockEntity cwt ? cwt : null;
 
-        Container container = this.blockEntity != null ? wrapWorkTable(this.blockEntity) : new net.minecraft.world.SimpleContainer(5);
+        Container container = (this.blockEntity != null && !this.level.isClientSide)
+                ? wrapWorkTable(this.blockEntity)
+                : new net.minecraft.world.SimpleContainer(5);
         addSlot(new Slot(container, 0, 17, 30));
         addSlot(new Slot(container, 1, 80, 17));
         addSlot(new ClayResultSlot(container, 2, 143, 30, SlotTextureKind.SMALL));
@@ -59,32 +62,54 @@ public class ClayWorkTableMenu extends AbstractContainerMenu implements IClayBut
             this.data = new ContainerData() {
                 @Override
                 public int get(int index) {
+                    if (index < 0 || index >= 4) {
+                        return 0;
+                    }
+                    if (level.isClientSide) {
+                        return clientSynced[index];
+                    }
                     return switch (index) {
                         case 0 -> blockEntity.cookTime;
                         case 1 -> blockEntity.timeToCook;
                         case 2 -> blockEntity.cookingMethod;
+                        case 3 -> computeButtonMask(blockEntity);
                         default -> 0;
                     };
                 }
 
                 @Override
                 public void set(int index, int value) {
-                    switch (index) {
-                        case 0 -> blockEntity.cookTime = value;
-                        case 1 -> blockEntity.timeToCook = value;
-                        case 2 -> blockEntity.cookingMethod = value;
+                    if (index >= 0 && index < 4) {
+                        clientSynced[index] = value;
+                    }
+                    if (level.isClientSide) {
+                        switch (index) {
+                            case 0 -> blockEntity.cookTime = value;
+                            case 1 -> blockEntity.timeToCook = value;
+                            case 2 -> blockEntity.cookingMethod = value;
+                        }
                     }
                 }
 
                 @Override
                 public int getCount() {
-                    return 3;
+                    return 4;
                 }
             };
         } else {
-            this.data = new SimpleContainerData(3);
+            this.data = new SimpleContainerData(4);
         }
         addDataSlots(this.data);
+    }
+
+    public static int computeButtonMask(ClayWorkTableBlockEntity be) {
+        int mask = 0;
+        for (int b = 1; b <= 6; b++) {
+            if (be.canPushButton(b) != 0) {
+                mask |= (1 << (b - 1));
+            }
+        }
+        return mask;
     }
 
     public int getCookTime() {
@@ -106,7 +131,10 @@ public class ClayWorkTableMenu extends AbstractContainerMenu implements IClayBut
     }
 
     public boolean canPushButton(int buttonId) {
-        return this.blockEntity != null && this.blockEntity.canPushButton(buttonId) != 0;
+        if (buttonId < 1 || buttonId > 6) {
+            return false;
+        }
+        return (this.data.get(3) & (1 << (buttonId - 1))) != 0;
     }
 
     @Override

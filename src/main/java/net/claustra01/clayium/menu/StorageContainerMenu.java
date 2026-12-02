@@ -44,9 +44,16 @@ public class StorageContainerMenu extends ClayiumBaseMenu {
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
+                if (storage == null || level.isClientSide) {
+                    return switch (index) {
+                        case 0 -> syncedStoredCount;
+                        case 1 -> syncedMaxStorageSize;
+                        default -> 0;
+                    };
+                }
                 return switch (index) {
-                    case 0 -> storage != null ? storage.getStoredCount() : syncedStoredCount;
-                    case 1 -> storage != null ? storage.getMaxStorageSize() : syncedMaxStorageSize;
+                    case 0 -> storage.getStoredCount();
+                    case 1 -> storage.getMaxStorageSize();
                     default -> 0;
                 };
             }

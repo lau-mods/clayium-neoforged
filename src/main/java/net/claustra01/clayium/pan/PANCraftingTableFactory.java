@@ -5,6 +5,7 @@ import java.util.List;
 import java.util.Optional;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.recipe.CountedIngredient;
+import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
@@ -25,7 +26,9 @@ public class PANCraftingTableFactory implements IPANAdapterConversionFactory {
 
     @Override
     public boolean matches(Level level, BlockPos pos) {
-        return level.getBlockState(pos).is(Blocks.CRAFTING_TABLE);
+        var state = level.getBlockState(pos);
+        return state.is(Blocks.CRAFTING_TABLE)
+                || state.is(ClayiumBlocks.byPath("clay_crafting_table").get());
     }
 
     @Override

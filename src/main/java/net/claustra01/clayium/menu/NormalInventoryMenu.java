@@ -83,7 +83,7 @@ public class NormalInventoryMenu extends ClayiumBaseMenu implements IClayButtonM
             addDataSlot(new DataSlot() {
                 @Override
                 public int get() {
-                    if (containerEntity == null) {
+                    if (containerEntity == null || level.isClientSide) {
                         return energyShorts[idx];
                     }
                     int[] buf = new int[4];

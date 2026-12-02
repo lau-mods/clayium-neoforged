@@ -37,7 +37,7 @@ public class AutoCrafterMenu extends ClayiumBaseMenu {
         this.energyData = new ContainerData() {
             @Override
             public int get(int index) {
-                if (crafter == null) {
+                if (crafter == null || level.isClientSide) {
                     return energyShorts[index];
                 }
                 int[] buf = new int[4];

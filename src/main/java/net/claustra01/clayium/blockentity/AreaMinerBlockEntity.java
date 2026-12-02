@@ -476,17 +476,20 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
             }
             int remaining = drop.getCount();
             for (int i = 0; i < this.slotNum && remaining > 0; i++) {
-                if (sim[i].isEmpty()) {
-                    int move = Math.min(remaining, Math.min(64, drop.getMaxStackSize()));
-                    sim[i] = drop.copyWithCount(move);
-                    remaining -= move;
-                } else if (ItemStack.isSameItemSameComponents(sim[i], drop)) {
+                if (!sim[i].isEmpty() && ItemStack.isSameItemSameComponents(sim[i], drop)) {
                     int cap = Math.min(64, sim[i].getMaxStackSize()) - sim[i].getCount();
                     if (cap > 0) {
                         int move = Math.min(remaining, cap);
                         sim[i].grow(move);
                         remaining -= move;
                     }
+                }
+            }
+            for (int i = 0; i < this.slotNum && remaining > 0; i++) {
+                if (sim[i].isEmpty()) {
+                    int move = Math.min(remaining, Math.min(64, drop.getMaxStackSize()));
+                    sim[i] = drop.copyWithCount(move);
+                    remaining -= move;
                 }
             }
             if (remaining > 0) {

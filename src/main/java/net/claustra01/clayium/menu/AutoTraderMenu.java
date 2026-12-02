@@ -52,7 +52,7 @@ public class AutoTraderMenu extends ClayiumBaseMenu implements IClayButtonMenu {
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
-                if (trader == null) {
+                if (trader == null || level.isClientSide) {
                     return index < 4 ? energyShorts[index] : clientRecipeIndex;
                 }
                 if (index < 4) {

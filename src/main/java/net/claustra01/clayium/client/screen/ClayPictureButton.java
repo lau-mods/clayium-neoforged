@@ -10,7 +10,7 @@ import net.minecraft.resources.ResourceLocation;
 
 /**
  * Custom textured GUI button matching 1.7.10 {@code GuiPictureButton} sprite layout:
- * base at {@code (u, v)}, disabled at {@code (u, v + height)}, hovered at {@code (u, v + 2*height)}.
+ * disabled at {@code (u, v)}, normal/enabled at {@code (u, v + height)}, hovered at {@code (u, v + 2*height)}.
  */
 public class ClayPictureButton extends AbstractButton {
     private final ResourceLocation texture;
@@ -47,7 +47,7 @@ public class ClayPictureButton extends AbstractButton {
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         RenderSystem.enableBlend();
-        int stateOffset = !this.active ? 2 : (isHoveredOrFocused() ? 1 : 0);
+        int stateOffset = !this.active ? 0 : (isHoveredOrFocused() ? 2 : 1);
         guiGraphics.blit(
                 this.texture,
                 getX(),

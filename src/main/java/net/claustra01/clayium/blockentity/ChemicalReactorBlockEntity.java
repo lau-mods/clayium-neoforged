@@ -102,12 +102,13 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
             return false;
         }
         int count = Math.min(this.resultSlotNum, results.size());
-        for (int i = 0; i < count; i++) {
-            if (!canFitOutputStack(i + 2, results.get(i))) {
-                return false;
-            }
-        }
-        return true;
+        return net.claustra01.clayium.transfer.ClayiumTransfer.canProduceItemStacks(
+                results.subList(0, count),
+                this.items,
+                2,
+                2 + this.resultSlotNum,
+                getInventoryStackLimit(2)
+        );
     }
 
     @Nullable
@@ -173,8 +174,15 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
                 if (match != null) {
                     List<ItemStack> results = match.recipe().results();
                     int count = Math.min(this.resultSlotNum, results.size());
+                    int slotLimit = getInventoryStackLimit(2);
                     for (int i = 0; i < count; i++) {
-                        addOutputStack(i + 2, results.get(i));
+                        net.claustra01.clayium.transfer.ClayiumTransfer.produceItemStack(
+                                results.get(i),
+                                this.items,
+                                2,
+                                2 + this.resultSlotNum,
+                                slotLimit
+                        );
                     }
                     int[] perm = match.permutation();
                     for (int i = 0; i < perm.length; i++) {

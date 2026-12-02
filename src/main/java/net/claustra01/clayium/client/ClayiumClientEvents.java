@@ -10,6 +10,7 @@ import net.claustra01.clayium.client.renderer.CAReactorRenderer;
 import net.claustra01.clayium.client.renderer.ClayContainerRenderer;
 import net.claustra01.clayium.client.renderer.ClayLaserRenderer;
 import net.claustra01.clayium.client.renderer.ClayMarkerRenderer;
+import net.claustra01.clayium.client.renderer.MetalChestItemRenderer;
 import net.claustra01.clayium.client.renderer.MetalChestRenderer;
 import net.claustra01.clayium.client.renderer.StorageContainerRenderer;
 import net.claustra01.clayium.client.renderer.SynchronizedInterfaceRenderer;
@@ -55,6 +56,8 @@ import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
 import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
+import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
@@ -220,5 +223,25 @@ public final class ClayiumClientEvents {
 
         event.registerEntityRenderer(ClayiumEntities.CLAY_BALL.get(), ThrownItemRenderer::new);
         event.registerEntityRenderer(ClayiumEntities.TELEPORT_BALL.get(), ThrownItemRenderer::new);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterLayerDefinitions(EntityRenderersEvent.RegisterLayerDefinitions event) {
+        event.registerLayerDefinition(MetalChestRenderer.LAYER_LOCATION, MetalChestRenderer::createBodyLayer);
+    }
+
+    @SubscribeEvent
+    public static void onRegisterClientExtensions(RegisterClientExtensionsEvent event) {
+        IClientItemExtensions chestItemExtensions = new IClientItemExtensions() {
+            @Override
+            public net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer getCustomRenderer() {
+                return MetalChestItemRenderer.INSTANCE;
+            }
+        };
+        for (var holder : ClayiumItems.blockItems().values()) {
+            if (holder.get() instanceof BlockItem blockItem && blockItem.getBlock() instanceof MetalChestBlock) {
+                event.registerItem(chestItemExtensions, blockItem);
+            }
+        }
     }
 }

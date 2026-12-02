@@ -47,7 +47,7 @@ public class AreaActivatorMenu extends ClayiumBaseMenu implements IClayButtonMen
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
-                if (activator == null) {
+                if (activator == null || level.isClientSide) {
                     return synced[index];
                 }
                 int[] buf = new int[4];
