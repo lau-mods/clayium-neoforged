@@ -74,7 +74,8 @@ public class ClayFabricatorBlockEntity extends SolarClayFabricatorBlockEntity {
             return false;
         }
         ItemStack result = CompressedClayHelper.getCompressedClay(tier, size);
-        return !result.isEmpty() && ClayiumTransfer.canProduceItemStack(result, this.items, 1, 2, getInventoryStackLimit(1)) >= 1;
+        return !result.isEmpty()
+                && ClayiumTransfer.canProduceItemStack(result, this.items, 1, 2, getInventoryStackLimit(1)) >= result.getCount();
     }
 
     @Override

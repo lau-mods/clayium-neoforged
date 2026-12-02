@@ -120,14 +120,13 @@ public class PANAdapterBlockEntity extends TieredClayContainerBlockEntity implem
 
     @Override
     public void serverTick() {
+        if (this.level != null && !this.level.isClientSide) {
+            this.tickCounter++;
+            if ((this.tickCounter % 40 == 0 && this.refreshResultSlotDelayedFlag) || this.refreshResultSlotInstantFlag) {
+                refreshResultSlot();
+            }
+        }
         super.serverTick();
-        if (this.level == null || this.level.isClientSide) {
-            return;
-        }
-        this.tickCounter++;
-        if ((this.tickCounter % 40 == 0 && this.refreshResultSlotDelayedFlag) || this.refreshResultSlotInstantFlag) {
-            refreshResultSlot();
-        }
     }
 
     public void refreshResultSlot() {
@@ -222,7 +221,11 @@ public class PANAdapterBlockEntity extends TieredClayContainerBlockEntity implem
     public void onSlotChange() {
         setRefreshConversionFlag();
         this.refreshResultSlotInstantFlag = true;
-        markForSync();
+        if (this.level != null && !this.level.isClientSide) {
+            refreshResultSlot();
+        } else {
+            markForSync();
+        }
     }
 
     @Override

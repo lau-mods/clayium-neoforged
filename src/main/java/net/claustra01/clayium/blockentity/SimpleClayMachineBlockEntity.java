@@ -134,15 +134,25 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
         return ClayMachineRecipeLookup.findBestSingle(getAvailableRecipes(), material, getRecipeTier());
     }
 
+    protected boolean canCraftOutputs(ClayMachineRecipe recipe) {
+        return !recipe.results().isEmpty() && canFitOutputStack(1, recipe.results().getFirst());
+    }
+
+    @Nullable
+    protected ClayMachineRecipe findCraftableRecipe(ItemStack material) {
+        return ClayMachineRecipeLookup.findBestSingle(
+                getAvailableRecipes(),
+                material,
+                getRecipeTier(),
+                this::canCraftOutputs
+        );
+    }
+
     protected boolean canCraft(ItemStack material) {
         if (material.isEmpty()) {
             return false;
         }
-        ClayMachineRecipe recipe = findRecipe(material);
-        if (recipe == null || recipe.results().isEmpty()) {
-            return false;
-        }
-        return canFitOutputStack(1, recipe.results().getFirst());
+        return findCraftableRecipe(material) != null;
     }
 
     @Override
@@ -154,7 +164,7 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
     @Override
     public void proceedCraft() {
         if (getStack(2).isEmpty()) {
-            ClayMachineRecipe recipe = findRecipe(getStack(0));
+            ClayMachineRecipe recipe = findCraftableRecipe(getStack(0));
             if (recipe == null) {
                 return;
             }
@@ -163,7 +173,7 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
 
         if (consumeClayEnergy(this.machineConsumingEnergy)) {
             if (getStack(2).isEmpty()) {
-                ClayMachineRecipe recipe = findRecipe(getStack(0));
+                ClayMachineRecipe recipe = findCraftableRecipe(getStack(0));
                 if (recipe == null) {
                     return;
                 }
@@ -180,7 +190,10 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
             this.machineCraftTime++;
             this.doingWork = true;
             if (this.machineCraftTime >= this.machineTimeToCraft) {
-                ClayMachineRecipe recipe = findRecipe(getStack(2));
+                ClayMachineRecipe recipe = findCraftableRecipe(getStack(2));
+                if (recipe == null) {
+                    recipe = findRecipe(getStack(2));
+                }
                 this.machineCraftTime = 0L;
                 this.machineConsumingEnergy = 0L;
                 if (recipe != null && !recipe.results().isEmpty()) {

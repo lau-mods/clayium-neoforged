@@ -49,12 +49,7 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
             return null;
         }
 
-        List<ItemStack> ingredients = new ArrayList<>();
-        for (ItemStack item : adapter.getPatternItems()) {
-            if (!item.isEmpty()) {
-                ingredients.add(item);
-            }
-        }
+        List<ItemStack> ingredients = mergePatternItems(adapter.getPatternItems());
         if (ingredients.isEmpty()) {
             return null;
         }
@@ -121,6 +116,27 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
             return null;
         }
         return new PANConversion(matched.inputs(), results, (double) energy * (double) time);
+    }
+
+    public static List<ItemStack> mergePatternItems(List<ItemStack> rawItems) {
+        List<ItemStack> merged = new ArrayList<>();
+        for (ItemStack item : rawItems) {
+            if (item.isEmpty()) {
+                continue;
+            }
+            boolean combined = false;
+            for (ItemStack existing : merged) {
+                if (ItemStack.isSameItemSameComponents(existing, item)) {
+                    existing.grow(item.getCount());
+                    combined = true;
+                    break;
+                }
+            }
+            if (!combined) {
+                merged.add(item.copy());
+            }
+        }
+        return merged;
     }
 
     @Nullable

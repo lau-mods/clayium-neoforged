@@ -33,7 +33,7 @@ public class EnergyOnlyMenu extends ClayiumBaseMenu {
         this.energyData = new ContainerData() {
             @Override
             public int get(int index) {
-                if (containerEntity == null) {
+                if (containerEntity == null || level.isClientSide) {
                     return energyShorts[index];
                 }
                 int[] buf = new int[4];

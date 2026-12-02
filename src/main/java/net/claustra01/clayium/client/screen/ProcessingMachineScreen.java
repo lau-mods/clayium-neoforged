@@ -121,9 +121,7 @@ public class ProcessingMachineScreen extends ClayiumBaseScreen<ProcessingMachine
                     0x404040,
                     false
             );
-            double efficiency = this.menu.getMachine() instanceof net.claustra01.clayium.blockentity.CAReactorBlockEntity car
-                    ? car.getEfficiency()
-                    : 0.0;
+            double efficiency = this.menu.getCaEfficiency();
             guiGraphics.drawString(
                     this.font,
                     Component.translatable("gui.CAReactor.efficiency", efficiency),

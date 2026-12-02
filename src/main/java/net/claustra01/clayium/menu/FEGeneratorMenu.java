@@ -36,7 +36,7 @@ public class FEGeneratorMenu extends ClayiumBaseMenu {
         this.syncData = new ContainerData() {
             @Override
             public int get(int index) {
-                if (generator == null || index < 0 || index >= DATA_SLOT_COUNT) {
+                if (generator == null || level.isClientSide || index < 0 || index >= DATA_SLOT_COUNT) {
                     return index >= 0 && index < DATA_SLOT_COUNT ? clientShorts[index] : 0;
                 }
                 int[] buf = encodeBlockEntityData(generator);

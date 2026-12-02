@@ -51,7 +51,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     private final String recipeCategoryId;
 
     private final ContainerData syncedData;
-    private final int[] clientSynced = new int[27];
+    private final int[] clientSynced = new int[31];
 
     public ProcessingMachineMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos(), buf.readableBytes() > 0 ? buf.readUtf() : "");
@@ -112,7 +112,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
         this.syncedData = new ContainerData() {
             @Override
             public int get(int index) {
-                if (machine == null) {
+                if (machine == null || level.isClientSide) {
                     return clientSynced[index];
                 }
                 int[] shorts = new int[4];
@@ -136,6 +136,11 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
                     long laser = machine instanceof ReactorBlockEntity r ? r.lastLaserEnergy : 0L;
                     putLongIntoDataSlots(laser, shorts);
                     return shorts[index - 23];
+                }
+                if (index >= 27 && index < 31) {
+                    double efficiency = machine instanceof CAReactorBlockEntity car ? car.getEfficiency() : 0.0;
+                    putLongIntoDataSlots(Double.doubleToRawLongBits(efficiency), shorts);
+                    return shorts[index - 27];
                 }
                 return switch (index) {
                     case 16 -> machine.getTier();
@@ -166,7 +171,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
 
             @Override
             public int getCount() {
-                return 27;
+                return 31;
             }
         };
         addDataSlots(this.syncedData);
@@ -263,11 +268,24 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     }
 
     public int getTier() {
-        return this.syncedData.get(16);
+        int synced = this.syncedData.get(16);
+        if (synced == 0 && this.machine != null) {
+            return this.machine.getTier();
+        }
+        return synced;
     }
 
     public int getRecipeTier() {
         return this.syncedData.get(17);
+    }
+
+    public double getCaEfficiency() {
+        return Double.longBitsToDouble(readLongFrom4Shorts(
+                this.syncedData.get(27),
+                this.syncedData.get(28),
+                this.syncedData.get(29),
+                this.syncedData.get(30)
+        ));
     }
 
     public double getOverclockTotalFactor() {

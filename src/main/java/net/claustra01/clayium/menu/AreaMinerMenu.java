@@ -49,7 +49,7 @@ public class AreaMinerMenu extends ClayiumBaseMenu implements IClayButtonMenu {
         this.data = new ContainerData() {
             @Override
             public int get(int index) {
-                if (miner == null) {
+                if (miner == null || level.isClientSide) {
                     return synced[index];
                 }
                 int[] buf = new int[4];

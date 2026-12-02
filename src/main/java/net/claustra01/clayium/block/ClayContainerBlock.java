@@ -525,14 +525,15 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
                     });
             return true;
         }
-        if (container instanceof PANAdapterBlockEntity) {
+        if (container instanceof PANAdapterBlockEntity adapter) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new PANAdapterMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new PANAdapterMenu(id, inv, targetPos, interactionPos, adapter.getPageNum()),
                             title),
                     buf -> {
                         buf.writeBlockPos(targetPos);
                         buf.writeBlockPos(interactionPos);
+                        buf.writeVarInt(adapter.getPageNum());
                     });
             return true;
         }

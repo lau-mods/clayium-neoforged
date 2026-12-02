@@ -87,7 +87,7 @@ public class ClayiumBlockStateProvider extends BlockStateProvider {
                 }
             } else if (block instanceof MetalChestBlock) {
                 horizontalBlock(block, tintedMetalChest);
-                simpleBlockItem(block, tintedMetalChest);
+                itemModels().withExistingParent(path, mcLoc("item/chest"));
             } else if (block instanceof ClayTreeSaplingBlock) {
                 ModelFile model = models().cross(path, modLoc("block/sapling_claytree")).renderType(CUTOUT);
                 simpleBlock(block, model);
