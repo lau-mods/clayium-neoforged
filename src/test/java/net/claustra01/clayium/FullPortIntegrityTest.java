@@ -49,12 +49,12 @@ class FullPortIntegrityTest {
 
     @Test
     void allRegistriesBlockEntitiesAndMaterialBindingsAreConsistent() throws IOException {
-        assertEquals(429, ClayiumBlocks.all().size());
+        assertEquals(428, ClayiumBlocks.all().size());
         assertEquals(303, ClayiumItems.standaloneItems().size());
-        assertEquals(429, ClayiumItems.blockItems().size());
-        assertEquals(732, ClayiumItems.REGISTRY.getEntries().size());
+        assertEquals(428, ClayiumItems.blockItems().size());
+        assertEquals(731, ClayiumItems.REGISTRY.getEntries().size());
 
-        assertEquals(45, ClayiumBlockEntities.REGISTRY.getEntries().size());
+        assertEquals(44, ClayiumBlockEntities.REGISTRY.getEntries().size());
         for (var holder : ClayiumBlockEntities.REGISTRY.getEntries()) {
             BlockEntityType<?> type = holder.get();
             assertFalse(type.getValidBlocks().isEmpty(), "Empty valid blocks for " + holder.getId());
@@ -73,8 +73,8 @@ class FullPortIntegrityTest {
         }
 
         assertEquals(2, ClayiumEntities.REGISTRY.getEntries().size());
-        assertEquals(22, ClayiumMenus.REGISTRY.getEntries().size());
-        assertEquals(27, ClayiumRecipeTypes.REGISTRY.getEntries().size());
+        assertEquals(21, ClayiumMenus.REGISTRY.getEntries().size());
+        assertEquals(26, ClayiumRecipeTypes.REGISTRY.getEntries().size());
 
         assertEquals(
                 ClayiumItems.byPath("octuple_compressed_energetic_clay").get(),

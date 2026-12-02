@@ -64,13 +64,14 @@ class RegistryParityTest {
         assertEquals(427, expectedBlocks.size());
         expectedBlocks.addAll(ADDED_DEEPSLATE_ORES);
         expectedBlocks.remove("clayium_neoforged:copper_block");
+        expectedBlocks.remove("clayium_neoforged:advanced_fluid_transfer_machine");
 
         Set<String> actualBlocks = ClayiumBlocks.REGISTRY.getEntries().stream()
                 .map(h -> h.getId().toString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        assertEquals(429, expectedBlocks.size());
-        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json + deepslate ores - copper_block 1:1");
+        assertEquals(428, expectedBlocks.size());
+        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json + deepslate ores - copper_block - fluid transfer machine 1:1");
 
         JsonObject itemsObj = JsonParser.parseString(Files.readString(itemsJson)).getAsJsonObject();
         Set<String> expectedStandaloneItems = new LinkedHashSet<>();
@@ -90,7 +91,7 @@ class RegistryParityTest {
 
         assertEquals(303, expectedStandaloneItems.size());
         assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json minus removed capsules and copper_ingot 1:1");
-        assertEquals(429 + 303, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 429 BlockItems + 303 standalone items");
+        assertEquals(428 + 303, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 428 BlockItems + 303 standalone items");
 
         assertFalse(actualBlocks.contains("clayium_neoforged:copper_block"));
         assertFalse(ClayiumItems.REGISTRY.getEntries().stream()

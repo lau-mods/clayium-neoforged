@@ -232,7 +232,6 @@ public class FEGeneratorBlockEntity extends TieredClayContainerBlockEntity {
         }
         tag.putBoolean("Powered", this.powered);
         tag.putInt("FEStored", Math.max(0, this.feStored));
-        tag.putInt("RFStored", Math.max(0, this.feStored));
     }
 
     @Override
@@ -242,8 +241,7 @@ public class FEGeneratorBlockEntity extends TieredClayContainerBlockEntity {
             initFromConfigName(tag.getString("BlockName"));
         }
         this.powered = tag.getBoolean("Powered");
-        int loadedFe = tag.contains("FEStored") ? tag.getInt("FEStored") : tag.getInt("RFStored");
-        this.feStored = Math.max(0, loadedFe);
+        this.feStored = Math.max(0, tag.getInt("FEStored"));
     }
 
     private final class SidedEnergyStorage implements IEnergyStorage {

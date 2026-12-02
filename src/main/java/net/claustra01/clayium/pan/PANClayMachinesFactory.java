@@ -8,13 +8,13 @@ import net.claustra01.clayium.block.ClayContainerBlock;
 import net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity;
 import net.claustra01.clayium.blockentity.CAInjectorBlockEntity;
 import net.claustra01.clayium.blockentity.CAReactorBlockEntity;
-import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.blockentity.PANDuplicatorBlockEntity;
 import net.claustra01.clayium.blockentity.ReactorBlockEntity;
 import net.claustra01.clayium.laser.ClayLaser;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup.PermutationMatch;
+import net.claustra01.clayium.recipe.SmelterRecipeHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
@@ -31,7 +31,6 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
         BlockEntity be = level.getBlockEntity(pos);
         return be instanceof AbstractClayMachineBlockEntity machine
                 && !(machine instanceof PANDuplicatorBlockEntity)
-                && !(machine instanceof FluidTransferMachineBlockEntity)
                 && !machine.getRecipeCategoryId().isEmpty();
     }
 
@@ -43,9 +42,7 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
             return null;
         }
         BlockEntity be = level.getBlockEntity(adapter.getConnectedPos());
-        if (!(be instanceof AbstractClayMachineBlockEntity machine)
-                || machine instanceof PANDuplicatorBlockEntity
-                || machine instanceof FluidTransferMachineBlockEntity) {
+        if (!(be instanceof AbstractClayMachineBlockEntity machine) || machine instanceof PANDuplicatorBlockEntity) {
             return null;
         }
         String categoryId = machine.getRecipeCategoryId();
@@ -58,8 +55,14 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
             return null;
         }
 
-        Collection<ClayMachineRecipe> recipes = machine.getAvailableRecipes();
-        ClayMachineRecipe matched = findMatchingRecipe(recipes, ingredients, machine.getRecipeTier());
+        ClayMachineRecipe matched = null;
+        if (SmelterRecipeHelper.CATEGORY.equals(categoryId) && ingredients.size() == 1) {
+            matched = SmelterRecipeHelper.vanillaSmelting(level, ingredients.getFirst());
+        }
+        if (matched == null) {
+            Collection<ClayMachineRecipe> recipes = machine.getAvailableRecipes();
+            matched = findMatchingRecipe(recipes, ingredients, machine.getRecipeTier());
+        }
         if (matched == null) {
             return null;
         }

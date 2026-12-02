@@ -18,7 +18,6 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
-import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.component.ClayiumDataComponentTypes.StorageContentData;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineCategorySpec;
@@ -30,7 +29,6 @@ import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe;
 import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe.WeightedOutput;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.CountedIngredient;
-import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
@@ -88,11 +86,12 @@ class JEIIntegrationTest {
     }
 
     @Test
-    void all32JeiCategoriesCatalystsAndTranslationsExist() throws IOException {
+    void all31JeiCategoriesCatalystsAndTranslationsExist() throws IOException {
         List<MachineCategorySpec> machineSpecs = ClayiumJeiCatalog.machineCategorySpecs();
-        assertEquals(25, machineSpecs.size());
+        assertEquals(24, machineSpecs.size());
         assertEquals(ClayiumRecipeTypes.machineCategories().keySet(),
                 machineSpecs.stream().map(MachineCategorySpec::categoryId).collect(Collectors.toSet()));
+        assertFalse(machineSpecs.stream().anyMatch(spec -> spec.categoryId().equals("fluid_transfer_machine")));
 
         JsonObject en = JsonParser.parseString(Files.readString(
                 projectDir.resolve("src/generated/resources/assets/clayium_neoforged/lang/en_us.json"))).getAsJsonObject();
@@ -199,48 +198,7 @@ class JEIIntegrationTest {
     }
 
     @Test
-    void fluidTransferMachineDirectTankAndSpecialCraftingWork() {
-        // Fluid Transfer Machine drains WATER_BUCKET -> BUCKET + 1,000 mB into internal FluidTank
-        FluidTransferMachineBlockEntity ftm = new FluidTransferMachineBlockEntity(
-                BlockPos.ZERO,
-                ClayiumBlocks.byPath("advanced_fluid_transfer_machine").get().defaultBlockState()
-        );
-        assertEquals("fluid_transfer_machine", ftm.getRecipeCategoryId());
-        assertEquals(FluidTransferMachineBlockEntity.TANK_CAPACITY_MB, ftm.getTank().getCapacity());
-        ftm.getClayEnergyStorage().setStored(10_000L);
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.WATER_BUCKET));
-        assertTrue(ftm.canProceedCraft());
-        ftm.proceedCraft();
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_IN_A).isEmpty());
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.BUCKET));
-        assertEquals(Fluids.WATER, ftm.getTank().getFluid().getFluid());
-        assertEquals(1_000, ftm.getTank().getFluidAmount());
-        assertEquals(9_000L, ftm.getClayEnergy());
-
-        // Fluid Transfer Machine refills BUCKET from internal FluidTank -> WATER_BUCKET
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_OUT_A, ItemStack.EMPTY);
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.BUCKET));
-        assertTrue(ftm.canProceedCraft());
-        ftm.proceedCraft();
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_IN_A).isEmpty());
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.WATER_BUCKET));
-        assertEquals(0, ftm.getTank().getFluidAmount());
-        assertEquals(8_000L, ftm.getClayEnergy());
-
-        // Direct 2-slot transfer: LAVA_BUCKET + BUCKET -> BUCKET + LAVA_BUCKET without touching tank
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_OUT_A, ItemStack.EMPTY);
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.LAVA_BUCKET));
-        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_B, new ItemStack(Items.BUCKET));
-        assertTrue(ftm.canProceedCraft());
-        ftm.proceedCraft();
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.BUCKET));
-        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_B).is(Items.LAVA_BUCKET));
-        assertEquals(7_000L, ftm.getClayEnergy());
-
-        // JEI display recipes include bucket <-> fluid transitions
-        List<ClayMachineRecipe> displayRecipes = FluidTransferMachineRecipes.buildDisplayRecipes();
-        assertFalse(displayRecipes.isEmpty());
-
+    void specialCraftingRecipesAreDisplayedDynamically() {
         // Dynamic special crafting recipes cover Auto-Eat & Storage upgrade without capsules
         List<RecipeHolder<CraftingRecipe>> specials = ClayiumJeiCatalog.buildSpecialCraftingRecipes();
         Set<ResourceLocation> ids = specials.stream().map(RecipeHolder::id).collect(Collectors.toSet());

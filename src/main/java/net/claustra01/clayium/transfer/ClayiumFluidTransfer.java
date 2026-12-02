@@ -2,7 +2,6 @@ package net.claustra01.clayium.transfer;
 
 import java.util.List;
 import java.util.Optional;
-import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemStack;
@@ -17,7 +16,7 @@ import net.neoforged.neoforge.fluids.capability.templates.FluidTank;
 
 /**
  * Direct NeoForge {@link IFluidHandler} and {@link IFluidHandlerItem} fluid transfer helpers
- * replacing 1.7.10 clay fluid capsules.
+ * between NeoForge fluid handlers.
  */
 public final class ClayiumFluidTransfer {
     private ClayiumFluidTransfer() {}
@@ -88,14 +87,14 @@ public final class ClayiumFluidTransfer {
             return false;
         }
         // Check Drain first using pure ItemStack copy + tank.fill(..., SIMULATE)
-        Optional<IFluidHandlerItem> probeDrainOpt = FluidTransferMachineRecipes.getFluidHandler(input.copyWithCount(1));
+        Optional<IFluidHandlerItem> probeDrainOpt = FluidContainerHelper.getFluidHandler(input.copyWithCount(1));
         if (probeDrainOpt.isPresent()) {
             IFluidHandlerItem probeDrain = probeDrainOpt.get();
             FluidStack simDrained = probeDrain.drain(Math.max(1, tank.getSpace()), FluidAction.EXECUTE);
             if (!simDrained.isEmpty()) {
                 int accepted = tank.fill(simDrained, FluidAction.SIMULATE);
                 if (accepted > 0) {
-                    IFluidHandlerItem verifyDrain = FluidTransferMachineRecipes.getFluidHandler(input.copyWithCount(1)).orElseThrow();
+                    IFluidHandlerItem verifyDrain = FluidContainerHelper.getFluidHandler(input.copyWithCount(1)).orElseThrow();
                     FluidStack exactDrain = verifyDrain.drain(accepted, FluidAction.EXECUTE);
                     if (!exactDrain.isEmpty() && tank.fill(exactDrain, FluidAction.SIMULATE) == exactDrain.getAmount()) {
                         ItemStack expectedOut = verifyDrain.getContainer();
@@ -122,7 +121,7 @@ public final class ClayiumFluidTransfer {
 
         // Check Fill using pure ItemStack copy + tank.drain(..., SIMULATE)
         if (!tank.isEmpty()) {
-            Optional<IFluidHandlerItem> probeFillOpt = FluidTransferMachineRecipes.getFluidHandler(input.copyWithCount(1));
+            Optional<IFluidHandlerItem> probeFillOpt = FluidContainerHelper.getFluidHandler(input.copyWithCount(1));
             if (probeFillOpt.isPresent()) {
                 IFluidHandlerItem probeFill = probeFillOpt.get();
                 FluidStack avail = tank.getFluid();

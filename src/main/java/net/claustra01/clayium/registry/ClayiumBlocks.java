@@ -415,7 +415,6 @@ public final class ClayiumBlocks {
         regContainer("pure_antimatter_fluid_translator", 11, 2, "machinehull-10", null, "fluid", "tooltip.FluidTranslator");
         regContainer("oec_fluid_translator", 12, 2, "machinehull-11", null, "fluid", "tooltip.FluidTranslator");
         regContainer("opa_fluid_translator", 13, 2, "machinehull-12", null, "fluid", "tooltip.FluidTranslator");
-        regContainer("advanced_fluid_transfer_machine", 5, 1, "machinehull-4", "fluidtransfermachine", "fluid", null);
         regUpgrade("antimatter_resonator", 10, "resonator-antimatter", UpgradeKind.RESONATOR, 1.08, 0);
         regUpgrade("antimatter_overclocker", 10, "overclocker-antimatter", UpgradeKind.OVERCLOCKER, 1.5, 0);
         regUpgrade("antimatter_energy_storage_upgrade", 10, "estorageupgrade-antimatter", UpgradeKind.ENERGY_STORAGE, 1.0, 1);

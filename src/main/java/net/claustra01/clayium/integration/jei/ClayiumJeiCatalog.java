@@ -234,8 +234,7 @@ public final class ClayiumJeiCatalog {
                 "ca_condenser",
                 "ca_injector",
                 "ca_reactor",
-                "energetic_clay_decomposer",
-                "fluid_transfer_machine"
+                "energetic_clay_decomposer"
         };
         for (String cat : orderedCats) {
             catalystsByCat.put(cat, new ArrayList<>());
@@ -273,8 +272,7 @@ public final class ClayiumJeiCatalog {
                 Map.entry("ca_condenser", "recipe.CACondenser"),
                 Map.entry("ca_injector", "recipe.CAInjector"),
                 Map.entry("ca_reactor", "recipe.CAReactor"),
-                Map.entry("energetic_clay_decomposer", "recipe.ECDecomposer"),
-                Map.entry("fluid_transfer_machine", "recipe.FluidTransferMachine")
+                Map.entry("energetic_clay_decomposer", "recipe.ECDecomposer")
         );
 
         List<MachineCategorySpec> list = new ArrayList<>(orderedCats.length);
@@ -325,9 +323,6 @@ public final class ClayiumJeiCatalog {
         }
         if (path.endsWith("_ca_reactor_core")) {
             return "ca_reactor";
-        }
-        if ("advanced_fluid_transfer_machine".equals(path)) {
-            return "fluid_transfer_machine";
         }
         return null;
     }

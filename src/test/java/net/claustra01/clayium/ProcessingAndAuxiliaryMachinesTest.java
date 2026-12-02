@@ -30,7 +30,6 @@ import net.claustra01.clayium.blockentity.ClayFabricatorBlockEntity;
 import net.claustra01.clayium.blockentity.ClayWorkTableBlockEntity;
 import net.claustra01.clayium.blockentity.CobblestoneGeneratorBlockEntity;
 import net.claustra01.clayium.blockentity.CreativeEnergySourceBlockEntity;
-import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.blockentity.IPANCoreAccess;
 import net.claustra01.clayium.blockentity.LaserInterfaceBlockEntity;
 import net.claustra01.clayium.blockentity.PANDuplicatorBlockEntity;
@@ -146,7 +145,6 @@ class ProcessingAndAuxiliaryMachinesTest {
         assertInstanceOf(AssemblerBlockEntity.class, createBe("precision_alloy_smelter"));
         assertInstanceOf(CentrifugeBlockEntity.class, createBe("precision_centrifuge"));
         assertInstanceOf(ChemicalReactorBlockEntity.class, createBe("basic_chemical_reactor"));
-        assertInstanceOf(FluidTransferMachineBlockEntity.class, createBe("advanced_fluid_transfer_machine"));
         assertInstanceOf(ChemicalMetalSeparatorBlockEntity.class, createBe("chemical_metal_separator"));
         assertInstanceOf(CAInjectorBlockEntity.class, createBe("pure_antimatter_ca_injector"));
         assertInstanceOf(CACondenserBlockEntity.class, createBe("antimatter_ca_condenser"));
@@ -325,10 +323,6 @@ class ProcessingAndAuxiliaryMachinesTest {
         }
         assertEquals(Items.IRON_INGOT, cent3.getStack(1).getItem());
         assertTrue(cent3.getStack(2).isEmpty()); // T3 only fills 1 result slot
-
-        FluidTransferMachineBlockEntity fluidTransfer = assertInstanceOf(
-                FluidTransferMachineBlockEntity.class, createBe("advanced_fluid_transfer_machine"));
-        assertEquals("fluid_transfer_machine", fluidTransfer.getRecipeCategoryId());
 
         ChemicalMetalSeparatorBlockEntity sep = assertInstanceOf(
                 ChemicalMetalSeparatorBlockEntity.class, createBe("chemical_metal_separator"));

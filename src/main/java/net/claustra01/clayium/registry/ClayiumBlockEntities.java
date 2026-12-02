@@ -31,7 +31,6 @@ import net.claustra01.clayium.blockentity.CobblestoneGeneratorBlockEntity;
 import net.claustra01.clayium.blockentity.CreativeEnergySourceBlockEntity;
 import net.claustra01.clayium.blockentity.DistributorBlockEntity;
 import net.claustra01.clayium.blockentity.FEGeneratorBlockEntity;
-import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.blockentity.FluidTranslatorBlockEntity;
 import net.claustra01.clayium.blockentity.LaserInterfaceBlockEntity;
 import net.claustra01.clayium.blockentity.LaserReflectorBlockEntity;
@@ -71,8 +70,6 @@ public final class ClayiumBlockEntities {
             regByCategory("multitrack_buffer", MultitrackBufferBlockEntity::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTranslatorBlockEntity>> FLUID_TRANSLATOR =
             regByCategory("fluid_translator", FluidTranslatorBlockEntity::new);
-    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FluidTransferMachineBlockEntity>> FLUID_TRANSFER_MACHINE =
-            regByCategory("fluid_transfer_machine", FluidTransferMachineBlockEntity::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<StorageContainerBlockEntity>> STORAGE_CONTAINER =
             regByCategory("storage_container", StorageContainerBlockEntity::new);
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<VacuumContainerBlockEntity>> VACUUM_CONTAINER =
