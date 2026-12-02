@@ -317,6 +317,10 @@ public final class CMaterials {
     public static void bindDefaults() {
         bind(IRON, CShape.INGOT, () -> Items.IRON_INGOT);
         bind(GOLD, CShape.INGOT, () -> Items.GOLD_INGOT);
+        bind(COPPER, CShape.INGOT, () -> Items.COPPER_INGOT);
+        bind(IRON, CShape.BLOCK, () -> Items.IRON_BLOCK);
+        bind(GOLD, CShape.BLOCK, () -> Items.GOLD_BLOCK);
+        bind(COPPER, CShape.BLOCK, () -> Items.COPPER_BLOCK);
         bind(CLAY, CShape.BLOCK, () -> Blocks.CLAY.asItem());
         bind(CLAY, CShape.BALL, () -> Items.CLAY_BALL);
         bind(DENSE_CLAY, CShape.BALL, () -> Items.CLAY_BALL);

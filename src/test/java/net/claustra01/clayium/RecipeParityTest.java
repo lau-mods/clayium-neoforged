@@ -215,6 +215,117 @@ class RecipeParityTest {
         assertFalse(content.contains("fluid_capsule"), "Fluid translator recipe must not reference fluid capsules");
     }
 
+    @Test
+    void copperUnificationNetheriteAndModernVanillaRecipesMatchPhase2Spec() throws java.io.IOException {
+        java.nio.file.Path projectDir = java.nio.file.Path.of(System.getProperty("clayium.projectDir", "."));
+        java.nio.file.Path recipeRoot = projectDir.resolve("src/generated/resources/data/clayium_neoforged/recipe");
+
+        // Copper dust smelting outputs vanilla copper ingot
+        String copperSmelt = java.nio.file.Files.readString(recipeRoot.resolve("smelting/copper_ingot_from_dust.json"));
+        assertTrue(copperSmelt.contains("\"clayium_neoforged:copper_dust\""));
+        assertTrue(copperSmelt.contains("\"minecraft:copper_ingot\""));
+
+        // No generated recipe references the removed Clayium copper ingot/block; exactly 2 netherite recipes exist
+        List<String> netheriteFiles = new java.util.ArrayList<>();
+        java.util.Map<String, String> transformerInputs = new java.util.HashMap<>();
+        try (var stream = java.nio.file.Files.walk(recipeRoot)) {
+            for (java.nio.file.Path p : stream.filter(java.nio.file.Files::isRegularFile)
+                    .filter(f -> f.toString().endsWith(".json")).sorted().toList()) {
+                String rel = recipeRoot.relativize(p).toString().replace('\\', '/');
+                String text = java.nio.file.Files.readString(p);
+                assertFalse(text.contains("clayium_neoforged:copper_ingot"), "Old copper_ingot in " + rel);
+                assertFalse(text.contains("clayium_neoforged:copper_block"), "Old copper_block in " + rel);
+                if (text.contains("ancient_debris") || text.contains("netherite_scrap") || text.contains("netherite_ingot")) {
+                    netheriteFiles.add(rel);
+                }
+                if (rel.startsWith("matter_transformer/")) {
+                    com.google.gson.JsonObject obj = com.google.gson.JsonParser.parseString(text).getAsJsonObject();
+                    String key = obj.getAsJsonArray("inputs").toString()
+                            + (obj.has("neoforge:conditions") ? obj.get("neoforge:conditions").toString() : "");
+                    String previous = transformerInputs.put(key, rel);
+                    assertEquals(null, previous, "Matter Transformer input conflict between " + previous + " and " + rel);
+                }
+            }
+        }
+        java.util.Collections.sort(netheriteFiles);
+        assertEquals(List.of("alloy_smelter/netherite_ingot.json", "grinder/netherite_scrap.json"), netheriteFiles);
+
+        com.google.gson.JsonObject scrap = readJson(recipeRoot.resolve("grinder/netherite_scrap.json"));
+        assertEquals(6, scrap.get("tier").getAsInt());
+        assertEquals(1000L, scrap.get("energy").getAsLong());
+        assertEquals(200L, scrap.get("time").getAsLong());
+        assertEquals("minecraft:ancient_debris", firstInputIngredient(scrap).get("item").getAsString());
+        assertEquals(2, scrap.getAsJsonArray("results").get(0).getAsJsonObject().get("count").getAsInt());
+
+        com.google.gson.JsonObject ingot = readJson(recipeRoot.resolve("alloy_smelter/netherite_ingot.json"));
+        assertEquals(6, ingot.get("tier").getAsInt());
+        assertEquals(10000L, ingot.get("energy").getAsLong());
+        assertEquals(100L, ingot.get("time").getAsLong());
+        var ingotInputs = ingot.getAsJsonArray("inputs");
+        assertEquals("minecraft:netherite_scrap",
+                ingotInputs.get(0).getAsJsonObject().getAsJsonObject("ingredient").get("item").getAsString());
+        assertEquals(4, ingotInputs.get(0).getAsJsonObject().get("count").getAsInt());
+        assertEquals("c:ingots/gold",
+                ingotInputs.get(1).getAsJsonObject().getAsJsonObject("ingredient").get("tag").getAsString());
+        assertEquals(4, ingotInputs.get(1).getAsJsonObject().get("count").getAsInt());
+        assertEquals(1, ingot.getAsJsonArray("results").get(0).getAsJsonObject().get("count").getAsInt());
+
+        // Copper ore (incl. deepslate via c:ores/copper) and raw ore grinding, deepslate crushing, amethyst pair
+        java.util.Set<String> grinderTags = new java.util.HashSet<>();
+        try (var stream = java.nio.file.Files.list(recipeRoot.resolve("grinder"))) {
+            for (java.nio.file.Path p : stream.toList()) {
+                var ing = firstInputIngredient(readJson(p));
+                if (ing.has("tag")) {
+                    grinderTags.add(ing.get("tag").getAsString());
+                }
+            }
+        }
+        for (String tag : List.of("c:ores/copper", "c:raw_materials/iron", "c:raw_materials/gold", "c:raw_materials/copper",
+                "c:storage_blocks/raw_iron", "c:storage_blocks/raw_gold", "c:storage_blocks/raw_copper")) {
+            assertTrue(grinderTags.contains(tag), "Missing grinder recipe for " + tag);
+        }
+        for (String rel : List.of(
+                "grinder/cobbled_deepslate.json",
+                "condenser/amethyst_block.json",
+                "decomposer/amethyst_shard.json",
+                "matter_transformer/mangrove_log.json",
+                "matter_transformer/mangrove_propagule.json",
+                "matter_transformer/cherry_sapling.json",
+                "matter_transformer/crimson_fungus.json",
+                "matter_transformer/bamboo.json",
+                "matter_transformer/cornflower.json",
+                "matter_transformer/wither_rose.json",
+                "matter_transformer/beetroot.json",
+                "matter_transformer/sweet_berries.json",
+                "matter_transformer/glow_berries.json",
+                "matter_transformer/kelp.json",
+                "matter_transformer/moss_block.json",
+                "matter_transformer/mud.json",
+                "matter_transformer/granite.json",
+                "matter_transformer/deepslate.json",
+                "matter_transformer/tuff.json",
+                "matter_transformer/dripstone_block.json",
+                "matter_transformer/blackstone.json",
+                "matter_transformer/basalt.json",
+                "matter_transformer/phantom_membrane.json",
+                "matter_transformer/shulker_shell.json",
+                "matter_transformer/amethyst_shard.json",
+                "matter_transformer/prismarine_shard.json")) {
+            assertTrue(java.nio.file.Files.isRegularFile(recipeRoot.resolve(rel)), "Missing " + rel);
+        }
+    }
+
+    private static com.google.gson.JsonObject readJson(java.nio.file.Path path) throws java.io.IOException {
+        return com.google.gson.JsonParser.parseString(java.nio.file.Files.readString(path)).getAsJsonObject();
+    }
+
+    private static com.google.gson.JsonObject firstInputIngredient(com.google.gson.JsonObject recipe) {
+        if (!recipe.has("inputs")) {
+            return new com.google.gson.JsonObject();
+        }
+        return recipe.getAsJsonArray("inputs").get(0).getAsJsonObject().getAsJsonObject("ingredient");
+    }
+
     private static final class FixedRandom implements RandomSource {
         private final int nextIntVal;
 

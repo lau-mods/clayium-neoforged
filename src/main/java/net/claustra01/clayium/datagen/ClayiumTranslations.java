@@ -403,7 +403,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.electrum_block", "Electrum Block");
         out.put("block.clayium_neoforged.invar_block", "Invar Block");
         out.put("block.clayium_neoforged.steel_block", "Steel Block");
-        out.put("block.clayium_neoforged.copper_block", "Copper Block");
         out.put("block.clayium_neoforged.tin_block", "Tin Block");
         out.put("block.clayium_neoforged.silver_block", "Silver Block");
         out.put("block.clayium_neoforged.bronze_block", "Bronze Block");
@@ -687,7 +686,6 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.barium_dust", "Barium Dust");
         out.put("item.clayium_neoforged.barium_ingot", "Barium Ingot");
         out.put("item.clayium_neoforged.copper_dust", "Copper Dust");
-        out.put("item.clayium_neoforged.copper_ingot", "Copper Ingot");
         out.put("item.clayium_neoforged.iron_dust", "Iron Dust");
         out.put("item.clayium_neoforged.gold_dust", "Gold Dust");
         out.put("item.clayium_neoforged.bronze_dust", "Bronze Dust");
@@ -1600,7 +1598,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.electrum_block", "エレクトラムブロック");
         out.put("block.clayium_neoforged.invar_block", "インバーブロック");
         out.put("block.clayium_neoforged.steel_block", "スチールブロック");
-        out.put("block.clayium_neoforged.copper_block", "銅ブロック");
         out.put("block.clayium_neoforged.tin_block", "錫ブロック");
         out.put("block.clayium_neoforged.silver_block", "銀ブロック");
         out.put("block.clayium_neoforged.bronze_block", "ブロンズブロック");
@@ -1884,7 +1881,6 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.barium_dust", "バリウムの粉");
         out.put("item.clayium_neoforged.barium_ingot", "バリウムインゴット");
         out.put("item.clayium_neoforged.copper_dust", "銅の粉");
-        out.put("item.clayium_neoforged.copper_ingot", "銅インゴット");
         out.put("item.clayium_neoforged.iron_dust", "鉄の粉");
         out.put("item.clayium_neoforged.gold_dust", "金の粉");
         out.put("item.clayium_neoforged.bronze_dust", "ブロンズの粉");

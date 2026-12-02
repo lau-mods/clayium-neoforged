@@ -324,7 +324,6 @@ public final class ClayiumItems {
         regMat("barium_dust", CMaterials.BARIUM, CShape.DUST, null, true, "dust");
         regMat("barium_ingot", CMaterials.BARIUM, CShape.INGOT, null, true, "ingot");
         regMat("copper_dust", CMaterials.COPPER, CShape.DUST, null, true, "dust");
-        regMat("copper_ingot", CMaterials.COPPER, CShape.INGOT, null, true, "ingot");
         regMat("iron_dust", CMaterials.IRON, CShape.DUST, null, true, "dust");
         regMat("gold_dust", CMaterials.GOLD, CShape.DUST, null, true, "dust");
         regMat("bronze_dust", CMaterials.BRONZE, CShape.DUST, null, true, "dust");

@@ -49,10 +49,10 @@ class FullPortIntegrityTest {
 
     @Test
     void allRegistriesBlockEntitiesAndMaterialBindingsAreConsistent() throws IOException {
-        assertEquals(430, ClayiumBlocks.all().size());
-        assertEquals(304, ClayiumItems.standaloneItems().size());
-        assertEquals(430, ClayiumItems.blockItems().size());
-        assertEquals(734, ClayiumItems.REGISTRY.getEntries().size());
+        assertEquals(429, ClayiumBlocks.all().size());
+        assertEquals(303, ClayiumItems.standaloneItems().size());
+        assertEquals(429, ClayiumItems.blockItems().size());
+        assertEquals(732, ClayiumItems.REGISTRY.getEntries().size());
 
         assertEquals(45, ClayiumBlockEntities.REGISTRY.getEntries().size());
         for (var holder : ClayiumBlockEntities.REGISTRY.getEntries()) {
