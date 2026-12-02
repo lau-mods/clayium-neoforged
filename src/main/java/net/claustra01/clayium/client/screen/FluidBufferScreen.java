@@ -10,9 +10,9 @@ import net.minecraft.world.entity.player.Inventory;
  */
 public class FluidBufferScreen extends ClayiumBaseScreen<FluidBufferMenu> {
     private static final int TANK_X = 80;
-    private static final int TANK_Y = 16;
+    private static final int TANK_Y = 23;
     private static final int TANK_W = 16;
-    private static final int TANK_H = 42;
+    private static final int TANK_H = 26;
 
     public FluidBufferScreen(FluidBufferMenu menu, Inventory playerInventory, Component title) {
         super(menu, playerInventory, title);
