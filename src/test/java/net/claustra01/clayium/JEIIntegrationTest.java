@@ -2,7 +2,6 @@ package net.claustra01.clayium;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -19,7 +18,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import mezz.jei.api.IModPlugin;
-import net.claustra01.clayium.blockentity.ChemicalReactorBlockEntity;
+import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.component.ClayiumDataComponentTypes.StorageContentData;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineCategorySpec;
@@ -27,15 +26,12 @@ import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineDisplayEn
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.SeparatorDisplayEntry;
 import net.claustra01.clayium.integration.jei.ClayiumJeiPlugin;
 import net.claustra01.clayium.integration.jei.ClayiumJeiRecipeTypes;
-import net.claustra01.clayium.item.FluidCapsuleFluidHandler;
-import net.claustra01.clayium.item.FluidCapsuleItem;
 import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe;
 import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe.WeightedOutput;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.CountedIngredient;
 import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlocks;
-import net.claustra01.clayium.registry.ClayiumCreativeTabs;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumRecipeTypes;
@@ -203,60 +199,55 @@ class JEIIntegrationTest {
     }
 
     @Test
-    void fluidCapsuleHandlerFluidTransferMachineAndSpecialCraftingWork() {
-        FluidCapsuleItem cap1000 = (FluidCapsuleItem) ClayiumItems.byPath("fluid_capsule_1000").get();
-        ItemStack capsule = new ItemStack(cap1000, 1);
-        FluidCapsuleFluidHandler handler = new FluidCapsuleFluidHandler(capsule);
-        assertEquals(1000, handler.getTankCapacity(0));
-        assertEquals(0, handler.fill(new FluidStack(Fluids.WATER, 500), FluidAction.EXECUTE));
-        assertEquals(1000, handler.fill(new FluidStack(Fluids.WATER, 2000), FluidAction.EXECUTE));
-        assertEquals(Fluids.WATER, handler.getFluidInTank(0).getFluid());
-        assertEquals(1000, handler.getFluidInTank(0).getAmount());
-        assertTrue(handler.drain(500, FluidAction.EXECUTE).isEmpty());
-        FluidStack drained = handler.drain(1000, FluidAction.EXECUTE);
-        assertEquals(Fluids.WATER, drained.getFluid());
-        assertEquals(1000, drained.getAmount());
-        assertTrue(handler.getFluidInTank(0).isEmpty());
-
-        // Fluid Transfer Machine empties WATER_BUCKET -> BUCKET + filled fluid_capsule_1000
-        ChemicalReactorBlockEntity ftm = new ChemicalReactorBlockEntity(
+    void fluidTransferMachineDirectTankAndSpecialCraftingWork() {
+        // Fluid Transfer Machine drains WATER_BUCKET -> BUCKET + 1,000 mB into internal FluidTank
+        FluidTransferMachineBlockEntity ftm = new FluidTransferMachineBlockEntity(
                 BlockPos.ZERO,
                 ClayiumBlocks.byPath("advanced_fluid_transfer_machine").get().defaultBlockState()
         );
         assertEquals("fluid_transfer_machine", ftm.getRecipeCategoryId());
+        assertEquals(FluidTransferMachineBlockEntity.TANK_CAPACITY_MB, ftm.getTank().getCapacity());
         ftm.getClayEnergyStorage().setStored(10_000L);
-        ftm.setStack(0, new ItemStack(Items.WATER_BUCKET));
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.WATER_BUCKET));
         assertTrue(ftm.canProceedCraft());
         ftm.proceedCraft();
-        assertTrue(ftm.getStack(0).isEmpty());
-        assertTrue(ftm.getStack(2).is(Items.BUCKET));
-        ItemStack filledCapOut = ftm.getStack(3);
-        assertTrue(filledCapOut.is(cap1000));
-        assertEquals(Fluids.WATER, filledCapOut.get(ClayiumDataComponents.FLUID_CONTENT.get()).getFluid());
-        assertEquals(1000, filledCapOut.get(ClayiumDataComponents.FLUID_CONTENT.get()).getAmount());
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_IN_A).isEmpty());
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.BUCKET));
+        assertEquals(Fluids.WATER, ftm.getTank().getFluid().getFluid());
+        assertEquals(1_000, ftm.getTank().getFluidAmount());
         assertEquals(9_000L, ftm.getClayEnergy());
 
-        // Fluid Transfer Machine refills BUCKET + filled fluid_capsule_1000 -> WATER_BUCKET
-        ftm.setStack(2, ItemStack.EMPTY);
-        ftm.setStack(3, ItemStack.EMPTY);
-        ftm.setStack(0, new ItemStack(Items.BUCKET));
-        ftm.setStack(1, filledCapOut.copy());
+        // Fluid Transfer Machine refills BUCKET from internal FluidTank -> WATER_BUCKET
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_OUT_A, ItemStack.EMPTY);
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.BUCKET));
         assertTrue(ftm.canProceedCraft());
         ftm.proceedCraft();
-        assertTrue(ftm.getStack(0).isEmpty());
-        assertTrue(ftm.getStack(1).isEmpty());
-        assertTrue(ftm.getStack(2).is(Items.WATER_BUCKET));
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_IN_A).isEmpty());
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.WATER_BUCKET));
+        assertEquals(0, ftm.getTank().getFluidAmount());
         assertEquals(8_000L, ftm.getClayEnergy());
 
-        // Dynamic special crafting recipes cover Auto-Eat, Storage upgrade, capsules, and fluid buckets
+        // Direct 2-slot transfer: LAVA_BUCKET + BUCKET -> BUCKET + LAVA_BUCKET without touching tank
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_OUT_A, ItemStack.EMPTY);
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_A, new ItemStack(Items.LAVA_BUCKET));
+        ftm.setStack(FluidTransferMachineBlockEntity.SLOT_IN_B, new ItemStack(Items.BUCKET));
+        assertTrue(ftm.canProceedCraft());
+        ftm.proceedCraft();
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_A).is(Items.BUCKET));
+        assertTrue(ftm.getStack(FluidTransferMachineBlockEntity.SLOT_OUT_B).is(Items.LAVA_BUCKET));
+        assertEquals(7_000L, ftm.getClayEnergy());
+
+        // JEI display recipes include bucket <-> fluid transitions
+        List<ClayMachineRecipe> displayRecipes = FluidTransferMachineRecipes.buildDisplayRecipes();
+        assertFalse(displayRecipes.isEmpty());
+
+        // Dynamic special crafting recipes cover Auto-Eat & Storage upgrade without capsules
         List<RecipeHolder<CraftingRecipe>> specials = ClayiumJeiCatalog.buildSpecialCraftingRecipes();
         Set<ResourceLocation> ids = specials.stream().map(RecipeHolder::id).collect(Collectors.toSet());
         assertTrue(ids.contains(ClayiumMod.id("jei/auto_eat_0_to_1")));
         assertTrue(ids.contains(ClayiumMod.id("jei/auto_eat_1_to_0")));
         assertTrue(ids.contains(ClayiumMod.id("jei/storage_container_upgrade")));
-        assertTrue(ids.stream().anyMatch(id -> id.getPath().startsWith("jei/capsule_compress_water_")));
-        assertTrue(ids.stream().anyMatch(id -> id.getPath().startsWith("jei/capsule_packaging_")));
-        assertTrue(ids.stream().anyMatch(id -> id.getPath().startsWith("jei/capsule_unpackaging_")));
+        assertFalse(ids.stream().anyMatch(id -> id.getPath().contains("capsule")));
     }
 
     @Test
@@ -269,17 +260,6 @@ class JEIIntegrationTest {
             assertTrue(bytecode.contains("getPluginUid"));
         }
         assertEquals(ClayiumMod.id("jei_plugin"), ClayiumJeiCatalog.PLUGIN_UID);
-
-        FluidCapsuleItem cap1000 = (FluidCapsuleItem) ClayiumItems.byPath("fluid_capsule_1000").get();
-        ItemStack emptyCap = new ItemStack(cap1000);
-        ItemStack waterCap = ClayiumCreativeTabs.createFilledCapsule(cap1000, Fluids.WATER);
-        ItemStack lavaCap = ClayiumCreativeTabs.createFilledCapsule(cap1000, Fluids.LAVA);
-
-        assertNull(ClayiumJeiCatalog.interpretFluidCapsuleSubtype(emptyCap));
-        String waterSub = ClayiumJeiCatalog.interpretFluidCapsuleSubtype(waterCap);
-        String lavaSub = ClayiumJeiCatalog.interpretFluidCapsuleSubtype(lavaCap);
-        assertNotNull(waterSub);
-        assertNotEquals(waterSub, lavaSub);
 
         ItemStack baseStorage = new ItemStack(ClayiumItems.byPath("storage_container").get());
         ItemStack upgradedStorage = baseStorage.copy();

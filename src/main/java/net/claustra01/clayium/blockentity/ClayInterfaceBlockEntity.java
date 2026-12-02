@@ -166,8 +166,14 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
 
     @Nullable
     public IFluidHandler getDelegatedFluidHandler(@Nullable Direction side) {
-        if (syncCoreBlock() && this.core instanceof FluidTranslatorBlockEntity ft) {
+        if (!syncCoreBlock()) {
+            return null;
+        }
+        if (this.core instanceof FluidTranslatorBlockEntity ft) {
             return ft.getFluidHandler(side);
+        }
+        if (this.core instanceof FluidTransferMachineBlockEntity ftm) {
+            return ftm.getFluidHandler(side);
         }
         return null;
     }

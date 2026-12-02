@@ -20,6 +20,8 @@ import net.claustra01.clayium.client.screen.AutoTraderScreen;
 import net.claustra01.clayium.client.screen.ClayCraftingTableScreen;
 import net.claustra01.clayium.client.screen.ClayWorkTableScreen;
 import net.claustra01.clayium.client.screen.FEGeneratorScreen;
+import net.claustra01.clayium.client.screen.FluidBufferScreen;
+import net.claustra01.clayium.client.screen.FluidTransferMachineScreen;
 import net.claustra01.clayium.client.screen.ItemFilterStringScreen;
 import net.claustra01.clayium.client.screen.MultipageScreen;
 import net.claustra01.clayium.client.screen.PANAdapterScreen;
@@ -29,7 +31,6 @@ import net.claustra01.clayium.client.screen.SimpleContainerScreen;
 import net.claustra01.clayium.client.screen.StorageContainerScreen;
 import net.claustra01.clayium.client.screen.WaterWheelScreen;
 import net.claustra01.clayium.item.ClayMaterialItem;
-import net.claustra01.clayium.item.FluidCapsuleItem;
 import net.claustra01.clayium.menu.AutoClayCondenserMenu;
 import net.claustra01.clayium.menu.AutoCrafterMenu;
 import net.claustra01.clayium.menu.DistributorMenu;
@@ -39,13 +40,11 @@ import net.claustra01.clayium.menu.ItemFilterWhitelistMenu;
 import net.claustra01.clayium.menu.MultitrackBufferMenu;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.claustra01.clayium.registry.ClayiumBlocks;
-import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumEntities;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumMenus;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.client.renderer.item.ItemProperties;
-import net.minecraft.util.FastColor;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.api.distmarker.Dist;
@@ -55,11 +54,8 @@ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
 import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
 import net.neoforged.neoforge.client.extensions.common.IClientItemExtensions;
 import net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /**
  * Client-only block/item color handlers and ItemProperties predicates. Never loaded on dedicated servers.
@@ -110,22 +106,6 @@ public final class ClayiumClientEvents {
                         (stack, tintIndex) -> matItem.getMaterial().opaqueArgbForLayer(tintIndex),
                         matItem
                 );
-            } else if (holder.get() instanceof FluidCapsuleItem capsule) {
-                event.register(
-                        (stack, tintIndex) -> {
-                            if (tintIndex != 0) {
-                                return WHITE;
-                            }
-                            SimpleFluidContent content = stack.get(ClayiumDataComponents.FLUID_CONTENT.get());
-                            if (content == null || content.isEmpty()) {
-                                return WHITE;
-                            }
-                            FluidStack fluidStack = content.copy();
-                            int color = IClientFluidTypeExtensions.of(fluidStack.getFluid()).getTintColor(fluidStack);
-                            return FastColor.ARGB32.opaque(color);
-                        },
-                        capsule
-                );
             }
         }
         for (var holder : ClayiumItems.blockItems().values()) {
@@ -173,6 +153,8 @@ public final class ClayiumClientEvents {
         event.register(ClayiumMenus.PAN_ADAPTER.get(), PANAdapterScreen::new);
         event.register(ClayiumMenus.PAN_CORE.get(), PANCoreScreen::new);
         event.register(ClayiumMenus.FE_GENERATOR.get(), FEGeneratorScreen::new);
+        event.register(ClayiumMenus.FLUID_BUFFER.get(), FluidBufferScreen::new);
+        event.register(ClayiumMenus.FLUID_TRANSFER_MACHINE.get(), FluidTransferMachineScreen::new);
     }
 
     @SubscribeEvent
@@ -186,6 +168,7 @@ public final class ClayiumClientEvents {
         event.registerBlockEntityRenderer(ClayiumBlockEntities.BUFFER.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.MULTITRACK_BUFFER.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.FLUID_TRANSLATOR.get(), ClayContainerRenderer::new);
+        event.registerBlockEntityRenderer(ClayiumBlockEntities.FLUID_TRANSFER_MACHINE.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.DISTRIBUTOR.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.CLAY_INTERFACE.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.LASER_INTERFACE.get(), ClayContainerRenderer::new);

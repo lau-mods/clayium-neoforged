@@ -8,6 +8,7 @@ import net.claustra01.clayium.block.ClayContainerBlock;
 import net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity;
 import net.claustra01.clayium.blockentity.CAInjectorBlockEntity;
 import net.claustra01.clayium.blockentity.CAReactorBlockEntity;
+import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.blockentity.PANDuplicatorBlockEntity;
 import net.claustra01.clayium.blockentity.ReactorBlockEntity;
 import net.claustra01.clayium.laser.ClayLaser;
@@ -30,6 +31,7 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
         BlockEntity be = level.getBlockEntity(pos);
         return be instanceof AbstractClayMachineBlockEntity machine
                 && !(machine instanceof PANDuplicatorBlockEntity)
+                && !(machine instanceof FluidTransferMachineBlockEntity)
                 && !machine.getRecipeCategoryId().isEmpty();
     }
 
@@ -41,7 +43,9 @@ public class PANClayMachinesFactory implements IPANAdapterConversionFactory {
             return null;
         }
         BlockEntity be = level.getBlockEntity(adapter.getConnectedPos());
-        if (!(be instanceof AbstractClayMachineBlockEntity machine) || machine instanceof PANDuplicatorBlockEntity) {
+        if (!(be instanceof AbstractClayMachineBlockEntity machine)
+                || machine instanceof PANDuplicatorBlockEntity
+                || machine instanceof FluidTransferMachineBlockEntity) {
             return null;
         }
         String categoryId = machine.getRecipeCategoryId();

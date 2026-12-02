@@ -289,14 +289,6 @@ class SemanticParityTest {
         ).getAsJsonObject();
         assertEquals("clayium_neoforged:block/basic_buffer_item", bufferItem.get("parent").getAsString());
 
-        // Verify fluid capsule layer0=mask, layer1=frame
-        JsonObject capsule = JsonParser.parseString(
-                Files.readString(gen.resolve("assets/clayium_neoforged/models/item/fluid_capsule_1000.json"))
-        ).getAsJsonObject();
-        JsonObject capsuleTex = capsule.getAsJsonObject("textures");
-        assertEquals("clayium_neoforged:item/capsule1000_mask", capsuleTex.get("layer0").getAsString());
-        assertEquals("clayium_neoforged:item/capsule1000", capsuleTex.get("layer1").getAsString());
-
         // Verify ClayTreeLeaves drops no sapling and ClayOre uses clay_ore_bonus
         String leavesLoot = Files.readString(gen.resolve("data/clayium_neoforged/loot_table/blocks/clay_tree_leaves.json"));
         assertFalse(leavesLoot.contains("clay_tree_sapling"));

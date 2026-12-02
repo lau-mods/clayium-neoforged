@@ -1,7 +1,0 @@
-{
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "clayium_neoforged:item/capsule1000_mask",
-    "layer1": "clayium_neoforged:item/capsule1000"
-  }
-}

@@ -1,5 +1,6 @@
 package net.claustra01.clayium.block;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.blockentity.AreaActivatorBlockEntity;
 import net.claustra01.clayium.blockentity.AreaCollectorBlockEntity;
@@ -27,6 +28,7 @@ import net.claustra01.clayium.blockentity.CobblestoneGeneratorBlockEntity;
 import net.claustra01.clayium.blockentity.CreativeEnergySourceBlockEntity;
 import net.claustra01.clayium.blockentity.DistributorBlockEntity;
 import net.claustra01.clayium.blockentity.FEGeneratorBlockEntity;
+import net.claustra01.clayium.blockentity.FluidTransferMachineBlockEntity;
 import net.claustra01.clayium.blockentity.FluidTranslatorBlockEntity;
 import net.claustra01.clayium.blockentity.IGeneralInterface;
 import net.claustra01.clayium.blockentity.LaserInterfaceBlockEntity;
@@ -53,6 +55,8 @@ import net.claustra01.clayium.menu.ClayCraftingTableMenu;
 import net.claustra01.clayium.menu.DistributorMenu;
 import net.claustra01.clayium.menu.EnergyOnlyMenu;
 import net.claustra01.clayium.menu.FEGeneratorMenu;
+import net.claustra01.clayium.menu.FluidBufferMenu;
+import net.claustra01.clayium.menu.FluidTransferMachineMenu;
 import net.claustra01.clayium.menu.MultitrackBufferMenu;
 import net.claustra01.clayium.menu.NormalInventoryMenu;
 import net.claustra01.clayium.menu.PANAdapterMenu;
@@ -61,6 +65,7 @@ import net.claustra01.clayium.menu.ProcessingMachineMenu;
 import net.claustra01.clayium.menu.StorageContainerMenu;
 import net.claustra01.clayium.menu.WaterWheelMenu;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
+import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -71,6 +76,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.BlockGetter;
@@ -83,11 +89,15 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.fluids.FluidUtil;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /**
  * Base block for Clayium machines, buffers, interfaces, and special containers (metaMode=0: no facing property).
@@ -252,7 +262,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     }
 
     private static int connectionScoreImport(BlockEntity self, Direction dir, BlockEntity other) {
-        if (self instanceof FluidTranslatorBlockEntity && other instanceof FluidTranslatorBlockEntity == false
+        if ((self instanceof FluidTranslatorBlockEntity || self instanceof FluidTransferMachineBlockEntity)
                 && other.getLevel() != null
                 && other.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, other.getBlockPos(), dir.getOpposite()) != null) {
             return 2;
@@ -271,7 +281,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     }
 
     private static int connectionScoreExport(BlockEntity self, Direction dir, BlockEntity other) {
-        if (self instanceof FluidTranslatorBlockEntity && !(other instanceof FluidTranslatorBlockEntity)
+        if ((self instanceof FluidTranslatorBlockEntity || self instanceof FluidTransferMachineBlockEntity)
                 && other.getLevel() != null
                 && other.getLevel().getCapability(Capabilities.FluidHandler.BLOCK, other.getBlockPos(), dir.getOpposite()) != null) {
             return 2;
@@ -312,6 +322,11 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof IGeneralInterface gen && gen.isUsableTool(stack, player, hit.getDirection())) {
             gen.onToolUse(stack, player, hit.getDirection());
+            return ItemInteractionResult.sidedSuccess(level.isClientSide);
+        }
+        if (!stack.isEmpty()
+                && (be instanceof FluidTranslatorBlockEntity || be instanceof FluidTransferMachineBlockEntity)
+                && FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -373,6 +388,28 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
                 ? Component.literal(container.getCustomName())
                 : container.getBlockState().getBlock().getName();
 
+        if (container instanceof FluidTransferMachineBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new FluidTransferMachineMenu(id, inv, targetPos, interactionPos),
+                            title),
+                    buf -> {
+                        buf.writeBlockPos(targetPos);
+                        buf.writeBlockPos(interactionPos);
+                    });
+            return true;
+        }
+        if (container instanceof FluidTranslatorBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new FluidBufferMenu(id, inv, targetPos, interactionPos),
+                            title),
+                    buf -> {
+                        buf.writeBlockPos(targetPos);
+                        buf.writeBlockPos(interactionPos);
+                    });
+            return true;
+        }
         if (container instanceof net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity machine) {
             String catId = machine instanceof ChemicalMetalSeparatorBlockEntity
                     ? "chemical_metal_separator"
@@ -568,6 +605,29 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     }
 
     @Override
+    public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide && level.getBlockEntity(pos) instanceof FluidTranslatorBlockEntity ft) {
+            ft.applyStackComponentData(stack);
+        }
+    }
+
+    @Override
+    protected List<ItemStack> getDrops(BlockState state, LootParams.Builder builder) {
+        List<ItemStack> drops = super.getDrops(state, builder);
+        BlockEntity be = builder.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
+        if (be instanceof FluidTranslatorBlockEntity ft && !ft.getFluid().isEmpty()) {
+            SimpleFluidContent content = SimpleFluidContent.copyOf(ft.getFluid());
+            for (ItemStack drop : drops) {
+                if (drop.is(this.asItem())) {
+                    drop.set(ClayiumDataComponents.FLUID_CONTENT.get(), content);
+                }
+            }
+        }
+        return drops;
+    }
+
+    @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
             if (level.getBlockEntity(pos) instanceof ClayContainerBlockEntity container) {
@@ -629,7 +689,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
                 return "fluid_translator";
             }
             if ("advanced_fluid_transfer_machine".equals(path)) {
-                return "chemical_reactor";
+                return "fluid_transfer_machine";
             }
         }
         if ("storage".equals(cc.categoryKey)) {
@@ -739,6 +799,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
             case "buffer" -> new BufferBlockEntity(pos, state);
             case "multitrack_buffer" -> new MultitrackBufferBlockEntity(pos, state);
             case "fluid_translator" -> new FluidTranslatorBlockEntity(pos, state);
+            case "fluid_transfer_machine" -> new FluidTransferMachineBlockEntity(pos, state);
             case "vacuum_container" -> new VacuumContainerBlockEntity(pos, state);
             case "distributor" -> new DistributorBlockEntity(pos, state);
             case "clay_interface" -> new ClayInterfaceBlockEntity(pos, state);

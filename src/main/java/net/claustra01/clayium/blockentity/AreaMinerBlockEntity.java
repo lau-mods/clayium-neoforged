@@ -2,14 +2,11 @@ package net.claustra01.clayium.blockentity;
 
 import java.util.List;
 import javax.annotation.Nullable;
-import net.claustra01.clayium.ClayiumConfig;
 import net.claustra01.clayium.block.ClayContainerBlock;
 import net.claustra01.clayium.filter.ClayiumFilterMatcher;
 import net.claustra01.clayium.laser.ClayLaser;
 import net.claustra01.clayium.laser.IClayLaserMachine;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
-import net.claustra01.clayium.registry.ClayiumDataComponents;
-import net.claustra01.clayium.registry.ClayiumItems;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -22,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
@@ -31,8 +29,10 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.storage.loot.parameters.LootContextParams;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandler.FluidAction;
 
 /**
  * Area Miner (T6 single-block {@code miner}, T8 {@code area_miner}, T9 {@code advanced_area_miner}, T10 {@code area_replacer}):
@@ -379,16 +379,20 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
 
             BlockState target = serverLevel.getBlockState(pos);
             FluidState fluidState = target.getFluidState();
-            boolean isSourceFluid = !fluidState.isEmpty()
+            boolean isFluidBlock = !fluidState.isEmpty()
                     && fluidState.isSource()
-                    && target.getBlock() instanceof LiquidBlock
-                    && ClayiumConfig.ENABLE_FLUID_CAPSULE.get();
+                    && target.getBlock() instanceof LiquidBlock;
+
+            FluidStack fluidVolume = isFluidBlock ? new FluidStack(fluidState.getType(), 1000) : FluidStack.EMPTY;
+            IFluidHandler fluidReceiver = isFluidBlock ? findAdjacentFluidReceiver(serverLevel, fluidVolume) : null;
 
             float hardness = target.getDestroySpeed(serverLevel, pos);
-            boolean canMine = !target.isAir() && (isSourceFluid || hardness >= 0.0F);
-            long jobCost = target.isAir()
+            boolean canMine = isFluidBlock
+                    ? (fluidReceiver != null || this.replaceMode)
+                    : (!target.isAir() && hardness >= 0.0F);
+            long jobCost = !canMine || target.isAir()
                     ? 0L
-                    : (long) (400.0 * (0.1 + (isSourceFluid ? 1.0 : hardness))) + (this.replaceMode ? 1L : 0L);
+                    : (long) (400.0 * (0.1 + (isFluidBlock ? 1.0 : hardness))) + (this.replaceMode ? 1L : 0L);
 
             if (canMine) {
                 ItemStack harvestFilter = getStack(FILTER_HARVEST_SLOT);
@@ -402,13 +406,8 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                     break;
                 }
                 List<ItemStack> drops;
-                if (isSourceFluid) {
-                    ItemStack cap = new ItemStack(ClayiumItems.byPath("fluid_capsule_1000").get());
-                    cap.set(
-                            ClayiumDataComponents.FLUID_CONTENT.get(),
-                            SimpleFluidContent.copyOf(new FluidStack(fluidState.getType(), 1000))
-                    );
-                    drops = List.of(cap);
+                if (isFluidBlock) {
+                    drops = List.of();
                 } else {
                     boolean silkTouch = getTier() >= 9
                             && ClayiumFilterMatcher.isFilter(getStack(FILTER_SILKTOUCH_SLOT))
@@ -439,7 +438,14 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                 }
                 this.progress -= jobCost;
                 serverLevel.levelEvent(2001, pos, Block.getId(target));
-                serverLevel.removeBlock(pos, false);
+                if (isFluidBlock) {
+                    if (fluidReceiver != null) {
+                        fluidReceiver.fill(fluidVolume, FluidAction.EXECUTE);
+                    }
+                    serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+                } else {
+                    serverLevel.removeBlock(pos, false);
+                }
                 insertAllDrops(drops);
                 if (this.replaceMode) {
                     this.placeFlag = true;
@@ -464,6 +470,24 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                 this.progress = 0L;
             }
         }
+    }
+
+    @Nullable
+    private IFluidHandler findAdjacentFluidReceiver(ServerLevel level, FluidStack fluid) {
+        if (fluid.isEmpty()) {
+            return null;
+        }
+        for (Direction dir : Direction.values()) {
+            IFluidHandler handler = level.getCapability(
+                    Capabilities.FluidHandler.BLOCK,
+                    this.worldPosition.relative(dir),
+                    dir.getOpposite()
+            );
+            if (handler != null && handler.fill(fluid, FluidAction.SIMULATE) == fluid.getAmount()) {
+                return handler;
+            }
+        }
+        return null;
     }
 
     private boolean canFitAllDrops(List<ItemStack> drops) {

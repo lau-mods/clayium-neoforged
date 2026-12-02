@@ -12,14 +12,11 @@ import net.claustra01.clayium.blockentity.SaltExtractorBlockEntity;
 import net.claustra01.clayium.blockentity.SimpleClayMachineBlockEntity;
 import net.claustra01.clayium.blockentity.SolarClayFabricatorBlockEntity;
 import net.claustra01.clayium.component.ClayiumDataComponentTypes.StorageContentData;
-import net.claustra01.clayium.item.FluidCapsuleItem;
 import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayWorkTableRecipe;
 import net.claustra01.clayium.recipe.CountedIngredient;
-import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlocks;
-import net.claustra01.clayium.registry.ClayiumCreativeTabs;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.util.ProgressionRate;
@@ -39,10 +36,6 @@ import net.minecraft.world.item.crafting.RecipeHolder;
 import net.minecraft.world.item.crafting.ShapelessRecipe;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.crafting.DataComponentIngredient;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /**
  * Pure data catalog for JEI integration (zero {@code mezz.jei.*} dependencies),
@@ -68,15 +61,6 @@ public final class ClayiumJeiCatalog {
             "septuple_compressed_energetic_clay",
             "octuple_compressed_energetic_clay"
     };
-
-    private static final String[] CAPSULE_CHAIN_PATHS = {
-            "fluid_capsule_1",
-            "fluid_capsule_5",
-            "fluid_capsule_25",
-            "fluid_capsule_125",
-            "fluid_capsule_1000"
-    };
-    private static final int[] CAPSULE_CHAIN_RATIOS = {5, 5, 5, 8};
 
     public record MachineCategorySpec(
             String categoryId,
@@ -536,81 +520,7 @@ public final class ClayiumJeiCatalog {
         ItemStack clayCore = new ItemStack(ClayiumItems.byPath("clay_core").get());
         out.add(shapeless("jei/storage_container_upgrade", upgradedStorage,
                 List.of(Ingredient.of(baseStorage), Ingredient.of(clayCore))));
-
-        // 3 & 4. Fluid Capsule Transfer Chain & Container Packaging/Unpackaging
-        if (FluidTransferMachineRecipes.isFluidCapsuleEnabled()) {
-            addCapsuleChainRecipes(out, null);
-            List<Map.Entry<net.minecraft.resources.ResourceKey<Fluid>, Fluid>> fluids =
-                    new ArrayList<>(BuiltInRegistries.FLUID.entrySet());
-            fluids.sort(Comparator.comparing(e -> e.getKey().location().toString()));
-            for (var entry : fluids) {
-                Fluid fluid = entry.getValue();
-                if (fluid != Fluids.EMPTY && fluid.isSource(fluid.defaultFluidState())) {
-                    addCapsuleChainRecipes(out, fluid);
-                }
-            }
-
-            int idx = 0;
-            for (ClayMachineRecipe ftm : FluidTransferMachineRecipes.buildDisplayRecipes()) {
-                if (ftm.inputs().size() == 2 && ftm.results().size() == 1) {
-                    // Unpackaging in crafting grid: [emptyContainer, filledCapsule] -> filledContainer
-                    List<Ingredient> unpackIngs = List.of(
-                            ftm.inputs().get(0).ingredient(),
-                            ftm.inputs().get(1).ingredient()
-                    );
-                    out.add(shapeless("jei/capsule_unpackaging_" + (idx++), ftm.results().get(0).copy(), unpackIngs));
-                } else if (ftm.inputs().size() == 1 && ftm.results().size() == 2) {
-                    // Packaging in crafting grid: [emptyCapsule, filledContainer] -> filledCapsule
-                    ItemStack emptyCapsule = new ItemStack(ftm.results().get(1).getItem(), 1);
-                    List<Ingredient> packIngs = List.of(
-                            ftm.inputs().get(0).ingredient(),
-                            Ingredient.of(emptyCapsule)
-                    );
-                    out.add(shapeless("jei/capsule_packaging_" + (idx++), ftm.results().get(1).copy(), packIngs));
-                }
-            }
-        }
         return out;
-    }
-
-    private static void addCapsuleChainRecipes(List<RecipeHolder<CraftingRecipe>> out, @Nullable Fluid fluid) {
-        String fluidSlug = fluid == null
-                ? "empty"
-                : BuiltInRegistries.FLUID.getKey(fluid).getPath();
-        for (int i = 0; i < CAPSULE_CHAIN_RATIOS.length; i++) {
-            FluidCapsuleItem smaller = (FluidCapsuleItem) ClayiumItems.byPath(CAPSULE_CHAIN_PATHS[i]).get();
-            FluidCapsuleItem larger = (FluidCapsuleItem) ClayiumItems.byPath(CAPSULE_CHAIN_PATHS[i + 1]).get();
-            int ratio = CAPSULE_CHAIN_RATIOS[i];
-
-            ItemStack smallStack = fluid == null
-                    ? new ItemStack(smaller, 1)
-                    : ClayiumCreativeTabs.createFilledCapsule(smaller, fluid);
-            ItemStack largeStack = fluid == null
-                    ? new ItemStack(larger, 1)
-                    : ClayiumCreativeTabs.createFilledCapsule(larger, fluid);
-
-            Ingredient smallIng = fluid == null
-                    ? Ingredient.of(smallStack)
-                    : DataComponentIngredient.of(false, smallStack);
-            Ingredient largeIng = fluid == null
-                    ? Ingredient.of(largeStack)
-                    : DataComponentIngredient.of(false, largeStack);
-
-            List<Ingredient> compressIngs = new ArrayList<>(ratio);
-            for (int n = 0; n < ratio; n++) {
-                compressIngs.add(smallIng);
-            }
-            out.add(shapeless("jei/capsule_compress_" + fluidSlug + "_" + i, largeStack.copyWithCount(1), compressIngs));
-            out.add(shapeless("jei/capsule_decompress_" + fluidSlug + "_" + i, smallStack.copyWithCount(ratio), List.of(largeIng)));
-        }
-    }
-
-    public static @Nullable String interpretFluidCapsuleSubtype(ItemStack stack) {
-        SimpleFluidContent content = stack.get(ClayiumDataComponents.FLUID_CONTENT.get());
-        if (content != null && !content.isEmpty()) {
-            return BuiltInRegistries.FLUID.getKey(content.getFluid()) + ":" + content.getAmount();
-        }
-        return null;
     }
 
     public static @Nullable String interpretStorageContainerSubtype(ItemStack stack) {
