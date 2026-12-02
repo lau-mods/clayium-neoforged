@@ -63,13 +63,14 @@ class RegistryParityTest {
         }
         assertEquals(427, expectedBlocks.size());
         expectedBlocks.addAll(ADDED_DEEPSLATE_ORES);
+        expectedBlocks.remove("clayium_neoforged:copper_block");
 
         Set<String> actualBlocks = ClayiumBlocks.REGISTRY.getEntries().stream()
                 .map(h -> h.getId().toString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        assertEquals(430, expectedBlocks.size());
-        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json + deepslate ores 1:1");
+        assertEquals(429, expectedBlocks.size());
+        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json + deepslate ores - copper_block 1:1");
 
         JsonObject itemsObj = JsonParser.parseString(Files.readString(itemsJson)).getAsJsonObject();
         Set<String> expectedStandaloneItems = new LinkedHashSet<>();
@@ -81,15 +82,21 @@ class RegistryParityTest {
         }
         assertEquals(309, expectedStandaloneItems.size());
         expectedStandaloneItems.removeAll(REMOVED_CAPSULE_ITEMS);
+        expectedStandaloneItems.remove("clayium_neoforged:copper_ingot");
 
         Set<String> actualStandaloneItems = ClayiumItems.standaloneItems().values().stream()
                 .map(h -> h.getId().toString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        assertEquals(304, expectedStandaloneItems.size());
-        assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json minus removed fluid capsules 1:1");
-        assertEquals(430 + 304, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 430 BlockItems + 304 standalone items");
+        assertEquals(303, expectedStandaloneItems.size());
+        assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json minus removed capsules and copper_ingot 1:1");
+        assertEquals(429 + 303, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 429 BlockItems + 303 standalone items");
 
+        assertFalse(actualBlocks.contains("clayium_neoforged:copper_block"));
+        assertFalse(ClayiumItems.REGISTRY.getEntries().stream()
+                .anyMatch(h -> h.getId().getPath().equals("copper_ingot") || h.getId().getPath().equals("copper_block")));
+        assertNotNull(ClayiumItems.byPath("copper_dust"));
+        assertNotNull(ClayiumItems.byPath("impure_copper_dust"));
         assertNotNull(ClayiumItems.byPath("clay_plate"));
         assertNotNull(ClayiumItems.byPath("clay_wheel"));
         assertNotNull(ClayiumBlocks.byPath("clay_water_wheel"));
@@ -103,6 +110,10 @@ class RegistryParityTest {
 
         assertEquals(Items.IRON_INGOT, CMaterials.getItem(CMaterials.IRON, CShape.INGOT));
         assertEquals(Items.GOLD_INGOT, CMaterials.getItem(CMaterials.GOLD, CShape.INGOT));
+        assertEquals(Items.COPPER_INGOT, CMaterials.getItem(CMaterials.COPPER, CShape.INGOT));
+        assertEquals(Items.IRON_BLOCK, CMaterials.getItem(CMaterials.IRON, CShape.BLOCK));
+        assertEquals(Items.GOLD_BLOCK, CMaterials.getItem(CMaterials.GOLD, CShape.BLOCK));
+        assertEquals(Items.COPPER_BLOCK, CMaterials.getItem(CMaterials.COPPER, CShape.BLOCK));
 
         int whiteTint = SiliconeColoredBlock.computeTintRgb(DyeColor.WHITE);
         assertEquals(0xFFFFFFFF, FastColor.ARGB32.opaque(whiteTint));

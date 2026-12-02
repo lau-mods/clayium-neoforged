@@ -1,0 +1,27 @@
+{
+  "type": "clayium_neoforged:clay_machine",
+  "category": "alloy_smelter",
+  "energy": 10000,
+  "inputs": [
+    {
+      "count": 4,
+      "ingredient": {
+        "item": "minecraft:netherite_scrap"
+      }
+    },
+    {
+      "count": 4,
+      "ingredient": {
+        "tag": "c:ingots/gold"
+      }
+    }
+  ],
+  "results": [
+    {
+      "count": 1,
+      "id": "minecraft:netherite_ingot"
+    }
+  ],
+  "tier": 6,
+  "time": 100
+}

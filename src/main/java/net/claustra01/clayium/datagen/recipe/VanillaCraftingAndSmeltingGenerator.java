@@ -106,7 +106,6 @@ public final class VanillaCraftingAndSmeltingGenerator {
             CMaterials.ELECTRUM,
             CMaterials.INVAR,
             CMaterials.STEEL,
-            CMaterials.COPPER,
             CMaterials.TIN,
             CMaterials.SILVER,
             CMaterials.BRONZE

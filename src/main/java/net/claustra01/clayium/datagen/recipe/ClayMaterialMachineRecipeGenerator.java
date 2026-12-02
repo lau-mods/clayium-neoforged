@@ -66,6 +66,88 @@ public final class ClayMaterialMachineRecipeGenerator {
         buildChemicalMetalSeparator(h);
         buildMaterialProcessingRecipes(h);
         buildMatterTransformerAndCAInjectorChains(h);
+        buildModernVanillaExtensions(h);
+    }
+
+    /**
+     * 1.8-1.21.1 vanilla additions connected to the existing machine progression. Every Matter Transformer chain
+     * starts from the terminal element of an original chain (or from an item that is not yet a Matter Transformer
+     * input) so no input gains a second, conflicting recipe and all original recipe IDs stay unchanged.
+     */
+    private static void buildModernVanillaExtensions(ClayiumRecipeHelper h) {
+        // Netherite: exactly two recipes, no Matter Transformer chain
+        h.simple(CAT_GRINDER, Items.ANCIENT_DEBRIS, 1, 6, new ItemStack(Items.NETHERITE_SCRAP, 2), 1000L, 200L);
+        h.machine(CAT_ALLOY_SMELTER,
+                List.of(counted(Items.NETHERITE_SCRAP, 4), counted(Tags.Items.INGOTS_GOLD, 4)), 6,
+                List.of(new ItemStack(Items.NETHERITE_INGOT)), 10000L, 100L);
+
+        // Raw ores (1.17+): same tier/energy/time as ore grinding; 3 raw -> 4 dust, raw block (9 raw) -> 12 dust.
+        // Smelting raw ores is covered by the Smelter through vanilla furnace recipes.
+        CMaterial[] rawMetals = {CMaterials.IRON, CMaterials.GOLD, CMaterials.COPPER};
+        for (CMaterial mat : rawMetals) {
+            h.simpleTag(CAT_GRINDER, commonTag("raw_materials/" + mat.idPrefix()), 3, 5, matStack(mat, CShape.DUST, 4), e(0.025, 5), 80L);
+            h.simpleTag(CAT_GRINDER, commonTag("storage_blocks/raw_" + mat.idPrefix()), 1, 5, matStack(mat, CShape.DUST, 12), e(0.025, 5), 80L);
+        }
+
+        // Deepslate crushing chain mirroring Stone -> Cobblestone -> Gravel (-> Sand via the original recipe)
+        h.simple(CAT_GRINDER, Items.DEEPSLATE, 1, 0, new ItemStack(Items.COBBLED_DEEPSLATE), 1L, 3L);
+        for (int count : new int[]{1, 4, 16, 64}) {
+            h.simple(CAT_GRINDER, Items.COBBLED_DEEPSLATE, count, 0, new ItemStack(Items.GRAVEL, count), 1L, 10L);
+        }
+        h.simple(CAT_GRINDER, Items.TUFF, 1, 0, new ItemStack(Items.GRAVEL), 1L, 10L);
+
+        // Amethyst block <-> shards (Condenser / Decomposer, same cost as the clay block pair)
+        h.simple(CAT_CONDENSER, Items.AMETHYST_SHARD, 4, 0, new ItemStack(Items.AMETHYST_BLOCK), 1L, 3L);
+        h.simple(CAT_DECOMPOSER, Items.AMETHYST_BLOCK, 1, 0, new ItemStack(Items.AMETHYST_SHARD, 4), 1L, 3L);
+
+        // Matter Transformer: woods continue after Dark Oak
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.DARK_OAK_LOG, Items.MANGROVE_LOG, Items.CHERRY_LOG, Items.BAMBOO_BLOCK,
+                        Items.CRIMSON_STEM, Items.WARPED_STEM),
+                new int[]{0, 8, 8, 8, 9, 9}, 80);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.DARK_OAK_LEAVES, Items.MANGROVE_LEAVES, Items.CHERRY_LEAVES, Items.AZALEA_LEAVES,
+                        Items.FLOWERING_AZALEA_LEAVES, Items.NETHER_WART_BLOCK, Items.WARPED_WART_BLOCK),
+                new int[]{0, 8, 8, 8, 8, 9, 9}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.DARK_OAK_SAPLING, Items.MANGROVE_PROPAGULE, Items.CHERRY_SAPLING, Items.AZALEA,
+                        Items.FLOWERING_AZALEA, Items.BAMBOO, Items.CRIMSON_FUNGUS, Items.WARPED_FUNGUS),
+                new int[]{0, 8, 8, 8, 8, 8, 9, 9}, 20);
+
+        // Matter Transformer: flowers, seeds, crops, plants and soils continue after the original terminals
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.PEONY, Items.CORNFLOWER, Items.LILY_OF_THE_VALLEY, Items.PINK_PETALS,
+                        Items.TORCHFLOWER, Items.PITCHER_PLANT, Items.WITHER_ROSE),
+                new int[]{0, 7, 7, 8, 8, 8, 10}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.NETHER_WART, Items.BEETROOT_SEEDS, Items.TORCHFLOWER_SEEDS, Items.PITCHER_POD),
+                new int[]{0, 8, 8, 8}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.POTATO, Items.BEETROOT, Items.SWEET_BERRIES, Items.GLOW_BERRIES),
+                new int[]{0, 8, 8, 9}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.LILY_PAD, Items.KELP, Items.MOSS_BLOCK),
+                new int[]{0, 9, 9}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.SOUL_SAND, Items.SOUL_SOIL, Items.MUD),
+                new int[]{0, 10, 10}, 20);
+
+        // Matter Transformer: stones (Stone is not an original Matter Transformer input; Mossy Cobblestone is a terminal)
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.STONE, Items.GRANITE, Items.DIORITE, Items.ANDESITE, Items.DEEPSLATE,
+                        Items.TUFF, Items.CALCITE, Items.DRIPSTONE_BLOCK),
+                new int[]{0, 7, 7, 7, 8, 8, 8, 8}, 20);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.MOSSY_COBBLESTONE, Items.BLACKSTONE, Items.BASALT, Items.END_STONE),
+                new int[]{0, 9, 9, 11}, 20);
+
+        // Matter Transformer: minerals and high-tier mob drops
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.QUARTZ, Items.AMETHYST_SHARD, Items.PRISMARINE_CRYSTALS, Items.PRISMARINE_SHARD),
+                new int[]{0, 9, 10, 10}, 100);
+        h.registerStackChainRecipes(CAT_TRANSFORMER,
+                stacks(Items.GHAST_TEAR, Items.PHANTOM_MEMBRANE, Items.SHULKER_SHELL),
+                new int[]{0, 10, 11}, 100);
     }
 
     private static void buildMainMaterialMachineRecipes(ClayiumRecipeHelper h) {

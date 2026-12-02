@@ -532,7 +532,6 @@ public final class ClayiumBlocks {
         regMetalBlock("electrum_block", CMaterials.ELECTRUM, -1, "metalblock", true);
         regMetalBlock("invar_block", CMaterials.INVAR, -1, "metalblock", true);
         regMetalBlock("steel_block", CMaterials.STEEL, -1, "metalblock", true);
-        regMetalBlock("copper_block", CMaterials.COPPER, -1, "metalblock", true);
         regMetalBlock("tin_block", CMaterials.TIN, -1, "metalblock", true);
         regMetalBlock("silver_block", CMaterials.SILVER, -1, "metalblock", true);
         regMetalBlock("bronze_block", CMaterials.BRONZE, -1, "metalblock", true);
