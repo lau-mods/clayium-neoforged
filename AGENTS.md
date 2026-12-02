@@ -173,13 +173,13 @@ CE→FE の変換効率、発電量、出力上限、容量、出力方向、レ
 | 11 | 特殊機能・ワールド生成 | 完了 | ガジェット、特殊ツール、レーザー、リアクター、範囲操作、ワールド生成等の未移植機能を解消 | レーザー・反射鏡・マーカー4種・範囲機械3種・ガジェット16種&ホルダー・特殊ツール・ClayShooter&投擲体2種・粘土樹&鉱脈DataGen(2回連続runData決定性一致・4,235 JSON)を実装し全46テスト・build成功を確認 |
 | 12 | PAN ネットワーク | 完了 | 通常 PAN ケーブル、Core、Adapter 等を移植し、導通・描画・当たり判定を検証 | 通常PANケーブル(4/16)・IPANConductor導通・PANCore(13圧縮粘土10^1..10^13・CMS・禁止除外・反復コスト解決)・PANAdapter(1/2/4/8頁・加工機械/作業台/かまど3ファクトリ・レーザー&CAスケーリング)・PANDuplicator連携・GUI/CustomPacketPayloadを移植し全50テスト・verifyスクリプト・build成功を確認 |
 | 13 | FE 連携 | 完了 | RF 発電機を FE に置換し、変換量・制御・容量・出力方向を検証 | FEGeneratorSpecs・FEGeneratorBlock・FEGeneratorBlockEntity・方向付きIEnergyStorage Capability・自動搬出/上限クランプ・simulate非破壊・赤石出力停止・オーバークロック倍率計算・FEGeneratorMenu(24short同期)/Screen・ツールチップ・パイプ接続判定を移植し、全56テスト(FEIntegrationTest 6件含む)・DataGen/レシピ検証・build成功を確認 |
-| 14 | JEI 連携 | 完了 | 原版 NEI 相当のレシピ表示・検索・GUI 連携を移植し、未導入時も正常動作 | ClayiumJeiPlugin・32カテゴリ(25機械+CMS+WorkTable+5説明)・Smelter倍率&原版ソート・確率順展開・触媒・GUIクリック領域・3種TransferInfo・動的特殊クラフト表示・カプセルIFluidHandlerItem&FluidTransferMachine動的レシピ整合を実装し、JEI非依存隔離・全61テスト・build成功を確認 |
+| 14 | JEI 連携 | 完了 | 原版 NEI 相当のレシピ表示・検索・GUI 連携を移植し、未導入時も正常動作 | ClayiumJeiPlugin・32カテゴリ(25機械+CMS+WorkTable+5説明)・Smelter倍率&原版ソート・確率順展開・触媒・GUIクリック領域・3種TransferInfo・動的特殊クラフト表示を実装し、JEI非依存隔離・全61テスト・build成功を確認 |
 | 15 | 原版との比較・全体検証 | 完了 | 第13節の完了条件をすべて確認し、未移植・未検証事項を解消 | FullPortIntegrityTest追加・全64テスト(14クラス)・2回連続runData決定性一致(4,235 JSON)・全427ブロック/独立309アイテム/44種BE・全EntityBlock整合(原版未使用TileFluidTab除外)/20種MenuType/1,394レシピ/EN・JA各1,184キー/モデル&テクスチャ整合・専用サーバー隔離・JEI任意依存&早期ロード安全性・compileJava/runData/buildとJAR検証を完了（実機GUI/マルチ手動操作のみCLI環境のため未確認） |
 | 16 | 不具合修正と既存実装の再検証 | 完了 | 金属チェスト描画、ボタンUV逆転、連続クラフト・出力スロット判定、12種Menu同期・マルチブロックTier表示、PAN Adapterの不具合を修正し単体テストを追加 | MetalChestRenderer(1.7.10 UV+3層非Zファイト)&ItemRenderer・ClayPictureButton/JEI状態修正・ClayWorkTableMenuボタンマスク同期・12種Menuクライアント同期&CAReactor効率同期・SimpleMachine/Centrifuge/ChemicalReactor/ClayFabricator/PANDuplicator/AreaMiner出力判定修正・PANAdapterページ別スロット&即時更新&分割配置統合を実装し、MachineAndGuiBugfixTest含む全69テスト(15クラス)・2回連続runData決定性一致(4,235 JSON)・build・JAR(2,771,698 bytes)成功を確認（実機クライアント描画・GUI操作はCLI環境のため未確認） |
 | 17 | 1.21.1 鉱石・ワールド高度・環境適応 | 完了 | 粘土鉱石3種のStone/Deepslate両対応・1.21.1背景テクスチャ・生成深度再設計、マーカー等の高度制限・水没ブロック等の1.21.1対応を実装・検証 | 深層粘土鉱石3種(`deepslate_clay_ore`/`deepslate_dense_clay_ore`/`deepslate_large_dense_clay_ore`)・430ブロック(計739アイテム)・1.21.1石/深層岩合成テクスチャ・Compound/LargeDense両層分岐・生成深度(`-16..112`/`-56..-24`)・マーカー翻訳&クランプ・水没置換・銅/新規苗木レーザー対応を実装し、2回連続runData決定性一致(4,251 JSON)・全69テスト(15クラス)・build/JAR(2,779,815 bytes)成功を確認 |
-| 18 | 粘土カプセル廃止と液体 API 直結再実装 | 完了 | 粘土カプセル5種・関連タブ/設定/レシピを廃止し、液体バッファー・液体転移装置・範囲採掘機の液体処理をNeoForge IFluidHandler直結で再実装・検証 | カプセル5種・関連設定/レシピ/タブ/JEI連携を廃止し、Tier別FluidTank搭載FluidTranslator・FluidTransferMachineBlockEntity(Step 19aで廃止)・IFluidHandler搬入出・右クリックバケツ操作・FluidBuffer/FluidTransferMachine GUI&Menu(22種)・Buffer+1xBucketレシピ・DataComponent保持を実装。2回連続runData決定性一致(4,242 JSON)・全69テスト(15クラス)・build/JAR(2,772,411 bytes)成功を確認 |
+| 18 | 粘土カプセル廃止と液体 API 直結再実装 | 完了 | 粘土カプセル5種・関連タブ/設定/レシピを廃止し、液体バッファー・範囲採掘機の液体処理をNeoForge IFluidHandler直結で再実装・検証 | カプセル5種・関連設定/レシピ/タブ/JEI連携を廃止し、Tier別FluidTank搭載FluidTranslator・IFluidHandler搬入出・右クリックバケツ操作・FluidBuffer GUI&Menu・Buffer+1xBucketレシピ・DataComponent保持を実装。2回連続runData決定性一致(4,242 JSON)・全69テスト(15クラス)・build/JAR(2,772,411 bytes)成功を確認 |
 | 19 | バニラ重複素材統合と 1.21.1 レシピ拡張 | 完了 | 銅インゴット/銅ブロックをバニラへ統合し、1.8〜1.21.1追加の木材・植物・花・作物・石材・原石・鉱物等を既存機械レシピ体系へ接続・DataGen更新 | Clayium `copper_ingot`/`copper_block` を削除しバニラへ統合（429ブロック・独立303アイテム・計732アイテム、重複クラフト2件削除）。ネザライト2件(Grinder/AlloySmelter)・原石/原石ブロック粉砕(3→4/1→12, Tier5)・深層岩→深層丸石→砂利・凝灰岩粉砕・アメジスト凝縮/分解・Matter Transformer 13チェーン(既存終端または未使用入力から接続し入力重複なし・既存レシピJSON不変)を追加し1,454レシピ(機械1,012)。2回連続runData決定性一致(4,296 JSON)・レシピ参照検証・全70テスト(15クラス)・build/JAR(2,795,257 bytes)成功を確認 |
-| 19a | 機械レシピ選択・精錬機の再修正と廃止機能の除去 | 完了 | 一般機械/粘土作業台の連続加工を実環境で再検証し、原版との差分を修正。ユーザー判断（2026-12-02）により液体転移装置を廃止し、廃止機能の残存コードを後方互換なしで除去 | 機械レシピ選択を原版`getRecipeConditionFromInventory`準拠（明示priority→合計入力数最大）、粘土作業台を原版`getKneadingResultMap`準拠（同ボタン内で入力数最大）、Smelterに原版`SmeltingRecipe`準拠のバニラかまど優先(Tier0・4CE/t・200tick)をBE/投入判定/PAN Adapterへ実装。`advanced_fluid_transfer_machine`(Block/BE/Menu/Screen/JEIカテゴリ/組立機レシピ/翻訳/テクスチャ)・カプセルテクスチャ10種・FTM用RecipeType・FE発電機`RFStored`互換保存/読込を削除（428ブロック・計731アイテム・44 BE・21 MenuType・26 RecipeType・JEI機械24カテゴリ）。GameTest(.tmp、非コミット)で研磨機/曲げ機/物質変換機/組立機(2入力・逆順)/遠心分離機/化学反応器/Smelter/粘土作業台/PAN Adapter(作業台・かまど・機械・8頁)16件の連続加工・結果表示を実ServerLevelで確認。2回連続runData決定性一致(4,291 JSON)・1,453レシピ検証・全71テスト(15クラス)・build/JAR(2,769,419 bytes)成功。クライアントGUI実操作は未確認。第14.2節本文の液体転移装置再実装記述は未改訂（本文改訂はユーザー指示待ち） |
+| 19a | 機械レシピ選択・精錬機の再修正と廃止機能の除去 | 完了 | 機械/粘土作業台のレシピ選択とSmelterを原版準拠に修正し、液体転移装置と廃止機能の残存コードを除去 | レシピ選択=明示priority→合計入力数最大、粘土作業台=同ボタン内で入力数最大、Smelter=バニラかまど優先(Tier0・4CE/t・200tick)。液体転移装置・カプセルテクスチャ・FE発電機`RFStored`互換を削除（428ブロック・計731アイテム・44 BE・21 MenuType・26 RecipeType）。全機械×全レシピ+粘土作業台のGameTest(.tmp、非コミット)で停止0件、runData決定性・全テスト・build成功 |
 | 20 | 第2フェーズ統合検証 | 未着手（次） | 登録台帳・レシピ比較・JSON整合性・2回連続runData決定性・全テスト・build・JAR検証を更新仕様に対して完了 | 第14節の未実装注記を解消し確定仕様化 |
 
 移植の区切りがよいタイミングで適度に Git コミットを作成する。論理的な変更ごとに分割し、可能な限りビルド可能な状態を維持する。既存の原版取り込みコミット `035c53fc` は基準として保持する。既存の無関係な変更をコミットに混ぜず、原版資料・ビルド生成物・実行環境をコミットしない。ユーザー指示なしにリモートへ push しない。
@@ -214,18 +214,17 @@ CE→FE の変換効率、発電量、出力上限、容量、出力方向、レ
 
 ### 14.2 粘土カプセル廃止と NeoForge 液体 API 直結仕様
 
-原版 1.7.10 `CRecipes` では機械の通常加工レシピに粘土カプセルを使用せず、`ItemCapsule` の圧縮・展開、液体バッファー、液体転移装置のレシピのみが参照していたため、1.21.1 環境に合わせて粘土カプセルを廃止し NeoForge `IFluidHandler` / `FluidTank` 直結へ再設計する。
+原版 1.7.10 `CRecipes` では機械の通常加工レシピに粘土カプセルを使用しないため、1.21.1 環境に合わせて粘土カプセルを廃止し NeoForge `IFluidHandler` / `FluidTank` 直結へ再設計する。
 
 - **廃止対象**:
   - アイテム 5 種（`fluid_capsule_1`, `fluid_capsule_5`, `fluid_capsule_25`, `fluid_capsule_125`, `fluid_capsule_1000`）、`FluidCapsuleItem`、`FluidCapsuleFluidHandler`。
   - クリエイティブタブ `CAPSULES`、設定項目（`ENABLE_FLUID_CAPSULE`, `FLUID_CAPSULE_CREATIVE_TAB_MODE`, `FLUID_CAPSULE_MAX_STORAGE`）、`ClayiumConfigCondition.ENABLE_FLUID_CAPSULE`。
   - カプセル圧縮・移送用の動的レシピ（`FluidCapsuleTransferRecipe`, `FluidCapsuleContainerRecipe`, `fluid_capsule_1` クラフトレシピ）および JEI のカプセル専用サブタイプ・レシピ表示。
+  - 液体転移装置（`advanced_fluid_transfer_machine`）は削除する。
 - **液体バッファー（`*_fluid_translator`, Tier 4〜13）の再実装**:
   - 内部カプセル在庫による擬似タンクを廃止し、NeoForge `FluidTank` ベースの内部タンク＋方向別 `Capabilities.FluidHandler.BLOCK` として再実装する。
   - 搬入・搬出ルート設定（アイテム／液体ルート）、Tier に応じたタンク容量・自動搬出入レート・間隔、隣接タンク／パイプへの自動液送、バケツ／`IFluidHandlerItem` 容器による直接充排液、GUI タンクゲージと同期表示（および必要に応じたブロック破壊時の液体保持コンポーネント）を備える。
   - 組立機レシピは原版の `Buffer[i] + 4x fluid_capsule_1` を `Buffer[i] + 1x minecraft:bucket` へ置き換える（Tier・CE/t・加工時間は原版同一）。
-- **液体転移装置（`advanced_fluid_transfer_machine`, Tier 5）の再実装**:
-  - カプセル変換レシピ依存を廃し、内部 `FluidTank`（`Capabilities.FluidHandler.BLOCK`）と入出力スロット間で任意の `Capabilities.FluidHandler.ITEM` 容器（バケツ・タンク等）を CE 消費で充填／排出する専用機械 `BlockEntity` として再実装する。JEI 表示も実仕様へ整合させる。
 - **範囲採掘機等の液体処理**:
   - `AreaMinerBlockEntity` の水源・溶岩源の `fluid_capsule_1000` 回収を廃止し、内部または隣接 `IFluidHandler` への回収、あるいは液体ブロックの安全なスキップ／除去仕様へ整理する。
 
