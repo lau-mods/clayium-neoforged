@@ -77,6 +77,41 @@ class MachineAndGuiBugfixTest {
     }
 
     @Test
+    void recipeSelectionPrefersLargestInputCountLikeOriginalRegardlessOfOrder() {
+        // Generated data carries no explicit priority (0), so the input count alone must decide
+        List<ClayMachineRecipe> recipes = new java.util.ArrayList<>();
+        for (int count : new int[]{1, 64, 4, 16}) {
+            recipes.add(new ClayMachineRecipe("grinder",
+                    List.of(new CountedIngredient(Ingredient.of(Items.COBBLESTONE), count)),
+                    List.of(new ItemStack(Items.GRAVEL, count)), 0, 1L, 1L, 0));
+        }
+        assertEquals(16, ClayMachineRecipeLookup.findBestSingle(recipes, new ItemStack(Items.COBBLESTONE, 20), 0)
+                .inputs().getFirst().count());
+        assertEquals(64, ClayMachineRecipeLookup.findBestSingle(recipes.reversed(), new ItemStack(Items.COBBLESTONE, 64), 0)
+                .inputs().getFirst().count());
+        assertEquals(1, ClayMachineRecipeLookup.findBestSingle(recipes, new ItemStack(Items.COBBLESTONE, 3), 0)
+                .inputs().getFirst().count());
+
+        // Clay Work Table: button 3 on 7 plates -> large plate (6) wins over blade (1), and the work buffer is fully consumed
+        ClayWorkTableBlockEntity wt = assertInstanceOf(ClayWorkTableBlockEntity.class, createBe("clay_work_table"));
+        Item plate = ClayiumItems.byPath("clay_plate").get();
+        Item largePlate = ClayiumItems.byPath("clay_large_plate").get();
+        wt.setOverrideRecipesForTest(List.of(
+                new ClayWorkTableRecipe(new CountedIngredient(Ingredient.of(plate), 1), 3,
+                        new ItemStack(ClayiumItems.byPath("clay_blade").get()), new ItemStack(Items.CLAY_BALL, 2), 1),
+                new ClayWorkTableRecipe(new CountedIngredient(Ingredient.of(plate), 6), 3,
+                        new ItemStack(largePlate), ItemStack.EMPTY, 2)
+        ));
+        wt.setStack(0, new ItemStack(plate, 7));
+        wt.setStack(1, new ItemStack(ClayiumItems.byPath("clay_rolling_pin").get()));
+        wt.pushButton(3);
+        wt.pushButton(3);
+        assertTrue(wt.getStack(2).is(largePlate));
+        assertTrue(wt.getStack(4).isEmpty());
+        assertEquals(1, wt.getStack(0).getCount());
+    }
+
+    @Test
     void multiOutputMachinesMergeAcrossOutputRangeEvenWhenFirstOutputSlotDiffers() {
         CentrifugeBlockEntity cf = assertInstanceOf(
                 CentrifugeBlockEntity.class,

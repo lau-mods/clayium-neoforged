@@ -5,6 +5,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
+import net.claustra01.clayium.recipe.SmelterRecipeHelper;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.claustra01.clayium.util.UtilTier;
 import net.minecraft.core.BlockPos;
@@ -129,8 +130,24 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
         return ClayMachineRecipeLookup.recipesForCategory(this.level, this.recipeCategoryId);
     }
 
+    /**
+     * Smelter only: the vanilla furnace recipe for {@code material}, which takes precedence over Clayium recipes.
+     */
+    @Nullable
+    protected ClayMachineRecipe findVanillaSmelting(ItemStack material) {
+        if (!SmelterRecipeHelper.CATEGORY.equals(this.recipeCategoryId) || this.overrideRecipesForTest != null) {
+            return null;
+        }
+        ClayMachineRecipe vanilla = SmelterRecipeHelper.vanillaSmelting(this.level, material);
+        return vanilla != null && vanilla.tier() <= getRecipeTier() ? vanilla : null;
+    }
+
     @Nullable
     protected ClayMachineRecipe findRecipe(ItemStack material) {
+        ClayMachineRecipe vanilla = findVanillaSmelting(material);
+        if (vanilla != null) {
+            return vanilla;
+        }
         return ClayMachineRecipeLookup.findBestSingle(getAvailableRecipes(), material, getRecipeTier());
     }
 
@@ -140,6 +157,10 @@ public class SimpleClayMachineBlockEntity extends AbstractClayMachineBlockEntity
 
     @Nullable
     protected ClayMachineRecipe findCraftableRecipe(ItemStack material) {
+        ClayMachineRecipe vanilla = findVanillaSmelting(material);
+        if (vanilla != null) {
+            return canCraftOutputs(vanilla) ? vanilla : null;
+        }
         return ClayMachineRecipeLookup.findBestSingle(
                 getAvailableRecipes(),
                 material,
