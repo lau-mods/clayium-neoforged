@@ -9,7 +9,6 @@ import net.claustra01.clayium.item.ClaySteelShovelItem;
 import net.claustra01.clayium.item.ClayToolItem;
 import net.claustra01.clayium.item.ClayToolItem.ToolKind;
 import net.claustra01.clayium.item.CraftingToolItem;
-import net.claustra01.clayium.item.FluidCapsuleItem;
 import net.claustra01.clayium.item.SimpleTieredItem;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.minecraft.data.PackOutput;
@@ -39,11 +38,6 @@ public class ClayiumItemModelProvider extends ItemModelProvider {
                     withExistingParent(path, mcLoc("item/generated"))
                             .texture("layer0", modLoc("item/" + ic));
                 }
-            } else if (item instanceof FluidCapsuleItem capsule) {
-                String ic = capsule.getIconName();
-                withExistingParent(path, mcLoc("item/generated"))
-                        .texture("layer0", modLoc("item/" + ic + "_mask"))
-                        .texture("layer1", modLoc("item/" + ic));
             } else if (item instanceof CraftingToolItem tool) {
                 withExistingParent(path, mcLoc("item/handheld"))
                         .texture("layer0", modLoc("item/" + tool.getIconName()));

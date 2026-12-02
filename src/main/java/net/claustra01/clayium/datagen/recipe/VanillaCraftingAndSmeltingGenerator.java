@@ -15,8 +15,6 @@ import net.claustra01.clayium.material.CMaterials;
 import net.claustra01.clayium.material.CShape;
 import net.claustra01.clayium.recipe.AutoEatGadgetSwitchRecipe;
 import net.claustra01.clayium.recipe.ClayiumConfigCondition;
-import net.claustra01.clayium.recipe.FluidCapsuleContainerRecipe;
-import net.claustra01.clayium.recipe.FluidCapsuleTransferRecipe;
 import net.claustra01.clayium.recipe.StorageContainerUpgradeRecipe;
 import net.minecraft.data.recipes.RecipeCategory;
 import net.minecraft.data.recipes.RecipeOutput;
@@ -319,14 +317,6 @@ public final class VanillaCraftingAndSmeltingGenerator {
                 .requires(Blocks.CLAY)
                 .unlockedBy("has_clay", hasClay())
                 .save(out, h.nextId("crafting", "damage_filter_from_block_state"));
-
-        // Fluid Capsule 1 mB
-        ShapedRecipeBuilder.shaped(RecipeCategory.MISC, item("fluid_capsule_1"))
-                .pattern(" # ").pattern("# #").pattern(" # ")
-                .define('#', blockItem(COMPRESSED_CLAY_PATHS[0]))
-                .unlockedBy("has_clay", hasClay())
-                .save(h.withConfig(ClayiumConfigCondition.ENABLE_FLUID_CAPSULE, true),
-                        h.nextId("crafting", "fluid_capsule_1"));
     }
 
     private static void buildHullsAndCircuits(ClayiumRecipeHelper h, RecipeOutput out) {
@@ -811,10 +801,6 @@ public final class VanillaCraftingAndSmeltingGenerator {
                 .save(h.output(), ClayiumMod.id("auto_eat_gadget_switch"));
         SpecialRecipeBuilder.special(StorageContainerUpgradeRecipe::new)
                 .save(h.output(), ClayiumMod.id("storage_container_upgrade"));
-        SpecialRecipeBuilder.special(FluidCapsuleTransferRecipe::new)
-                .save(h.withConfig(ClayiumConfigCondition.ENABLE_FLUID_CAPSULE, true), ClayiumMod.id("fluid_capsule_transfer"));
-        SpecialRecipeBuilder.special(FluidCapsuleContainerRecipe::new)
-                .save(h.withConfig(ClayiumConfigCondition.ENABLE_FLUID_CAPSULE, true), ClayiumMod.id("fluid_capsule_container"));
     }
 
     private static void shaped3x3(ClayiumRecipeHelper h, RecipeOutput out, String cat, ItemLike result, ItemLike input, String slug) {

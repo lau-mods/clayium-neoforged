@@ -15,9 +15,6 @@ public final class ClayiumConfig {
     public static final ModConfigSpec.IntValue PACKET_SENDING_RATE;
     public static final ModConfigSpec.BooleanValue ENABLE_INSTANT_SYNC;
     public static final ModConfigSpec.BooleanValue INVERT_CLAY_LASER_RS_CONDITION;
-    public static final ModConfigSpec.BooleanValue ENABLE_FLUID_CAPSULE;
-    public static final ModConfigSpec.IntValue FLUID_CAPSULE_CREATIVE_TAB_MODE;
-    public static final ModConfigSpec.IntValue FLUID_CAPSULE_MAX_STORAGE;
     public static final ModConfigSpec.BooleanValue ENABLE_RF_GENERATOR;
     public static final ModConfigSpec.ConfigValue<List<? extends String>> RF_GENERATOR_DEFINITIONS;
 
@@ -51,11 +48,6 @@ public final class ClayiumConfig {
         PACKET_SENDING_RATE = BUILDER.defineInRange("PacketSendingRate", 20, 1, 9999);
         ENABLE_INSTANT_SYNC = BUILDER.define("EnableInstantSync", true);
         INVERT_CLAY_LASER_RS_CONDITION = BUILDER.define("InvertClayLaserRSCondition", false);
-        ENABLE_FLUID_CAPSULE = BUILDER.define("EnableFluidCapsule", true);
-        FLUID_CAPSULE_CREATIVE_TAB_MODE = BUILDER
-                .comment("0: Disable, 1: 1000mB only, 2: Display All")
-                .defineInRange("FluidCapsuleCreativeTabMode", 1, 0, 2);
-        FLUID_CAPSULE_MAX_STORAGE = BUILDER.defineInRange("FluidCapsuleMaxStorage", 1000, 1, 1000000);
         ENABLE_RF_GENERATOR = BUILDER
                 .comment("This setting enables assembler recipes for RF/FE Converters.")
                 .define("EnableRFGenerator", false);

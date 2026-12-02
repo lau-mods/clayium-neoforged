@@ -12,7 +12,6 @@ import net.neoforged.neoforge.common.conditions.ICondition;
  * with safe default evaluation when config files have not yet loaded (e.g. during DataGen).
  */
 public record ClayiumConfigCondition(String key, boolean expected) implements ICondition {
-    public static final String ENABLE_FLUID_CAPSULE = "enable_fluid_capsule";
     public static final String ENABLE_RF_GENERATOR = "enable_rf_generator";
     public static final String HARDCORE_ALUMINIUM = "hardcore_aluminium";
     public static final String HARDCORE_OSMIUM = "hardcore_osmium";
@@ -30,7 +29,6 @@ public record ClayiumConfigCondition(String key, boolean expected) implements IC
     @Override
     public boolean test(IContext context) {
         boolean actual = switch (this.key) {
-            case ENABLE_FLUID_CAPSULE -> readBoolean(ClayiumConfig.ENABLE_FLUID_CAPSULE);
             case ENABLE_RF_GENERATOR -> readBoolean(ClayiumConfig.ENABLE_RF_GENERATOR);
             case HARDCORE_ALUMINIUM -> readBoolean(ClayiumConfig.HARDCORE_ALUMINIUM);
             case HARDCORE_OSMIUM -> readBoolean(ClayiumConfig.HARDCORE_OSMIUM);

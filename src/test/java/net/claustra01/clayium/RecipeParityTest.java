@@ -15,8 +15,6 @@ import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipe.MachineInput;
 import net.claustra01.clayium.recipe.ClayWorkTableRecipe;
 import net.claustra01.clayium.recipe.CountedIngredient;
-import net.claustra01.clayium.recipe.FluidCapsuleContainerRecipe;
-import net.claustra01.clayium.recipe.FluidCapsuleTransferRecipe;
 import net.claustra01.clayium.recipe.StorageContainerUpgradeRecipe;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
@@ -32,11 +30,6 @@ import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.item.crafting.CraftingBookCategory;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.Ingredient;
-import net.minecraft.world.level.material.Fluids;
-import net.neoforged.neoforge.common.NeoForge;
-import net.neoforged.neoforge.fluids.FluidStack;
-import net.neoforged.neoforge.fluids.FluidUtil;
-import net.neoforged.neoforge.fluids.SimpleFluidContent;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -197,28 +190,6 @@ class RecipeParityTest {
         assertTrue(eat1.is(ClayiumItems.byPath("gadget_auto_eat1").get()));
         assertEquals(filter, eat1.get(ClayiumDataComponents.FILTER_CONFIG.get()));
 
-        // FluidCapsule 1000 mB -> 8x 125 mB -> 1000 mB round-trip
-        FluidCapsuleTransferRecipe transferRecipe = new FluidCapsuleTransferRecipe(CraftingBookCategory.MISC);
-        ItemStack cap1000 = new ItemStack(ClayiumItems.byPath("fluid_capsule_1000").get());
-        cap1000.set(ClayiumDataComponents.FLUID_CONTENT.get(), SimpleFluidContent.copyOf(new FluidStack(Fluids.WATER, 1000)));
-        ItemStack eight125 = transferRecipe.assemble(CraftingInput.of(1, 1, List.of(cap1000)), registries);
-        assertTrue(eight125.is(ClayiumItems.byPath("fluid_capsule_125").get()));
-        assertEquals(8, eight125.getCount());
-        assertEquals(125, eight125.get(ClayiumDataComponents.FLUID_CONTENT.get()).getAmount());
-
-        List<ItemStack> eightSingle125 = List.of(
-                eight125.copyWithCount(1), eight125.copyWithCount(1), eight125.copyWithCount(1), eight125.copyWithCount(1),
-                eight125.copyWithCount(1), eight125.copyWithCount(1), eight125.copyWithCount(1), eight125.copyWithCount(1)
-        );
-        ItemStack compressed1000 = transferRecipe.assemble(CraftingInput.of(3, 3, List.of(
-                eightSingle125.get(0), eightSingle125.get(1), eightSingle125.get(2),
-                eightSingle125.get(3), eightSingle125.get(4), eightSingle125.get(5),
-                eightSingle125.get(6), eightSingle125.get(7), ItemStack.EMPTY
-        )), registries);
-        assertTrue(compressed1000.is(ClayiumItems.byPath("fluid_capsule_1000").get()));
-        assertEquals(1, compressed1000.getCount());
-        assertEquals(1000, compressed1000.get(ClayiumDataComponents.FLUID_CONTENT.get()).getAmount());
-
         // StorageContainer upgrade preserves stored item & count, upgrades maxStorage to Integer.MAX_VALUE
         StorageContainerUpgradeRecipe storageRecipe = new StorageContainerUpgradeRecipe(CraftingBookCategory.MISC);
         ItemStack container = new ItemStack(ClayiumItems.byPath("storage_container").get());
@@ -236,30 +207,12 @@ class RecipeParityTest {
     }
 
     @Test
-    void fluidCapsuleContainerRecipeExchangesWithBucketWhenCapabilitiesPresent() {
-        // Attach vanilla FluidBucketWrapper handler if NeoForge bootstrap capabilities are active
-        if (FluidUtil.getFluidHandler(new ItemStack(Items.WATER_BUCKET)).isEmpty()) {
-            return;
-        }
-        FluidCapsuleContainerRecipe recipe = new FluidCapsuleContainerRecipe(CraftingBookCategory.MISC);
-        ItemStack emptyCap = new ItemStack(ClayiumItems.byPath("fluid_capsule_1000").get());
-        ItemStack waterBucket = new ItemStack(Items.WATER_BUCKET);
-        CraftingInput packIn = CraftingInput.of(2, 1, List.of(emptyCap, waterBucket));
-        assertTrue(recipe.matches(packIn, null));
-        ItemStack filledCap = recipe.assemble(packIn, registries);
-        assertTrue(filledCap.is(ClayiumItems.byPath("fluid_capsule_1000").get()));
-        assertEquals(Fluids.WATER, filledCap.get(ClayiumDataComponents.FLUID_CONTENT.get()).getFluid());
-        assertEquals(1000, filledCap.get(ClayiumDataComponents.FLUID_CONTENT.get()).getAmount());
-        var remaining = recipe.getRemainingItems(packIn);
-        assertTrue(remaining.get(0).isEmpty());
-        assertTrue(remaining.get(1).is(Items.BUCKET));
-
-        CraftingInput unpackIn = CraftingInput.of(2, 1, List.of(filledCap, new ItemStack(Items.BUCKET)));
-        assertTrue(recipe.matches(unpackIn, null));
-        ItemStack refilledBucket = recipe.assemble(unpackIn, registries);
-        assertTrue(refilledBucket.is(Items.WATER_BUCKET));
-        assertTrue(recipe.getRemainingItems(unpackIn).get(0).isEmpty());
-        assertTrue(recipe.getRemainingItems(unpackIn).get(1).isEmpty());
+    void fluidTranslatorAssemblerRecipeUsesVanillaBucketInsteadOfCapsules() throws java.io.IOException {
+        java.nio.file.Path projectDir = java.nio.file.Path.of(System.getProperty("clayium.projectDir", "."));
+        java.nio.file.Path recipeFile = projectDir.resolve("src/generated/resources/data/clayium_neoforged/recipe/assembler/basic_fluid_translator.json");
+        String content = java.nio.file.Files.readString(recipeFile);
+        assertTrue(content.contains("minecraft:bucket"), "Fluid translator recipe must use vanilla bucket");
+        assertFalse(content.contains("fluid_capsule"), "Fluid translator recipe must not reference fluid capsules");
     }
 
     private static final class FixedRandom implements RandomSource {

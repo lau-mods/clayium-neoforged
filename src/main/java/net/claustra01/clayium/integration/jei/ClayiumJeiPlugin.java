@@ -22,6 +22,7 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import net.claustra01.clayium.ClayiumMod;
 import net.claustra01.clayium.client.screen.ClayCraftingTableScreen;
 import net.claustra01.clayium.client.screen.ClayWorkTableScreen;
+import net.claustra01.clayium.client.screen.FluidTransferMachineScreen;
 import net.claustra01.clayium.client.screen.ProcessingMachineScreen;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineCategorySpec;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineDisplayEntry;
@@ -52,14 +53,6 @@ import net.minecraft.world.item.crafting.RecipeManager;
 public class ClayiumJeiPlugin implements IModPlugin {
     public static final ResourceLocation PLUGIN_UID = ClayiumJeiCatalog.PLUGIN_UID;
 
-    private static final String[] CAPSULE_PATHS = {
-            "fluid_capsule_1000",
-            "fluid_capsule_125",
-            "fluid_capsule_25",
-            "fluid_capsule_5",
-            "fluid_capsule_1"
-    };
-
     private static final String[] COBBLESTONE_GENERATOR_PATHS = {
             "clay_cobblestone_generator",
             "dense_clay_cobblestone_generator",
@@ -84,22 +77,6 @@ public class ClayiumJeiPlugin implements IModPlugin {
 
     @Override
     public void registerItemSubtypes(ISubtypeRegistration registration) {
-        ISubtypeInterpreter<ItemStack> capsuleInterpreter = new ISubtypeInterpreter<>() {
-            @Override
-            public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
-                return interpretFluidCapsuleSubtype(ingredient, context);
-            }
-
-            @Override
-            @SuppressWarnings("removal")
-            public String getLegacyStringSubtypeInfo(ItemStack ingredient, UidContext context) {
-                String info = interpretFluidCapsuleSubtype(ingredient, context);
-                return info != null ? info : "";
-            }
-        };
-        for (String path : CAPSULE_PATHS) {
-            registration.registerSubtypeInterpreter(ClayiumItems.byPath(path).get(), capsuleInterpreter);
-        }
         ISubtypeInterpreter<ItemStack> storageInterpreter = new ISubtypeInterpreter<>() {
             @Override
             public @Nullable Object getSubtypeData(ItemStack ingredient, UidContext context) {
@@ -117,10 +94,6 @@ public class ClayiumJeiPlugin implements IModPlugin {
                 ClayiumItems.byPath("storage_container").get(),
                 storageInterpreter
         );
-    }
-
-    public static @Nullable String interpretFluidCapsuleSubtype(ItemStack stack, UidContext context) {
-        return ClayiumJeiCatalog.interpretFluidCapsuleSubtype(stack);
     }
 
     public static @Nullable String interpretStorageContainerSubtype(ItemStack stack, UidContext context) {
@@ -281,6 +254,11 @@ public class ClayiumJeiPlugin implements IModPlugin {
                 ClayWorkTableScreen.class, 48, 29, 80, 16, ClayiumJeiRecipeTypes.CLAY_WORK_TABLE);
         registration.addRecipeClickArea(
                 ClayCraftingTableScreen.class, 89, 35, 24, 17, RecipeTypes.CRAFTING);
+        RecipeType<MachineDisplayEntry> fluidTransferType = ClayiumJeiRecipeTypes.forMachineCategory("fluid_transfer_machine");
+        if (fluidTransferType != null) {
+            registration.addRecipeClickArea(
+                    FluidTransferMachineScreen.class, (176 - 24) / 2, 54, 24, 17, fluidTransferType);
+        }
     }
 
     @Override
@@ -289,6 +267,9 @@ public class ClayiumJeiPlugin implements IModPlugin {
         registration.addRecipeTransferHandler(new ClayWorkTableTransferInfo());
 
         for (MachineCategorySpec spec : ClayiumJeiCatalog.machineCategorySpecs()) {
+            if ("fluid_transfer_machine".equals(spec.categoryId())) {
+                continue;
+            }
             RecipeType<MachineDisplayEntry> jeiType = ClayiumJeiRecipeTypes.forMachineCategory(spec.categoryId());
             if (jeiType != null) {
                 registration.addRecipeTransferHandler(new ProcessingMachineTransferInfo<>(

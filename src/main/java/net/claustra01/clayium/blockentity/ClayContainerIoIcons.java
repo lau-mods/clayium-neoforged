@@ -44,6 +44,7 @@ public final class ClayContainerIoIcons {
                 || container instanceof PANDuplicatorBlockEntity
                 || container instanceof BlastFurnaceBlockEntity
                 || container instanceof ChemicalReactorBlockEntity
+                || container instanceof FluidTransferMachineBlockEntity
                 || container instanceof ReactorBlockEntity) {
             return ASSEMBLER_INSERT;
         }
@@ -90,6 +91,7 @@ public final class ClayContainerIoIcons {
         }
         if (container instanceof BlastFurnaceBlockEntity
                 || container instanceof ChemicalReactorBlockEntity
+                || container instanceof FluidTransferMachineBlockEntity
                 || container instanceof ReactorBlockEntity) {
             return CHEMICAL_EXTRACT;
         }

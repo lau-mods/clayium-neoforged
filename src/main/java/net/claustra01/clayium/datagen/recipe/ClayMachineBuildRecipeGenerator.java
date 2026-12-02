@@ -176,7 +176,6 @@ public final class ClayMachineBuildRecipeGenerator {
                 "clay_steel", "clayium", "ultimate", "antimatter", "pure_antimatter", "oec", "opa"
         };
 
-        RecipeOutput capsuleOut = h.withConfig(ClayiumConfigCondition.ENABLE_FLUID_CAPSULE, true);
         RecipeOutput hcAlOut = h.withConfig(ClayiumConfigCondition.HARDCORE_ALUMINIUM, true);
         RecipeOutput normalAlOut = h.withConfig(ClayiumConfigCondition.HARDCORE_ALUMINIUM, false);
 
@@ -260,9 +259,9 @@ public final class ClayMachineBuildRecipeGenerator {
                     h.machine(CAT_ASSEMBLER, List.of(counted(blockItem(p + "_buffer"), 6), counted(matEnums[i], CShape.LARGE_PLATE)), 4,
                             List.of(stack(p + "_multitrack_buffer")), e(i), 40L);
                 }
-                h.machine(capsuleOut, CAT_ASSEMBLER,
-                        List.of(counted(blockItem(p + "_buffer")), counted(item("fluid_capsule_1"), 4)), 4,
-                        List.of(stack(p + "_fluid_translator")), e(i), 40L, 0);
+                h.machine(CAT_ASSEMBLER,
+                        List.of(counted(blockItem(p + "_buffer")), counted(Items.BUCKET)), 4,
+                        List.of(stack(p + "_fluid_translator")), e(i), 40L);
 
                 if (i <= 7) {
                     h.machine(CAT_ASSEMBLER, List.of(counted(blockItem(p + "_buffer")), counted(circuit(3, 1))), 4,
@@ -298,9 +297,9 @@ public final class ClayMachineBuildRecipeGenerator {
                         List.of(stack("auto_clay_condenser")), e(i), 40L);
                 h.machine(CAT_ASSEMBLER, List.of(counted(blockItem("basic_assembler")), counted(hull)), 4,
                         List.of(stack(p + "_auto_crafter")), e(i), 40L);
-                h.machine(capsuleOut, CAT_ASSEMBLER,
+                h.machine(CAT_ASSEMBLER,
                         List.of(counted(blockItem(p + "_fluid_translator"), 2), counted(hull)), 4,
-                        List.of(stack("advanced_fluid_transfer_machine")), e(i), 40L, 0);
+                        List.of(stack("advanced_fluid_transfer_machine")), e(i), 40L);
             }
             if (i >= 6 && i <= 9) {
                 h.machine(CAT_ASSEMBLER, List.of(counted(blockItem("advanced_chemical_reactor")), counted(circuit(i, 1))), 4,

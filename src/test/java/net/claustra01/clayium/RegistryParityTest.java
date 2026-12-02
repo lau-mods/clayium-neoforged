@@ -36,6 +36,13 @@ class RegistryParityTest {
             "clayium_neoforged:deepslate_dense_clay_ore",
             "clayium_neoforged:deepslate_large_dense_clay_ore"
     );
+    private static final Set<String> REMOVED_CAPSULE_ITEMS = Set.of(
+            "clayium_neoforged:fluid_capsule_1000",
+            "clayium_neoforged:fluid_capsule_125",
+            "clayium_neoforged:fluid_capsule_25",
+            "clayium_neoforged:fluid_capsule_5",
+            "clayium_neoforged:fluid_capsule_1"
+    );
 
     @BeforeAll
     static void bootstrapMinecraft() {
@@ -72,14 +79,16 @@ class RegistryParityTest {
                 expectedStandaloneItems.add(obj.get("new_id").getAsString());
             }
         }
+        assertEquals(309, expectedStandaloneItems.size());
+        expectedStandaloneItems.removeAll(REMOVED_CAPSULE_ITEMS);
 
         Set<String> actualStandaloneItems = ClayiumItems.standaloneItems().values().stream()
                 .map(h -> h.getId().toString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        assertEquals(309, expectedStandaloneItems.size());
-        assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json 1:1");
-        assertEquals(430 + 309, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 430 BlockItems + 309 standalone items");
+        assertEquals(304, expectedStandaloneItems.size());
+        assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json minus removed fluid capsules 1:1");
+        assertEquals(430 + 304, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 430 BlockItems + 304 standalone items");
 
         assertNotNull(ClayiumItems.byPath("clay_plate"));
         assertNotNull(ClayiumItems.byPath("clay_wheel"));

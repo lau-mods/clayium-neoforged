@@ -1,10 +1,4 @@
 {
-  "neoforge:conditions": [
-    {
-      "type": "clayium_neoforged:config",
-      "key": "enable_fluid_capsule"
-    }
-  ],
   "type": "clayium_neoforged:clay_machine",
   "category": "assembler",
   "energy": 1000,

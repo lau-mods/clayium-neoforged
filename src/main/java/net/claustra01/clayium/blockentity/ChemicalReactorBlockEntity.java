@@ -1,13 +1,11 @@
 package net.claustra01.clayium.blockentity;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup.PermutationMatch;
-import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -19,7 +17,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * 2-input / 2-output Chemical Reactor (T4/5/8) and Advanced Fluid Transfer Machine (T5) matching 1.7.10 {@code TileClayChemicalReactor}.
+ * 2-input / 2-output Chemical Reactor (T4/5/8) matching 1.7.10 {@code TileClayChemicalReactor}.
  */
 public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
     public String recipeCategoryId;
@@ -62,9 +60,7 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
     protected void initParamsByTier(int tier) {
         setDefaultTransportationParamsByTier(tier, ParamMode.MACHINE);
         String path = BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath();
-        if (path.endsWith("_fluid_transfer_machine")) {
-            this.recipeCategoryId = "fluid_transfer_machine";
-        } else if (path.equals("clay_blast_furnace")) {
+        if (path.equals("clay_blast_furnace")) {
             this.recipeCategoryId = "blast_furnace";
         } else if (path.equals("clay_reactor")) {
             this.recipeCategoryId = "reactor";
@@ -87,13 +83,7 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
         if (this.overrideRecipesForTest != null) {
             return this.overrideRecipesForTest;
         }
-        List<ClayMachineRecipe> base = ClayMachineRecipeLookup.recipesForCategory(this.level, this.recipeCategoryId);
-        if ("fluid_transfer_machine".equals(this.recipeCategoryId)) {
-            List<ClayMachineRecipe> combined = new ArrayList<>(base);
-            combined.addAll(FluidTransferMachineRecipes.buildDisplayRecipes());
-            return combined;
-        }
-        return base;
+        return ClayMachineRecipeLookup.recipesForCategory(this.level, this.recipeCategoryId);
     }
 
     protected boolean canCraftOutputs(ClayMachineRecipe recipe) {
@@ -124,9 +114,6 @@ public class ChemicalReactorBlockEntity extends AbstractClayMachineBlockEntity {
                 getRecipeTier(),
                 this::canCraftOutputs
         );
-        if (match == null && "fluid_transfer_machine".equals(this.recipeCategoryId)) {
-            return FluidTransferMachineRecipes.findDynamicMatch(stackA, stackB, getRecipeTier(), this::canCraftOutputs);
-        }
         return match;
     }
 

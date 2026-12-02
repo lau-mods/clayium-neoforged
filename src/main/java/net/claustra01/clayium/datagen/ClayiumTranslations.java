@@ -525,11 +525,6 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.clay_soul", "Clay Soul");
         out.put("item.clayium_neoforged.clay_anima", "Clay Anima");
         out.put("item.clayium_neoforged.clay_psyche", "Clay Psyche");
-        out.put("item.clayium_neoforged.fluid_capsule_1000", "Clay Fluid Capsule");
-        out.put("item.clayium_neoforged.fluid_capsule_125", "Clay Fluid Capsule (125mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_25", "Clay Fluid Capsule (25mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_5", "Clay Fluid Capsule (5mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_1", "Clay Fluid Capsule (1mB)");
         out.put("item.clayium_neoforged.clay_gadget_holder", "Clay Gadget Holder");
         out.put("item.clayium_neoforged.gadget_antimatter_overclock", "Clay Gadget [Overclock I]");
         out.put("item.clayium_neoforged.gadget_pure_antimatter_overclock", "Clay Gadget [Overclock II]");
@@ -778,8 +773,9 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.bismuth_ingot", "Bismuth Ingot");
         out.put("item.clayium_neoforged.impure_osmium_ingot", "Impure Osmium Ingot");
         out.put("itemGroup.clayium_neoforged.clayium", "Clayium");
-        out.put("itemGroup.clayium_neoforged.clayium_capsule", "Clayium Fluid Capsules");
         out.put("tooltip.HoldShiftForDetails", "--§fHold §lShift§r For Details§7--");
+        out.put("gui.FluidTank.amount", "%1$s: %2$s / %3$s mB");
+        out.put("gui.FluidTank.empty", "Empty (0 / %1$s mB)");
         out.put("gui.Common.energy", "%1$sCE");
         out.put("gui.Common.tier", "Tier %1$d");
         out.put("gui.Common.clayLaser", "Laser : %1$s");
@@ -1006,8 +1002,8 @@ public final class ClayiumTranslations {
         out.put("gui.AreaMiner.silktouch", "Silktouch");
         out.put("tile.blockActivator.tooltip.line1", "Automatic right-clicker.");
         out.put("tile.blockAreaActivator.tooltip.line1", "Automatic right-clicker.");
-        out.put("tooltip.FluidTranslator.line1", "Interconverts between fluid and");
-        out.put("tooltip.FluidTranslator.line2", "stacks of Clay Fluid Capsule.");
+        out.put("tooltip.FluidTranslator.line1", "Stores and transfers fluids, and");
+        out.put("tooltip.FluidTranslator.line2", "fills or empties fluid containers.");
         out.put("tile.blockAdvancedFluidTransferMachine.tooltip.line1", "Fills or empties liquid containers.");
         out.put("gui.RFGenerator.storage", "%1$sRF/%2$sRF");
         out.put("gui.RFGenerator.convertRate", "%1$sCE/t -> %2$sRF/t");
@@ -1726,11 +1722,6 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.clay_soul", "粘土ソウル");
         out.put("item.clayium_neoforged.clay_anima", "粘土アニマ");
         out.put("item.clayium_neoforged.clay_psyche", "粘土プシュケー");
-        out.put("item.clayium_neoforged.fluid_capsule_1000", "粘土液体カプセル");
-        out.put("item.clayium_neoforged.fluid_capsule_125", "粘土液体カプセル (125mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_25", "粘土液体カプセル (25mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_5", "粘土液体カプセル (5mB)");
-        out.put("item.clayium_neoforged.fluid_capsule_1", "粘土液体カプセル (1mB)");
         out.put("item.clayium_neoforged.clay_gadget_holder", "粘土ガジェットホルダー");
         out.put("item.clayium_neoforged.gadget_antimatter_overclock", "粘土ガジェット [オーバークロック I]");
         out.put("item.clayium_neoforged.gadget_pure_antimatter_overclock", "粘土ガジェット [オーバークロック II]");
@@ -1979,8 +1970,9 @@ public final class ClayiumTranslations {
         out.put("item.clayium_neoforged.bismuth_ingot", "ビスマスインゴット");
         out.put("item.clayium_neoforged.impure_osmium_ingot", "不純なオスミウムインゴット");
         out.put("itemGroup.clayium_neoforged.clayium", "Clayium");
-        out.put("itemGroup.clayium_neoforged.clayium_capsule", "Clayium 液体カプセル");
         out.put("tooltip.HoldShiftForDetails", "--§f詳細は§lShift§rキー§7--");
+        out.put("gui.FluidTank.amount", "%1$s: %2$s / %3$s mB");
+        out.put("gui.FluidTank.empty", "空 (0 / %1$s mB)");
         out.put("gui.Common.energy", "%1$sCE");
         out.put("gui.Common.tier", "Tier %1$d");
         out.put("gui.Common.clayLaser", "レーザー %1$s");
@@ -2207,8 +2199,8 @@ public final class ClayiumTranslations {
         out.put("gui.AreaMiner.silktouch", "シルクタッチ");
         out.put("tile.blockActivator.tooltip.line1", "右クリックを代行");
         out.put("tile.blockAreaActivator.tooltip.line1", "右クリックを代行");
-        out.put("tooltip.FluidTranslator.line1", "液体と粘土液体カプセルを");
-        out.put("tooltip.FluidTranslator.line2", "相互に変換する");
+        out.put("tooltip.FluidTranslator.line1", "液体を貯蔵・移送し、液体容器と");
+        out.put("tooltip.FluidTranslator.line2", "液体を相互に出し入れする");
         out.put("tile.blockAdvancedFluidTransferMachine.tooltip.line1", "液体容器から液体を出し入れする");
         out.put("gui.RFGenerator.storage", "%1$sRF/%2$sRF");
         out.put("gui.RFGenerator.convertRate", "%1$sCE/t -> %2$sRF/t");

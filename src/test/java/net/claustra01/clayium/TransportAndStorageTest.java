@@ -23,7 +23,6 @@ import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
-import net.claustra01.clayium.transfer.ClayiumFluidTransfer;
 import net.claustra01.clayium.transfer.ClayiumTransfer;
 import net.claustra01.clayium.util.ClayDirection.RelativeSide;
 import net.minecraft.SharedConstants;
@@ -243,45 +242,45 @@ class TransportAndStorageTest {
     }
 
     @Test
-    void fluidTranslatorAndCapsuleCompactionRoundTripExactly() {
-        NonNullList<ItemStack> slots = NonNullList.withSize(9, ItemStack.EMPTY);
-        int[] indices = {0, 1, 2, 3, 4, 5, 6, 7, 8};
-
-        int filled = ClayiumFluidTransfer.fillFluid(slots, indices, new FluidStack(Fluids.WATER, 1156), FluidAction.EXECUTE);
-        assertEquals(1156, filled);
-        // 1156 = 1000 + 125 + 25 + 5 + 1
-        assertEquals(Fluids.WATER, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(0)).getFluid());
-        assertEquals(1000, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(0)).getAmount());
-        assertEquals(125, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(1)).getAmount());
-        assertEquals(25, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(2)).getAmount());
-        assertEquals(5, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(3)).getAmount());
-        assertEquals(1, ClayiumFluidTransfer.extractCapsuleFluid(slots.get(4)).getAmount());
-
-        // Tier 4 Fluid Translator (2 slots) caps distinct capsule sizes at 1000 + 125 = 1125 mB
+    void fluidTranslatorTankCapacitiesContainerSlotsAndNbtPersist() {
+        // Tier 4 Fluid Buffer capacity = 4,000 mB; Tier 6 = 16,000 mB
         FluidTranslatorBlockEntity ft4 = new FluidTranslatorBlockEntity(
                 BlockPos.ZERO,
                 ClayiumBlocks.byPath("basic_fluid_translator").get().defaultBlockState()
         );
-        assertEquals(1125, ft4.getFluidHandler(Direction.NORTH).fill(new FluidStack(Fluids.WATER, 1131), FluidAction.EXECUTE));
+        assertEquals(4_000, ft4.getFluidHandler(Direction.NORTH).getTankCapacity(0));
+        assertEquals(4_000, ft4.getFluidHandler(Direction.NORTH).fill(new FluidStack(Fluids.WATER, 6_000), FluidAction.EXECUTE));
 
-        // Tier 6 Precision Fluid Translator (12 slots) fits full 1131 mB decomposition
+        // Tier 6 Precision Fluid Buffer (16,000 mB) fills/drains via IFluidHandler and container slots 0 -> 1
         FluidTranslatorBlockEntity ft = new FluidTranslatorBlockEntity(
                 BlockPos.ZERO,
                 ClayiumBlocks.byPath("precision_fluid_translator").get().defaultBlockState()
         );
         IFluidHandler fh = ft.getFluidHandler(Direction.NORTH);
-        assertEquals(1131, fh.fill(new FluidStack(Fluids.WATER, 1131), FluidAction.EXECUTE));
+        assertEquals(16_000, fh.getTankCapacity(0));
+        assertEquals(1_131, fh.fill(new FluidStack(Fluids.WATER, 1_131), FluidAction.EXECUTE));
         FluidStack drained = fh.drain(131, FluidAction.EXECUTE);
         assertEquals(131, drained.getAmount());
-        assertEquals(1000, fh.getFluidInTank(0).getAmount());
+        assertEquals(1_000, fh.getFluidInTank(0).getAmount());
 
+        // Container slot processing: empty bucket in slot 0 drains 1,000 mB into WATER_BUCKET in slot 1
+        ft.setStack(FluidTranslatorBlockEntity.SLOT_CONTAINER_IN, new ItemStack(Items.BUCKET));
+        assertTrue(net.claustra01.clayium.transfer.ClayiumFluidTransfer.tryDrainOrFillContainerSlot(
+                ft.getTank(), ft.getItems(), FluidTranslatorBlockEntity.SLOT_CONTAINER_IN,
+                FluidTranslatorBlockEntity.SLOT_CONTAINER_OUT, FluidTranslatorBlockEntity.SLOT_CONTAINER_OUT + 1, 64, true));
+        assertTrue(ft.getStack(FluidTranslatorBlockEntity.SLOT_CONTAINER_IN).isEmpty());
+        assertTrue(ft.getStack(FluidTranslatorBlockEntity.SLOT_CONTAINER_OUT).is(Items.WATER_BUCKET));
+        assertEquals(0, fh.getFluidInTank(0).getAmount());
+
+        // Draining WATER_BUCKET refills tank and persists via NBT
+        assertEquals(1_000, fh.fill(new FluidStack(Fluids.WATER, 1_000), FluidAction.EXECUTE));
         CompoundTag tag = ft.saveCustomOnly(registries);
         FluidTranslatorBlockEntity reloaded = new FluidTranslatorBlockEntity(
                 BlockPos.ZERO,
                 ClayiumBlocks.byPath("precision_fluid_translator").get().defaultBlockState()
         );
         reloaded.loadCustomOnly(tag, registries);
-        assertEquals(1000, reloaded.getFluidHandler(Direction.NORTH).getFluidInTank(0).getAmount());
+        assertEquals(1_000, reloaded.getFluidHandler(Direction.NORTH).getFluidInTank(0).getAmount());
     }
 
     @Test

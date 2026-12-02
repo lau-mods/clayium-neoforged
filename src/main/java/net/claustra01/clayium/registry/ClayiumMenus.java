@@ -11,6 +11,8 @@ import net.claustra01.clayium.menu.ClayWorkTableMenu;
 import net.claustra01.clayium.menu.DistributorMenu;
 import net.claustra01.clayium.menu.EnergyOnlyMenu;
 import net.claustra01.clayium.menu.FEGeneratorMenu;
+import net.claustra01.clayium.menu.FluidBufferMenu;
+import net.claustra01.clayium.menu.FluidTransferMachineMenu;
 import net.claustra01.clayium.menu.GadgetHolderMenu;
 import net.claustra01.clayium.menu.ItemFilterStringMenu;
 import net.claustra01.clayium.menu.ItemFilterWhitelistMenu;
@@ -75,6 +77,10 @@ public final class ClayiumMenus {
             REGISTRY.register("pan_core", () -> IMenuTypeExtension.create(PANCoreMenu::new));
     public static final DeferredHolder<MenuType<?>, MenuType<FEGeneratorMenu>> FE_GENERATOR =
             REGISTRY.register("fe_generator", () -> IMenuTypeExtension.create(FEGeneratorMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidBufferMenu>> FLUID_BUFFER =
+            REGISTRY.register("fluid_buffer", () -> IMenuTypeExtension.create(FluidBufferMenu::new));
+    public static final DeferredHolder<MenuType<?>, MenuType<FluidTransferMachineMenu>> FLUID_TRANSFER_MACHINE =
+            REGISTRY.register("fluid_transfer_machine", () -> IMenuTypeExtension.create(FluidTransferMachineMenu::new));
 
     private ClayiumMenus() {}
 

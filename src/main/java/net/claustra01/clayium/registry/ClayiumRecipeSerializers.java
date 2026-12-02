@@ -5,8 +5,6 @@ import net.claustra01.clayium.recipe.AutoEatGadgetSwitchRecipe;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayWorkTableRecipe;
 import net.claustra01.clayium.recipe.ChemicalMetalSeparatorRecipe;
-import net.claustra01.clayium.recipe.FluidCapsuleContainerRecipe;
-import net.claustra01.clayium.recipe.FluidCapsuleTransferRecipe;
 import net.claustra01.clayium.recipe.StorageContainerUpgradeRecipe;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.crafting.RecipeSerializer;
@@ -30,12 +28,6 @@ public final class ClayiumRecipeSerializers {
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<AutoEatGadgetSwitchRecipe>> AUTO_EAT_GADGET_SWITCH =
             REGISTRY.register("auto_eat_gadget_switch", () -> new SimpleCraftingRecipeSerializer<>(AutoEatGadgetSwitchRecipe::new));
-
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FluidCapsuleTransferRecipe>> FLUID_CAPSULE_TRANSFER =
-            REGISTRY.register("fluid_capsule_transfer", () -> new SimpleCraftingRecipeSerializer<>(FluidCapsuleTransferRecipe::new));
-
-    public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<FluidCapsuleContainerRecipe>> FLUID_CAPSULE_CONTAINER =
-            REGISTRY.register("fluid_capsule_container", () -> new SimpleCraftingRecipeSerializer<>(FluidCapsuleContainerRecipe::new));
 
     public static final DeferredHolder<RecipeSerializer<?>, RecipeSerializer<StorageContainerUpgradeRecipe>> STORAGE_CONTAINER_UPGRADE =
             REGISTRY.register("storage_container_upgrade", () -> new SimpleCraftingRecipeSerializer<>(StorageContainerUpgradeRecipe::new));

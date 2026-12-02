@@ -8,6 +8,7 @@ import net.claustra01.clayium.block.ITieredBlock;
 import net.claustra01.clayium.block.MetalChestBlock;
 import net.claustra01.clayium.block.StorageContainerBlock;
 import net.claustra01.clayium.block.UpgradeBlock;
+import net.claustra01.clayium.blockentity.FluidTranslatorBlockEntity;
 import net.claustra01.clayium.component.ClayiumDataComponentTypes.StorageContentData;
 import net.claustra01.clayium.energy.FEGeneratorSpecs;
 import net.claustra01.clayium.energy.IClayEnergy;
@@ -23,6 +24,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.block.Block;
+import net.neoforged.neoforge.fluids.SimpleFluidContent;
 
 /**
  * BlockItem for Clayium blocks displaying localized shift-expandable tooltips, Tier,
@@ -93,6 +95,16 @@ public class TieredBlockItem extends BlockItem implements ITieredItem, IClayEner
                         .withStyle(ChatFormatting.GRAY));
             } else if (StorageContainerBlock.isUpgradedStack(stack)) {
                 tooltip.add(Component.literal("0/" + StorageContainerBlock.getMaxStorage(stack)).withStyle(ChatFormatting.GRAY));
+            }
+        } else if (block instanceof ClayContainerBlock cc && "tooltip.FluidTranslator".equals(cc.getTooltipKey())) {
+            SimpleFluidContent fluidContent = stack.get(ClayiumDataComponents.FLUID_CONTENT.get());
+            if (fluidContent != null && !fluidContent.isEmpty()) {
+                tooltip.add(Component.translatable(
+                        "gui.FluidTank.amount",
+                        fluidContent.copy().getHoverName(),
+                        fluidContent.getAmount(),
+                        FluidTranslatorBlockEntity.capacityForTier(tier)
+                ).withStyle(ChatFormatting.GRAY));
             }
         } else if (block instanceof FEGeneratorBlock feGen) {
             FEGeneratorSpecs.Spec spec = FEGeneratorSpecs.forBlock(feGen);
