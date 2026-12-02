@@ -48,6 +48,8 @@ public class ClayiumBlockTagsProvider extends BlockTagsProvider {
         var logs = tag(BlockTags.LOGS);
         var saplings = tag(BlockTags.SAPLINGS);
         var ores = tag(Tags.Blocks.ORES);
+        var oresInStone = tag(Tags.Blocks.ORES_IN_GROUND_STONE);
+        var oresInDeepslate = tag(Tags.Blocks.ORES_IN_GROUND_DEEPSLATE);
         var storageBlocks = tag(Tags.Blocks.STORAGE_BLOCKS);
         var clayOres = tag(BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/clay")));
         var denseClayOres = tag(BlockTags.create(ResourceLocation.fromNamespaceAndPath("c", "ores/dense_clay")));
@@ -70,6 +72,11 @@ public class ClayiumBlockTagsProvider extends BlockTagsProvider {
                 pickaxe.add(block);
                 stoneTool.add(block);
                 ores.add(block);
+                if (oreBlock.isDeepslate()) {
+                    oresInDeepslate.add(block);
+                } else {
+                    oresInStone.add(block);
+                }
                 switch (oreBlock.getVariantIndex()) {
                     case 1 -> denseClayOres.add(block);
                     case 2 -> largeDenseClayOres.add(block);

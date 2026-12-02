@@ -166,6 +166,9 @@ public final class ClayiumBlocks {
         reg("clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.STONE).strength(3.0F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), 0, "clayore-0"));
         reg("dense_clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.STONE).strength(3.0F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), 1, "clayore-1"));
         reg("large_dense_clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.STONE).strength(3.0F, 5.0F).sound(SoundType.STONE).requiresCorrectToolForDrops(), 2, "clayore-2"));
+        reg("deepslate_clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 5.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops(), 0, "deepslate_clayore-0", true));
+        reg("deepslate_dense_clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 5.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops(), 1, "deepslate_clayore-1", true));
+        reg("deepslate_large_dense_clay_ore", () -> new ClayOreBlock(Properties.of().mapColor(MapColor.DEEPSLATE).strength(4.5F, 5.0F).sound(SoundType.DEEPSLATE).requiresCorrectToolForDrops(), 2, "deepslate_clayore-2", true));
         reg("dense_clay", () -> new CompressedClayBlock(clayProps(1.0F), 0));
         reg("compressed_clay", () -> new CompressedClayBlock(clayProps(1.0F), 1));
         reg("industrial_clay", () -> new CompressedClayBlock(clayProps(1.0F), 2));

@@ -87,16 +87,16 @@ public final class ClayiumConfig {
         BUILDER.pop();
 
         BUILDER.push("worldgen");
-        CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Clay Ore Veins per Chunk").defineInRange("ClayOreVeinNumber", 8, 0, 99);
+        CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Clay Ore Veins per Chunk").defineInRange("ClayOreVeinNumber", 12, 0, 99);
         CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("ClayOreVeinSize", 24, 0, 50);
-        CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("ClayOreVeinMinY", 24, -64, 320);
-        CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("ClayOreVeinMaxY", 88, -64, 320);
+        CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("ClayOreVeinMinY", -16, -64, 320);
+        CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("ClayOreVeinMaxY", 112, -64, 320);
         GENERATE_DENSE_CLAY_ORE_VEIN = BUILDER.define("GenerateDenseClayOreVein", true);
         DENSE_CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("DenseClayOreVeinSize", 10, 0, 50);
-        LARGE_DENSE_CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Large Dense Clay Ore Veins per Chunk").defineInRange("LargeDenseClayOreVeinNumber", 2, 0, 99);
+        LARGE_DENSE_CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Large Dense Clay Ore Veins per Chunk").defineInRange("LargeDenseClayOreVeinNumber", 4, 0, 99);
         LARGE_DENSE_CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("LargeDenseClayOreVeinSize", 6, 0, 50);
-        LARGE_DENSE_CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMinY", 10, -64, 320);
-        LARGE_DENSE_CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMaxY", 16, -64, 320);
+        LARGE_DENSE_CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMinY", -56, -64, 320);
+        LARGE_DENSE_CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMaxY", -24, -64, 320);
         BUILDER.pop();
     }
 

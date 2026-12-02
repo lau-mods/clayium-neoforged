@@ -188,9 +188,13 @@ class SemanticParityTest {
         assertFalse(rollingPin.isRepairable());
 
         BlockState clayOre = ClayiumBlocks.byPath("clay_ore").get().defaultBlockState();
+        BlockState deepslateClayOre = ClayiumBlocks.byPath("deepslate_clay_ore").get().defaultBlockState();
         assertEquals(32.0F, pickaxe.getDestroySpeed(clayOre), 1e-6);
         assertEquals(12.0F, shovel.getDestroySpeed(clayOre), 1e-6);
         assertTrue(shovel.isCorrectToolForDrops(clayOre));
+        assertEquals(32.0F, pickaxe.getDestroySpeed(deepslateClayOre), 1e-6);
+        assertEquals(12.0F, shovel.getDestroySpeed(deepslateClayOre), 1e-6);
+        assertTrue(shovel.isCorrectToolForDrops(deepslateClayOre));
         assertEquals(32.0F, shovel.getDestroySpeed(Blocks.CLAY.defaultBlockState()), 1e-6);
         assertEquals(6.0F, steelPickaxe.getDestroySpeed(Blocks.AIR.defaultBlockState()), 1e-6);
         assertEquals(6.0F, steelShovel.getDestroySpeed(Blocks.AIR.defaultBlockState()), 1e-6);
@@ -301,6 +305,13 @@ class SemanticParityTest {
 
         String oreLoot = Files.readString(gen.resolve("data/clayium_neoforged/loot_table/blocks/clay_ore.json"));
         assertTrue(oreLoot.contains("clayium_neoforged:clay_ore_bonus"));
+        String deepslateOreLoot = Files.readString(gen.resolve("data/clayium_neoforged/loot_table/blocks/deepslate_clay_ore.json"));
+        assertTrue(deepslateOreLoot.contains("clayium_neoforged:clay_ore_bonus"));
+
+        Set<String> deepslateOreTag = readTagValues(gen.resolve("data/c/tags/block/ores_in_ground/deepslate.json"));
+        assertTrue(deepslateOreTag.contains("clayium_neoforged:deepslate_clay_ore"));
+        assertTrue(deepslateOreTag.contains("clayium_neoforged:deepslate_dense_clay_ore"));
+        assertTrue(deepslateOreTag.contains("clayium_neoforged:deepslate_large_dense_clay_ore"));
 
         // Verify tool/block tags
         Set<String> pickaxeItems = readTagValues(gen.resolve("data/minecraft/tags/item/pickaxes.json"));

@@ -275,6 +275,13 @@ class SpecialFeaturesAndWorldGenTest {
                 assertTrue(parsed.isJsonObject(), "Invalid JSON object: " + resourcePath);
                 JsonObject obj = parsed.getAsJsonObject();
                 assertFalse(obj.isEmpty());
+                if (resourcePath.endsWith("placed_feature/clay_ore_vein.json")) {
+                    String s = obj.toString();
+                    assertTrue(s.contains("-16") && s.contains("112"), "Expected 1.21.1 Y range -16..112: " + s);
+                } else if (resourcePath.endsWith("placed_feature/large_dense_clay_ore_vein.json")) {
+                    String s = obj.toString();
+                    assertTrue(s.contains("-56") && s.contains("-24"), "Expected 1.21.1 Y range -56..-24: " + s);
+                }
             }
         }
     }
