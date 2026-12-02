@@ -175,6 +175,11 @@ CE→FE の変換効率、発電量、出力上限、容量、出力方向、レ
 | 13 | FE 連携 | 完了 | RF 発電機を FE に置換し、変換量・制御・容量・出力方向を検証 | FEGeneratorSpecs・FEGeneratorBlock・FEGeneratorBlockEntity・方向付きIEnergyStorage Capability・自動搬出/上限クランプ・simulate非破壊・赤石出力停止・オーバークロック倍率計算・FEGeneratorMenu(24short同期)/Screen・ツールチップ・パイプ接続判定を移植し、全56テスト(FEIntegrationTest 6件含む)・DataGen/レシピ検証・build成功を確認 |
 | 14 | JEI 連携 | 完了 | 原版 NEI 相当のレシピ表示・検索・GUI 連携を移植し、未導入時も正常動作 | ClayiumJeiPlugin・32カテゴリ(25機械+CMS+WorkTable+5説明)・Smelter倍率&原版ソート・確率順展開・触媒・GUIクリック領域・3種TransferInfo・動的特殊クラフト表示・カプセルIFluidHandlerItem&FluidTransferMachine動的レシピ整合を実装し、JEI非依存隔離・全61テスト・build成功を確認 |
 | 15 | 原版との比較・全体検証 | 完了 | 第13節の完了条件をすべて確認し、未移植・未検証事項を解消 | FullPortIntegrityTest追加・全64テスト(14クラス)・2回連続runData決定性一致(4,235 JSON)・全427ブロック/独立309アイテム/44種BE・全EntityBlock整合(原版未使用TileFluidTab除外)/20種MenuType/1,394レシピ/EN・JA各1,184キー/モデル&テクスチャ整合・専用サーバー隔離・JEI任意依存&早期ロード安全性・compileJava/runData/buildとJAR検証を完了（実機GUI/マルチ手動操作のみCLI環境のため未確認） |
+| 16 | 不具合修正と既存実装の再検証 | 未着手（次） | 金属チェスト描画、ボタンUV逆転、連続クラフト・出力スロット判定、12種Menu同期・マルチブロックTier表示、PAN Adapterの不具合を修正し単体テストを追加 | 詳細は第14.3節および .tmp/phase2_progress_notes.md |
+| 17 | 1.21.1 鉱石・ワールド高度・環境適応 | 未着手 | 粘土鉱石3種のStone/Deepslate両対応・1.21.1背景テクスチャ・生成深度再設計、マーカー等の高度制限・水没ブロック等の1.21.1対応を実装・検証 | 詳細は第14.1節 |
+| 18 | 粘土カプセル廃止と液体 API 直結再実装 | 未着手 | 粘土カプセル5種・関連タブ/設定/レシピを廃止し、液体バッファー・液体転移装置・範囲採掘機の液体処理をNeoForge IFluidHandler直結で再実装・検証 | 詳細は第14.2節 |
+| 19 | バニラ重複素材統合と 1.21.1 レシピ拡張 | 未着手 | 銅インゴット/銅ブロックをバニラへ統合し、1.8〜1.21.1追加の木材・植物・花・作物・石材・原石・鉱物等を既存機械レシピ体系へ接続・DataGen更新 | 詳細は第14.4節 |
+| 20 | 第2フェーズ統合検証 | 未着手 | 登録台帳・レシピ比較・JSON整合性・2回連続runData決定性・全テスト・build・JAR検証を更新仕様に対して完了 | 第14節の未実装注記を解消し確定仕様化 |
 
 移植の区切りがよいタイミングで適度に Git コミットを作成する。論理的な変更ごとに分割し、可能な限りビルド可能な状態を維持する。既存の原版取り込みコミット `035c53fc` は基準として保持する。既存の無関係な変更をコミットに混ぜず、原版資料・ビルド生成物・実行環境をコミットしない。ユーザー指示なしにリモートへ push しない。
 
@@ -189,6 +194,74 @@ CE→FE の変換効率、発電量、出力上限、容量、出力方向、レ
 - 専用サーバー対応、JEI 導入時および未導入時の正常動作。
 
 コンパイル・起動成功のみをもって完了とはしない。原版の対象機能・全登録・本体レシピ・進行・リソースが網羅的に維持され、JEI 以外の外部 MOD 固有の依存がなく、DataGen・ビルド・必要な検証が成功し、意図的な対象外や仕様差分が明確であることを移植の完了条件とする。実行できなかった検証は未確認として理由を記録する。
+
+## 14. 第2フェーズ仕様（1.21.1 環境適応・液体 API 直結・不具合修正・レシピ拡張）
+
+> [!IMPORTANT]
+> 本節（Step 16〜20）は原版忠実移植（Step 00〜15）完了後の **1.21.1 環境適応・不具合修正・拡張仕様（未実装）** であり、各 Step が `完了` になるまでは実装済みとみなさない。第1〜13節の原版仕様と競合する箇所（深層粘土鉱石の追加、粘土カプセル廃止と NeoForge 液体 API 直結、銅のバニラ統合、1.21.1 レシピ拡張等）は Step 16〜20 において本節の仕様を優先する。中間進捗・調査メモ・検証チェックポイントは `.tmp/phase2_progress_notes.md` へ都度記録し、区切りごとにビルド可能なコミットを作成する。
+
+### 14.1 1.21.1 環境適応（粘土鉱石・ワールド高度・環境仕様）
+
+- **粘土鉱石の Stone / Deepslate 両対応**:
+  - 既存 3 種（`clay_ore` / `dense_clay_ore` / `large_dense_clay_ore`）に加え、深層岩版 3 種（`deepslate_clay_ore` / `deepslate_dense_clay_ore` / `deepslate_large_dense_clay_ore`）を登録し、タグ（`c:ores`, `c:ores_in_ground/stone`, `c:ores_in_ground/deepslate`, `minecraft:mineable/pickaxe` 及び適正ピッケルティア）・Loot Table（Silk Touch 含む）・翻訳・DataGen を整備する。
+  - 鉱石テクスチャは既存の粘土鉱石の鉱脈ピクセルを抽出し、1.21.1 バニラの `stone` および `deepslate` 背景テクスチャへ合成した専用 16x16 テクスチャを使用する。
+  - `ClayCompoundOreFeature`・`LargeDenseClayOreFeature` は置換対象ブロックタグ（`STONE_ORE_REPLACEABLES` / `DEEPSLATE_ORE_REPLACEABLES`）に応じて通常版と深層版を自動分岐し、外殻 `clay_ore` に対する内側 `dense_clay_ore` および中心 `large_dense_clay_ore` の複合生成も Stone / Deepslate それぞれの系列を維持する。
+  - `ClayiumWorldGenProvider` の生成深度を 1.21.1 の高度範囲（`-64〜320`）へ再設計する（通常粘土鉱脈 `clay_ore_vein`: `Y -16〜112` で下部石層〜上部深層岩層に跨って生成、深層高密度粘土鉱脈 `large_dense_clay_ore_vein`: `Y -56〜-24` で深層岩下部に生成）。
+- **ワールド高度制限・1.21.1 前提の見直し**:
+  - `ClayGroundLevelingMarker`・`ClayPrismMarker` 等の翻訳・ツールチップに残る 1.7.10 固定表記（`Y = 255`、`Y = 1~255`）を 1.21.1 のワールド建築限界（`-64〜319` / 実範囲追従）へ更新する。
+  - 範囲系機械・マーカー（`ClayMarkerBlockEntity`・`AreaMinerBlockEntity`・`AreaCollectorBlockEntity`・`AreaActivatorBlockEntity`）・`ClayEnergyLaserBlockEntity`・`SolarClayFabricatorBlockEntity`・`SaltExtractorBlockEntity` の負座標 Y ループ・チャンク境界・水没（waterlogged）ブロック判定を再検証し、1.21.1 環境で破綻しないように調整する。
+
+### 14.2 粘土カプセル廃止と NeoForge 液体 API 直結仕様
+
+原版 1.7.10 `CRecipes` では機械の通常加工レシピに粘土カプセルを使用せず、`ItemCapsule` の圧縮・展開、液体バッファー、液体転移装置のレシピのみが参照していたため、1.21.1 環境に合わせて粘土カプセルを廃止し NeoForge `IFluidHandler` / `FluidTank` 直結へ再設計する。
+
+- **廃止対象**:
+  - アイテム 5 種（`fluid_capsule_1`, `fluid_capsule_5`, `fluid_capsule_25`, `fluid_capsule_125`, `fluid_capsule_1000`）、`FluidCapsuleItem`、`FluidCapsuleFluidHandler`。
+  - クリエイティブタブ `CAPSULES`、設定項目（`ENABLE_FLUID_CAPSULE`, `FLUID_CAPSULE_CREATIVE_TAB_MODE`, `FLUID_CAPSULE_MAX_STORAGE`）、`ClayiumConfigCondition.ENABLE_FLUID_CAPSULE`。
+  - カプセル圧縮・移送用の動的レシピ（`FluidCapsuleTransferRecipe`, `FluidCapsuleContainerRecipe`, `fluid_capsule_1` クラフトレシピ）および JEI のカプセル専用サブタイプ・レシピ表示。
+- **液体バッファー（`*_fluid_translator`, Tier 4〜13）の再実装**:
+  - 内部カプセル在庫による擬似タンクを廃止し、NeoForge `FluidTank` ベースの内部タンク＋方向別 `Capabilities.FluidHandler.BLOCK` として再実装する。
+  - 搬入・搬出ルート設定（アイテム／液体ルート）、Tier に応じたタンク容量・自動搬出入レート・間隔、隣接タンク／パイプへの自動液送、バケツ／`IFluidHandlerItem` 容器による直接充排液、GUI タンクゲージと同期表示（および必要に応じたブロック破壊時の液体保持コンポーネント）を備える。
+  - 組立機レシピは原版の `Buffer[i] + 4x fluid_capsule_1` を `Buffer[i] + 1x minecraft:bucket` へ置き換える（Tier・CE/t・加工時間は原版同一）。
+- **液体転移装置（`advanced_fluid_transfer_machine`, Tier 5）の再実装**:
+  - カプセル変換レシピ依存を廃し、内部 `FluidTank`（`Capabilities.FluidHandler.BLOCK`）と入出力スロット間で任意の `Capabilities.FluidHandler.ITEM` 容器（バケツ・タンク等）を CE 消費で充填／排出する専用機械 `BlockEntity` として再実装する。JEI 表示も実仕様へ整合させる。
+- **範囲採掘機等の液体処理**:
+  - `AreaMinerBlockEntity` の水源・溶岩源の `fluid_capsule_1000` 回収を廃止し、内部または隣接 `IFluidHandler` への回収、あるいは液体ブロックの安全なスキップ／除去仕様へ整理する。
+
+### 14.3 不具合修正仕様（報告分および再検証抽出分）
+
+1. **金属チェスト（`MetalChestBlock`）の描画・テクスチャ不具合（報告）**:
+   - **原因**: (a) インベントリ／手持ちモデルが `tinted_metal_chest`（単なる小立方体 3 層）を継承し蓋・留め具を持たない、(b) ワールド内 `MetalChestRenderer` が 1.21.1 `ModelLayers.CHEST` を使用しており 1.7.10 `ModelChest`（`glScalef(1,-1,-1)` 基準）の `textures/entity/metalchest/{base,dark,light}.png` と UV・向きが不一致で Z ファイトも発生する。
+   - **修正**: 1.7.10 `ModelChest` UV 準拠の専用モデルレイヤー・3 パス非 Z ファイト描画を実装し、アイテム描画にも `builtin/entity`＋`BlockEntityWithoutLevelRenderer` を適用して 3D チェストとして正しく着色描画する。
+2. **粘土作業台ほか `ClayPictureButton` の通常／無効／ホバー状態逆転（報告）**:
+   - **原因**: `clayworktable.png`・`button.png` ともにスプライト行は `0 = 無効(暗灰), 1 = 通常(明灰), 2 = ホバー(黄)` だが、`ClayPictureButton` が `!active -> 2, hover -> 1, normal -> 0` を参照していた。JEI カテゴリ `ClayWorkTableJeiCategory` の描画も併せて確認する。
+   - **修正**: `!active -> 0, isHoveredOrFocused() -> 2, enabled -> 1` へ修正し、JEI 表示も含め正常表示へ統一する。
+3. **マルチブロック GUI の `Tier: 0` 表示および 12 種 Menu のクライアント同期不具合（報告＋全数調査）**:
+   - **原因**: クライアント側でも `level.getBlockEntity(pos)` が非 null を返すため、`ProcessingMachineMenu` ほか計 12 種の Menu（`AreaActivatorMenu`, `AreaMinerMenu`, `AutoCrafterMenu`, `AutoTraderMenu`, `DistributorMenu`, `EnergyOnlyMenu`, `FEGeneratorMenu`, `MultitrackBufferMenu`, `NormalInventoryMenu`, `StorageContainerMenu`, `WaterWheelMenu`）が `if (machine == null) return clientSynced[index];` と判定し、`ContainerData` のサーバー同期値を無視して未更新のクライアント側 BlockEntity フィールド（`recipeTier == 0` 等）を読んでいた。また `ProcessingMachineScreen` は反物質リアクター効率を同期経由でなくクライアント BE から直接読んでいた。
+   - **修正**: 全 12 Menu の `ContainerData.get` 読み取りを `if (machine == null || this.level.isClientSide)` でクライアント同期配列優先へ統一し（`ProcessingMachineScreen.init()` 初回開画面用の Tier フォールバック含む）、反物質リアクター効率等も `ContainerData` 同期へ移行する。
+4. **粘土作業台・各加工機械の連続クラフト停止／出力スロット空き要求不具合（報告＋全数調査）**:
+   - **原因**:
+     - `ClayWorkTableMenu.canPushButton` がクライアント側未同期の `WorkTableBlockEntity`（特に Slot 4 ワークバッファ不在）を参照し、1 クリック目以降や同一アイテム連続クラフト時にボタンが無効化される。
+     - `ClayMachineRecipeLookup.findBestSingle` が `canFitOutputs` を確認せず最優先（例: 64 個バッチ）を返すため、出力スロットに 1 個でも既製品があると小バッチ（1 個等）が入る余地があっても `canCraft` が `false` になり停止する。
+     - `ChemicalMetalSeparatorBlockEntity.canCraft` は原版 1.7.10 `TileChemicalMetalSeparator` も出力 16 スロットに対し全 19 種の確率出力すべての `canProduceItemStack >= 1` を要求しており、16 スロットが異種 16 個で埋まり空きスロットが 0 個になると停止する（抽選結果ロスト防止およびスロット埋めによるレア金属確率操作防止のため原版仕様を維持する）。
+     - `CentrifugeBlockEntity`・`ChemicalReactorBlockEntity` が複数出力スロットに対し固定インデックス `i + offset` のみを判定しており、出力スロット範囲全体の空き／スタック統合を見ない。
+     - `ClayFabricatorBlockEntity`・`PANDuplicatorBlockEntity`・`AreaMinerBlockEntity` で必要出力数（`result.getCount()`）や部分スタック合算判定（2 パス空スロット前統合）が不正確。
+   - **修正**: `ClayWorkTableMenu` のボタン有効ビットマスク同期、`findBestSingle` への出力フィット述語追加、各機械（`Centrifuge` / `ChemicalReactor` 等）の出力範囲全体の 2 パス合算判定（`ClayiumTransfer.canProduceItemStacks` / `produceItemStack`）、必要数量比較を修正する（`ChemicalMetalSeparatorBlockEntity` は原版仕様を維持）。
+5. **PAN Adapter の右側結果未表示およびページ切替時消失（報告）**:
+   - **原因**:
+     - `PANAdapterMenu` が 18 スロットを全ページで共有して `AdapterPageContainer` 経由でクライアント側 BE に直結しており、`broadcastChanges()` で新ページのスロットパケットがページ番号 `DataSlot` より先に届いてクライアント上の前ページ記憶スロットを上書き消失させていた。
+     - `PANAdapterBlockEntity` が `onSlotChange()` で即時 `refreshResultSlot()` せず、`serverTick()` でも `super.serverTick()`（同期送信）が `refreshResultSlot()` より先に実行されていた。さらに `PANClayMachinesFactory` が 3x3 パターン内の分割配置合算や `ChemicalMetalSeparatorBlockEntity`（空カテゴリ ID）・`ClayCraftingTable` に未対応であった。
+   - **修正**: `PANAdapterMenu` を全ページ分スロット＋ページ別表示切替＋クライアント側独立 `SimpleContainer` 構成（`NormalInventoryMenu` と同形式）へ刷新し、`PANAdapterBlockEntity` の即時結果更新と同期順を修正し、`PANClayMachinesFactory` / `PANCraftingTableFactory` の対応を拡充する。
+
+### 14.4 バニラ重複素材の統合と 1.21.1 レシピ拡張
+
+- **バニラ重複素材の整理**:
+  - 現行登録中の 736 アイテムのうち 1.21.1 バニラと重複する `copper_ingot` および `copper_block` について Clayium 側の重複登録を削除し、バニラの `minecraft:copper_ingot` および `minecraft:copper_block`（＋標準 `c:` タグ）へ統合する（確定）。Clayium 固有の中間素材（`copper_dust`, `impure_copper_dust` 等）および部品類は維持する。
+- **1.8〜1.21.1 バニラ追加要素のレシピ接続**:
+  - 既存の進行体系・Tier・CE/t・加工時間を崩さず、系統が自明な新規バニラアイテムを Clayium 機械レシピへ接続する:
+    - **Matter Transformer**: 新規木材の苗木・原木・葉（マングローブ、サクラ、ツツジ／開花ツツジ、真紅／歪んだキノコ・幹・ウォートブロック、竹）、新規花類（ヤグルマギク、スズラン、ウィザーローズ等）、新規植物・作物・土壌（ビートルート、スイートベリー、グロウベリー、コンブ、苔ブロック、泥）、新規石材（花崗岩、閃緑岩、安山岩、深層岩、凝灰岩、方解石、鍾乳石ブロック、ブラックストーン、玄武岩）、高 Tier モブドロップ・鉱物（ファントム被膜、シュルカーの殻、アメジストの欠片、プリズマリン等）。
+    - **Grinder / Smelter / Condenser 等**: 銅鉱石・深層銅鉱石・各深層鉱石（`c:ores/*`）、原石（`c:raw_materials/{iron,gold,copper}`）の粉砕・製錬、深層岩→深層丸石→砂利→砂等の粉砕・凝縮チェーン。
+    - **ネザライト系（2レシピのみ追加・確定）**: Matter Transformer 等の変換チェーンには含めず、Tier 6 相当の以下 2 レシピのみを追加する：(1) Grinder: `1x minecraft:ancient_debris -> 2x minecraft:netherite_scrap`（`tier = 6`, `energy = 1000`, `time = 200`）、(2) Alloy Smelter: `4x minecraft:netherite_scrap + 4x #c:ingots/gold -> 1x minecraft:netherite_ingot`（`tier = 6`, `energy = 10000`, `time = 100`）。
 
 ---
 
