@@ -1,7 +1,8 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 2000000000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "ca_injector",
+  "energy": 2000000000,
+  "inputs": [
     {
       "count": 16,
       "ingredient": {
@@ -15,13 +16,12 @@
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:pure_antimatter_energy_storage_upgrade"
     }
   ],
-  "processing_method": "clayium_neoforged:ca_injector",
-  "processing_ticks": 4000,
-  "required_tier": 11
+  "tier": 11,
+  "time": 4000
 }

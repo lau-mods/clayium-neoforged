@@ -5,27 +5,27 @@
       "faces": {
         "down": {
           "cullface": "down",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "east": {
           "cullface": "east",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "north": {
           "cullface": "north",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "south": {
           "cullface": "south",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "up": {
           "cullface": "up",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "west": {
           "cullface": "west",
-          "texture": "#hull"
+          "texture": "#base"
         }
       },
       "from": [
@@ -42,25 +42,26 @@
     {
       "faces": {
         "north": {
-          "texture": "#front"
+          "cullface": "north",
+          "texture": "#overlay"
         }
       },
       "from": [
         0,
         0,
-        -0.01
+        0
       ],
       "to": [
         16,
         16,
-        0
+        16
       ]
     }
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "front": "clayium_neoforged:block/cobblestonegenerator",
-    "hull": "clayium_neoforged:block/machinehull-0",
-    "particle": "#hull"
+    "base": "clayium_neoforged:block/machinehull-0",
+    "overlay": "clayium_neoforged:block/cobblestonegenerator",
+    "particle": "clayium_neoforged:block/machinehull-0"
   }
 }

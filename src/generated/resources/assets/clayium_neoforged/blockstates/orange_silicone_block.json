@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "clayium_neoforged:block/orange_silicone_block"
+      "model": "clayium_neoforged:block/tinted_silicone_block"
     }
   }
 }

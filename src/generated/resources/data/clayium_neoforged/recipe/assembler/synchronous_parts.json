@@ -1,27 +1,26 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 10000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "assembler",
+  "energy": 10000,
+  "inputs": [
     {
       "count": 8,
       "ingredient": {
-        "item": "clayium_neoforged:beryllium_dust"
+        "tag": "c:dusts/beryllium"
       }
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:integrated_circuit"
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:synchronous_parts"
     }
   ],
-  "processing_method": "clayium_neoforged:assembler",
-  "processing_ticks": 432000,
-  "required_tier": 6
+  "tier": 6,
+  "time": 432000
 }

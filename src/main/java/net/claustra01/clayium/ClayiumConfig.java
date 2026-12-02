@@ -1,240 +1,98 @@
 package net.claustra01.clayium;
 
+import java.util.List;
 import net.neoforged.neoforge.common.ModConfigSpec;
 
 public final class ClayiumConfig {
-    public static final int MIN_TIER = 0;
-    public static final int MAX_TIER = 13;
+    private static final ModConfigSpec.Builder BUILDER = new ModConfigSpec.Builder();
 
-    public static final ModConfigSpec COMMON_SPEC;
-    public static final ModConfigSpec CLIENT_SPEC;
-    public static final ModConfigSpec SERVER_SPEC;
-    public static final ModConfigSpec.BooleanValue INVERT_CLAY_LASER_RS_CONDITION;
-    public static final ModConfigSpec.BooleanValue CA_REACTOR_GLITTERING;
-    public static final ModConfigSpec.IntValue LASER_QUALITY;
-    public static final ModConfigSpec.DoubleValue PROGRESSION_RATE;
     public static final ModConfigSpec.BooleanValue HARDCORE_ALUMINIUM;
     public static final ModConfigSpec.BooleanValue HARDCORE_OSMIUM;
+    public static final ModConfigSpec.DoubleValue PROGRESSION_RATE;
     public static final ModConfigSpec.BooleanValue ENABLE_INJECTOR_RECIPE_OF_INTERFACE;
+
     public static final ModConfigSpec.IntValue CLAY_STEEL_PICKAXE_RANGE;
-    public static final MachineBalance GENERAL_MACHINE;
-    public static final MachineBalance SMELTER_MACHINE;
-    public static final MachineBalance CA_CONDENSER_MACHINE;
-    public static final TransportBalance MACHINE_TRANSPORT;
-    public static final TransportBalance BUFFER_TRANSPORT;
+    public static final ModConfigSpec.IntValue PACKET_SENDING_RATE;
+    public static final ModConfigSpec.BooleanValue ENABLE_INSTANT_SYNC;
+    public static final ModConfigSpec.BooleanValue INVERT_CLAY_LASER_RS_CONDITION;
+    public static final ModConfigSpec.BooleanValue ENABLE_RF_GENERATOR;
+    public static final ModConfigSpec.ConfigValue<List<? extends String>> RF_GENERATOR_DEFINITIONS;
+
+    public static final ModConfigSpec.IntValue RENDERING_RATE;
+    public static final ModConfigSpec.BooleanValue CA_REACTOR_GLITTERING;
+    public static final ModConfigSpec.IntValue LASER_QUALITY;
+
+    public static final ModConfigSpec.IntValue CLAY_ORE_VEIN_NUMBER;
+    public static final ModConfigSpec.IntValue CLAY_ORE_VEIN_SIZE;
+    public static final ModConfigSpec.IntValue CLAY_ORE_VEIN_MIN_Y;
+    public static final ModConfigSpec.IntValue CLAY_ORE_VEIN_MAX_Y;
+    public static final ModConfigSpec.BooleanValue GENERATE_DENSE_CLAY_ORE_VEIN;
+    public static final ModConfigSpec.IntValue DENSE_CLAY_ORE_VEIN_SIZE;
+    public static final ModConfigSpec.IntValue LARGE_DENSE_CLAY_ORE_VEIN_NUMBER;
+    public static final ModConfigSpec.IntValue LARGE_DENSE_CLAY_ORE_VEIN_SIZE;
+    public static final ModConfigSpec.IntValue LARGE_DENSE_CLAY_ORE_VEIN_MIN_Y;
+    public static final ModConfigSpec.IntValue LARGE_DENSE_CLAY_ORE_VEIN_MAX_Y;
 
     static {
-        ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
-        builder.push("mode");
-        HARDCORE_ALUMINIUM = builder
-                .comment("Enable the original impure-aluminium progression and recipes")
-                .define("HardcoreAluminium", false);
-        HARDCORE_OSMIUM = builder
-                .comment("Enable the original impure-osmium progression and recipes")
-                .define("HardcoreOsmium", false);
-        PROGRESSION_RATE = builder
-                .comment("Scale original progression outputs and processing times at their defined call sites")
-                .defineInRange("ProgressionRate", 1.0D, 0.001D, 9_999.0D);
-        ENABLE_INJECTOR_RECIPE_OF_INTERFACE = builder
-                .comment("Enable CA Injector upgrade recipes for interface blocks")
+        BUILDER.push("mode");
+        HARDCORE_ALUMINIUM = BUILDER.define("HardcoreAluminium", false);
+        HARDCORE_OSMIUM = BUILDER.define("HardcoreOsmium", false);
+        PROGRESSION_RATE = BUILDER.defineInRange("ProgressionRate", 1.0, 0.001, 9999.0);
+        ENABLE_INJECTOR_RECIPE_OF_INTERFACE = BUILDER
+                .comment("This recipe makes it much easier to construct multi-block machines.")
                 .define("EnableInjectorRecipeOfInterface", false);
-        builder.pop();
-        builder.push("misc");
-        INVERT_CLAY_LASER_RS_CONDITION = builder
-                .comment("Invert the redstone condition used by Clay Energy Lasers")
-                .define("InvertClayLaserRSCondition", false);
-        builder.pop();
-        COMMON_SPEC = builder.build();
+        BUILDER.pop();
 
-        builder = new ModConfigSpec.Builder();
-        builder.push("render");
-        CA_REACTOR_GLITTERING = builder
-                .comment("Render the full-bright shimmer on formed CA reactor cores")
-                .define("CAReactorGlittering", true);
-        LASER_QUALITY = builder
-                .comment("Number of crossed planes used to render a Clay Energy Laser beam")
-                .defineInRange("LaserQuality", 8, 1, 32);
-        builder.pop();
-        CLIENT_SPEC = builder.build();
+        BUILDER.push("misc");
+        CLAY_STEEL_PICKAXE_RANGE = BUILDER.defineInRange("ClaySteelPickaxeRange", 2, 0, 64);
+        PACKET_SENDING_RATE = BUILDER.defineInRange("PacketSendingRate", 20, 1, 9999);
+        ENABLE_INSTANT_SYNC = BUILDER.define("EnableInstantSync", true);
+        INVERT_CLAY_LASER_RS_CONDITION = BUILDER.define("InvertClayLaserRSCondition", false);
+        ENABLE_RF_GENERATOR = BUILDER
+                .comment("This setting enables assembler recipes for RF/FE Converters.")
+                .define("EnableRFGenerator", false);
+        RF_GENERATOR_DEFINITIONS = BUILDER
+                .comment("BlockName;IconName:Tier:CEConsumptionPerTick:FEProductionPerTick:FEOutputPerTick:FEStorageSize:OverclockExponent")
+                .defineListAllowEmpty(
+                        "RFGenerator",
+                        List.of(
+                                "BasicRFGenerator;rfgenerator:4:0.001:10:10:10000:1",
+                                "AdvancedRFGenerator;rfgenerator:5:0.01:30:30:30000:1",
+                                "PrecisionRFGenerator;rfgenerator:6:0.1:90:90:90000:1",
+                                "ClaySteelRFGenerator;rfgenerator:7:1:270:270:270000:1",
+                                "ClayiumRFGenerator;rfgenerator:8:10:810:810:810000:1",
+                                "UltimateRFGenerator;rfgenerator:9:100:2430:2430:2430000:1",
+                                "AntimatterRFGenerator;rfgenerator:10:1000:7290:7290:7290000:1",
+                                "PureAntimatterRFGenerator;rfgenerator:11:10000:21870:21870:21870000:1",
+                                "OECRFGenerator;rfgenerator:12:100000:65610:65610:65610000:1",
+                                "OPARFGenerator;rfgenerator:13:1000000:196830:196830:196830000:1"
+                        ),
+                        () -> "",
+                        obj -> obj instanceof String s && !s.isBlank()
+                );
+        BUILDER.pop();
 
-        builder = new ModConfigSpec.Builder();
-        builder.push("misc");
-        CLAY_STEEL_PICKAXE_RANGE = builder
-                .comment("Maximum range mode and remembered-shape radius for Clay Steel tools")
-                .defineInRange("ClaySteelPickaxeRange", 2, 0, 64);
-        builder.pop();
-        builder.push("tier_balance");
-        GENERAL_MACHINE = new MachineBalance(builder, "MachineBase_Crafting");
-        GENERAL_MACHINE.defineTier(builder, 5, 0.25D, 5.0D);
-        GENERAL_MACHINE.defineTier(builder, 6, 0.0625D, 25.0D);
-        GENERAL_MACHINE.defineTier(builder, 10, 0.01D, 250.0D);
-        SMELTER_MACHINE = new MachineBalance(builder, "MachineSmelter_Crafting");
-        SMELTER_MACHINE.defineTier(builder, 4, 2.0D, 1.0D);
-        SMELTER_MACHINE.defineTier(builder, 5, 0.5D, 14.0D);
-        SMELTER_MACHINE.defineTier(builder, 6, 0.125D, 200.0D);
-        SMELTER_MACHINE.defineTier(builder, 7, 0.03D, 2_800.0D);
-        SMELTER_MACHINE.defineTier(builder, 8, 0.01D, 40_000.0D);
-        SMELTER_MACHINE.defineTier(builder, 9, 0.0025D, 560_000.0D);
-        CA_CONDENSER_MACHINE = new MachineBalance(builder, "MachineCACondenser_Crafting");
-        CA_CONDENSER_MACHINE.defineTier(builder, 10, 0.1D, 10.0D);
-        CA_CONDENSER_MACHINE.defineTier(builder, 11, 0.01D, 100.0D);
+        BUILDER.push("render");
+        RENDERING_RATE = BUILDER.defineInRange("RenderingRate", 200, 1, 9999);
+        CA_REACTOR_GLITTERING = BUILDER.define("CAReactorGlittering", true);
+        LASER_QUALITY = BUILDER.defineInRange("LaserQuality", 8, 1, 32);
+        BUILDER.pop();
 
-        int[] machineIntervals = {20, 20, 20, 20, 20, 2, 1, 1, 1, 1, 1, 1, 1, 1};
-        int[] machineAmounts = {8, 8, 8, 8, 8, 16, 64, 64, 64, 64, 64, 64, 64, 64};
-        MACHINE_TRANSPORT = new TransportBalance(
-                builder, "MachineBase_Transport", machineIntervals, machineAmounts);
-        int[] bufferIntervals = {8, 8, 8, 8, 8, 4, 2, 1, 1, 1, 1, 1, 1, 1};
-        int[] bufferAmounts = {1, 1, 1, 1, 1, 4, 16, 64, 128, 192, 256, 512, 1_024, 6_400};
-        BUFFER_TRANSPORT = new TransportBalance(
-                builder, "MachineBuffer_Transport", bufferIntervals, bufferAmounts);
-        builder.pop();
-        SERVER_SPEC = builder.build();
+        BUILDER.push("worldgen");
+        CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Clay Ore Veins per Chunk").defineInRange("ClayOreVeinNumber", 12, 0, 99);
+        CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("ClayOreVeinSize", 24, 0, 50);
+        CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("ClayOreVeinMinY", -16, -64, 320);
+        CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("ClayOreVeinMaxY", 112, -64, 320);
+        GENERATE_DENSE_CLAY_ORE_VEIN = BUILDER.define("GenerateDenseClayOreVein", true);
+        DENSE_CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("DenseClayOreVeinSize", 10, 0, 50);
+        LARGE_DENSE_CLAY_ORE_VEIN_NUMBER = BUILDER.comment("Number of Large Dense Clay Ore Veins per Chunk").defineInRange("LargeDenseClayOreVeinNumber", 4, 0, 99);
+        LARGE_DENSE_CLAY_ORE_VEIN_SIZE = BUILDER.defineInRange("LargeDenseClayOreVeinSize", 6, 0, 50);
+        LARGE_DENSE_CLAY_ORE_VEIN_MIN_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMinY", -56, -64, 320);
+        LARGE_DENSE_CLAY_ORE_VEIN_MAX_Y = BUILDER.defineInRange("LargeDenseClayOreVeinMaxY", -24, -64, 320);
+        BUILDER.pop();
     }
 
-    public static double progressionRate() {
-        return PROGRESSION_RATE.get();
-    }
+    public static final ModConfigSpec SPEC = BUILDER.build();
 
-    public static boolean hardcoreAluminium() {
-        return HARDCORE_ALUMINIUM.get();
-    }
-
-    public static boolean hardcoreOsmium() {
-        return HARDCORE_OSMIUM.get();
-    }
-
-    public static boolean enableInjectorRecipeOfInterface() {
-        return ENABLE_INJECTOR_RECIPE_OF_INTERFACE.get();
-    }
-
-    public static int multiplyProgressionCount(int value) {
-        return Math.max(1, (int)(value * progressionRate()));
-    }
-
-    public static long divideProgressionTicks(long value) {
-        return Math.max(1L, (long)(value / progressionRate()));
-    }
-
-    public static int laserQuality() {
-        return LASER_QUALITY.get();
-    }
-
-    public static final class MachineBalance {
-        private final ModConfigSpec.DoubleValue defaultCraftTime;
-        private final ModConfigSpec.DoubleValue defaultEnergy;
-        private final ModConfigSpec.DoubleValue[] craftTime = new ModConfigSpec.DoubleValue[MAX_TIER + 1];
-        private final ModConfigSpec.DoubleValue[] energy = new ModConfigSpec.DoubleValue[MAX_TIER + 1];
-
-        private final String prefix;
-
-        private MachineBalance(ModConfigSpec.Builder builder, String prefix) {
-            this.prefix = prefix;
-            defaultCraftTime = builder.defineInRange(prefix + "_multCraftTime_def", 1.0D, 0.0D, 1.0E9D);
-            defaultEnergy = builder.defineInRange(prefix + "_multConsumingEnergy_def", 1.0D, 0.0D, 1.0E9D);
-        }
-
-        private void defineTier(ModConfigSpec.Builder builder, int tier, double time, double consumingEnergy) {
-            checkTier(tier);
-            craftTime[tier] = builder.defineInRange(
-                    tierKey(prefix + "_multCraftTime", tier), time, 0.0D, 1.0E9D);
-            energy[tier] = builder.defineInRange(
-                    tierKey(prefix + "_multConsumingEnergy", tier), consumingEnergy, 0.0D, 1.0E9D);
-        }
-
-        public double craftTime(int tier) {
-            checkTier(tier);
-            return (craftTime[tier] == null ? defaultCraftTime : craftTime[tier]).get();
-        }
-
-        public double energy(int tier) {
-            checkTier(tier);
-            return (energy[tier] == null ? defaultEnergy : energy[tier]).get();
-        }
-
-        public ModConfigSpec.DoubleValue craftTimeValue(int tier) {
-            checkTier(tier);
-            return craftTime[tier] == null ? defaultCraftTime : craftTime[tier];
-        }
-
-        public ModConfigSpec.DoubleValue energyValue(int tier) {
-            checkTier(tier);
-            return energy[tier] == null ? defaultEnergy : energy[tier];
-        }
-    }
-
-    public static final class TransportBalance {
-        private final ModConfigSpec.IntValue[] insertInterval = new ModConfigSpec.IntValue[MAX_TIER + 1];
-        private final ModConfigSpec.IntValue[] extractInterval = new ModConfigSpec.IntValue[MAX_TIER + 1];
-        private final ModConfigSpec.IntValue[] maximumInsert = new ModConfigSpec.IntValue[MAX_TIER + 1];
-        private final ModConfigSpec.IntValue[] maximumExtract = new ModConfigSpec.IntValue[MAX_TIER + 1];
-
-        private TransportBalance(ModConfigSpec.Builder builder, String prefix, int[] intervals, int[] amounts) {
-            if (intervals.length != MAX_TIER + 1 || amounts.length != MAX_TIER + 1) {
-                throw new IllegalArgumentException("Transport balance must define tiers 0 through 13");
-            }
-            for (int tier = MIN_TIER; tier <= MAX_TIER; tier++) {
-                insertInterval[tier] = builder.defineInRange(
-                        tierKey(prefix + "_autoInsertInterval", tier), intervals[tier], 1, 999);
-                extractInterval[tier] = builder.defineInRange(
-                        tierKey(prefix + "_autoExtractInterval", tier), intervals[tier], 1, 999);
-                maximumInsert[tier] = builder.defineInRange(
-                        tierKey(prefix + "_maxAutoInsertDefault", tier), amounts[tier], 1, 9_999);
-                maximumExtract[tier] = builder.defineInRange(
-                        tierKey(prefix + "_maxAutoExtractDefault", tier), amounts[tier], 1, 9_999);
-            }
-        }
-
-        public int insertInterval(int tier) {
-            checkTier(tier);
-            return insertInterval[tier].get();
-        }
-
-        public int extractInterval(int tier) {
-            checkTier(tier);
-            return extractInterval[tier].get();
-        }
-
-        public int maximumInsert(int tier) {
-            checkTier(tier);
-            return maximumInsert[tier].get();
-        }
-
-        public int maximumExtract(int tier) {
-            checkTier(tier);
-            return maximumExtract[tier].get();
-        }
-
-        public ModConfigSpec.IntValue insertIntervalValue(int tier) {
-            checkTier(tier);
-            return insertInterval[tier];
-        }
-
-        public ModConfigSpec.IntValue extractIntervalValue(int tier) {
-            checkTier(tier);
-            return extractInterval[tier];
-        }
-
-        public ModConfigSpec.IntValue maximumInsertValue(int tier) {
-            checkTier(tier);
-            return maximumInsert[tier];
-        }
-
-        public ModConfigSpec.IntValue maximumExtractValue(int tier) {
-            checkTier(tier);
-            return maximumExtract[tier];
-        }
-    }
-
-    private static String tierKey(String prefix, int tier) {
-        return prefix + '_' + (tier < 10 ? "0" : "") + tier;
-    }
-
-    public static void checkTier(int tier) {
-        if (tier < MIN_TIER || tier > MAX_TIER) {
-            throw new IllegalArgumentException("Tier must be from 0 through 13: " + tier);
-        }
-    }
-
-    private ClayiumConfig() {
-    }
+    private ClayiumConfig() {}
 }

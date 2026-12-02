@@ -1,7 +1,8 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 1000000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "reactor",
+  "energy": 1000000,
+  "inputs": [
     {
       "count": 6,
       "ingredient": {
@@ -9,19 +10,17 @@
       }
     },
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:excited_clay_dust"
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:clay_core"
     }
   ],
-  "processing_method": "clayium_neoforged:reactor",
-  "processing_ticks": 8000000,
-  "required_tier": 7
+  "tier": 7,
+  "time": 8000000
 }

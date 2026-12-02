@@ -1,6 +1,6 @@
 {
   "parent": "minecraft:block/cube_all",
   "textures": {
-    "all": "clayium_neoforged:block/dense_clay_ore"
+    "all": "clayium_neoforged:block/clayore-1"
   }
 }

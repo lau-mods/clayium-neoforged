@@ -1,11 +1,11 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 100,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "assembler",
+  "energy": 100,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
-        "item": "clayium_neoforged:large_dense_clay_plate"
+        "item": "clayium_neoforged:dense_clay_large_plate"
       }
     },
     {
@@ -15,14 +15,12 @@
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:dense_clay_cutting_head"
     }
   ],
-  "processing_method": "clayium_neoforged:assembler",
-  "processing_ticks": 20,
-  "progression_rate": "ticks",
-  "required_tier": 3
+  "tier": 3,
+  "time": 20
 }

@@ -1,9 +1,9 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 500000000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "reactor",
+  "energy": 500000000,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:antimatter_machine_hull"
       }
@@ -15,13 +15,12 @@
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:antimatter_overclocker"
     }
   ],
-  "processing_method": "clayium_neoforged:reactor",
-  "processing_ticks": 10000000000000,
-  "required_tier": 10
+  "tier": 10,
+  "time": 10000000000000
 }

@@ -1,7 +1,7 @@
 {
   "variants": {
     "": {
-      "model": "clayium_neoforged:block/rhenium_block"
+      "model": "clayium_neoforged:block/tinted_metal_block"
     }
   }
 }

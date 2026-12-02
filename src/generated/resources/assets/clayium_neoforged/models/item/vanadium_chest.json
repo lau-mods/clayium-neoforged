@@ -1,6 +1,3 @@
 {
-  "parent": "minecraft:item/chest",
-  "textures": {
-    "particle": "clayium_neoforged:block/metalchest_particle"
-  }
+  "parent": "minecraft:item/chest"
 }

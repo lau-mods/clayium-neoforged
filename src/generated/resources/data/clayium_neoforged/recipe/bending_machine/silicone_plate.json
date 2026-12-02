@@ -1,21 +1,20 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 100,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "bending_machine",
+  "energy": 100,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
-        "item": "clayium_neoforged:silicone_ingot"
+        "tag": "c:ingots/silicone"
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:silicone_plate"
     }
   ],
-  "processing_method": "clayium_neoforged:bending_machine",
-  "processing_ticks": 20,
-  "required_tier": 4
+  "tier": 4,
+  "time": 4
 }

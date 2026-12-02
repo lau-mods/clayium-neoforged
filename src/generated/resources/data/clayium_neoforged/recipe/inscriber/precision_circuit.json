@@ -1,9 +1,9 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 1000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "inscriber",
+  "energy": 1000,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:silicon_plate"
       }
@@ -15,13 +15,11 @@
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:precision_circuit"
     }
   ],
-  "processing_method": "clayium_neoforged:inscriber",
-  "processing_ticks": 120,
-  "required_tier": 0
+  "time": 120
 }

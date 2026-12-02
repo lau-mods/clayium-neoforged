@@ -1,34 +1,45 @@
 {
   "variants": {
-    "facing=east,pipe=false": {
+    "facing=down,pipe_mode=false": {
+      "model": "clayium_neoforged:block/basic_cobblestone_generator",
+      "x": 90
+    },
+    "facing=down,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
+    },
+    "facing=east,pipe_mode=false": {
       "model": "clayium_neoforged:block/basic_cobblestone_generator",
       "y": 90
     },
-    "facing=east,pipe=true": {
-      "model": "clayium_neoforged:block/basic_cobblestone_generator",
-      "y": 90
+    "facing=east,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
     },
-    "facing=north,pipe=false": {
+    "facing=north,pipe_mode=false": {
       "model": "clayium_neoforged:block/basic_cobblestone_generator"
     },
-    "facing=north,pipe=true": {
-      "model": "clayium_neoforged:block/basic_cobblestone_generator"
+    "facing=north,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
     },
-    "facing=south,pipe=false": {
+    "facing=south,pipe_mode=false": {
       "model": "clayium_neoforged:block/basic_cobblestone_generator",
       "y": 180
     },
-    "facing=south,pipe=true": {
-      "model": "clayium_neoforged:block/basic_cobblestone_generator",
-      "y": 180
+    "facing=south,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
     },
-    "facing=west,pipe=false": {
+    "facing=up,pipe_mode=false": {
+      "model": "clayium_neoforged:block/basic_cobblestone_generator",
+      "x": 270
+    },
+    "facing=up,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
+    },
+    "facing=west,pipe_mode=false": {
       "model": "clayium_neoforged:block/basic_cobblestone_generator",
       "y": 270
     },
-    "facing=west,pipe=true": {
-      "model": "clayium_neoforged:block/basic_cobblestone_generator",
-      "y": 270
+    "facing=west,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-3"
     }
   }
 }

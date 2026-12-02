@@ -5,27 +5,27 @@
       "faces": {
         "down": {
           "cullface": "down",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "east": {
           "cullface": "east",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "north": {
           "cullface": "north",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "south": {
           "cullface": "south",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "up": {
           "cullface": "up",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "west": {
           "cullface": "west",
-          "texture": "#hull"
+          "texture": "#base"
         }
       },
       "from": [
@@ -41,95 +41,27 @@
     },
     {
       "faces": {
-        "down": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        },
-        "east": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        },
         "north": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        },
-        "south": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        },
-        "up": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        },
-        "west": {
-          "texture": "#casing",
-          "uv": [
-            0.0,
-            0.0,
-            16.0,
-            16.0
-          ]
-        }
-      },
-      "from": [
-        -0.01,
-        -0.01,
-        -0.01
-      ],
-      "to": [
-        16.01,
-        16.01,
-        16.01
-      ]
-    },
-    {
-      "faces": {
-        "north": {
-          "texture": "#front"
+          "cullface": "north",
+          "texture": "#overlay"
         }
       },
       "from": [
         0,
         0,
-        -0.02
-      ],
-      "to": [
-        16,
-        16,
         0
+      ],
+      "to": [
+        16,
+        16,
+        16
       ]
     }
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "casing": "clayium_neoforged:block/pancasing",
-    "front": "clayium_neoforged:block/pancore",
-    "hull": "clayium_neoforged:block/machinehull-10",
-    "particle": "#hull"
+    "base": "clayium_neoforged:block/machinehull-10",
+    "overlay": "clayium_neoforged:block/pancore",
+    "particle": "clayium_neoforged:block/machinehull-10"
   }
 }

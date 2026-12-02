@@ -4,22 +4,22 @@
     {
       "faces": {
         "down": {
-          "texture": "#body"
+          "texture": "#all"
         },
         "east": {
-          "texture": "#body"
+          "texture": "#all"
         },
         "north": {
-          "texture": "#body"
+          "texture": "#all"
         },
         "south": {
-          "texture": "#body"
+          "texture": "#all"
         },
         "up": {
-          "texture": "#body"
+          "texture": "#all"
         },
         "west": {
-          "texture": "#body"
+          "texture": "#all"
         }
       },
       "from": [
@@ -35,7 +35,7 @@
     }
   ],
   "textures": {
-    "body": "minecraft:block/clay",
-    "particle": "#body"
+    "all": "minecraft:block/clay",
+    "particle": "minecraft:block/clay"
   }
 }

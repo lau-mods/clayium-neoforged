@@ -1,64 +1,58 @@
 {
   "variants": {
-    "expanded=false,facing=east,pipe=false": {
+    "facing=east,pipe_mode=false,upgraded=false": {
       "model": "clayium_neoforged:block/storage_container",
       "y": 90
     },
-    "expanded=false,facing=east,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container",
+    "facing=east,pipe_mode=false,upgraded=true": {
+      "model": "clayium_neoforged:block/storage_container_upgraded",
       "y": 90
     },
-    "expanded=false,facing=north,pipe=false": {
+    "facing=east,pipe_mode=true,upgraded=false": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=east,pipe_mode=true,upgraded=true": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=north,pipe_mode=false,upgraded=false": {
       "model": "clayium_neoforged:block/storage_container"
     },
-    "expanded=false,facing=north,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container"
+    "facing=north,pipe_mode=false,upgraded=true": {
+      "model": "clayium_neoforged:block/storage_container_upgraded"
     },
-    "expanded=false,facing=south,pipe=false": {
+    "facing=north,pipe_mode=true,upgraded=false": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=north,pipe_mode=true,upgraded=true": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=south,pipe_mode=false,upgraded=false": {
       "model": "clayium_neoforged:block/storage_container",
       "y": 180
     },
-    "expanded=false,facing=south,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container",
+    "facing=south,pipe_mode=false,upgraded=true": {
+      "model": "clayium_neoforged:block/storage_container_upgraded",
       "y": 180
     },
-    "expanded=false,facing=west,pipe=false": {
+    "facing=south,pipe_mode=true,upgraded=false": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=south,pipe_mode=true,upgraded=true": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
+    },
+    "facing=west,pipe_mode=false,upgraded=false": {
       "model": "clayium_neoforged:block/storage_container",
       "y": 270
     },
-    "expanded=false,facing=west,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container",
+    "facing=west,pipe_mode=false,upgraded=true": {
+      "model": "clayium_neoforged:block/storage_container_upgraded",
       "y": 270
     },
-    "expanded=true,facing=east,pipe=false": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 90
+    "facing=west,pipe_mode=true,upgraded=false": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
     },
-    "expanded=true,facing=east,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 90
-    },
-    "expanded=true,facing=north,pipe=false": {
-      "model": "clayium_neoforged:block/storage_container_expanded"
-    },
-    "expanded=true,facing=north,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container_expanded"
-    },
-    "expanded=true,facing=south,pipe=false": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 180
-    },
-    "expanded=true,facing=south,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 180
-    },
-    "expanded=true,facing=west,pipe=false": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 270
-    },
-    "expanded=true,facing=west,pipe=true": {
-      "model": "clayium_neoforged:block/storage_container_expanded",
-      "y": 270
+    "facing=west,pipe_mode=true,upgraded=true": {
+      "model": "clayium_neoforged:block/pipe_core_az91dhull"
     }
   }
 }

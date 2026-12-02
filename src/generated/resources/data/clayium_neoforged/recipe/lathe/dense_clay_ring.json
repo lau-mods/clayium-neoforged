@@ -1,22 +1,19 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 1,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "lathe",
+  "energy": 1,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:dense_clay_disc"
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:dense_clay_ring"
     }
   ],
-  "processing_method": "clayium_neoforged:lathe",
-  "processing_ticks": 4,
-  "progression_rate": "ticks",
-  "required_tier": 0
+  "time": 4
 }

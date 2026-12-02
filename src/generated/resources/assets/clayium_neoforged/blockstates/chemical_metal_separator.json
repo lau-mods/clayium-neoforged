@@ -1,34 +1,31 @@
 {
   "variants": {
-    "facing=east,pipe=false": {
+    "facing=east,pipe_mode=false": {
       "model": "clayium_neoforged:block/chemical_metal_separator",
       "y": 90
     },
-    "facing=east,pipe=true": {
-      "model": "clayium_neoforged:block/chemical_metal_separator",
-      "y": 90
+    "facing=east,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-5"
     },
-    "facing=north,pipe=false": {
+    "facing=north,pipe_mode=false": {
       "model": "clayium_neoforged:block/chemical_metal_separator"
     },
-    "facing=north,pipe=true": {
-      "model": "clayium_neoforged:block/chemical_metal_separator"
+    "facing=north,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-5"
     },
-    "facing=south,pipe=false": {
+    "facing=south,pipe_mode=false": {
       "model": "clayium_neoforged:block/chemical_metal_separator",
       "y": 180
     },
-    "facing=south,pipe=true": {
-      "model": "clayium_neoforged:block/chemical_metal_separator",
-      "y": 180
+    "facing=south,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-5"
     },
-    "facing=west,pipe=false": {
+    "facing=west,pipe_mode=false": {
       "model": "clayium_neoforged:block/chemical_metal_separator",
       "y": 270
     },
-    "facing=west,pipe=true": {
-      "model": "clayium_neoforged:block/chemical_metal_separator",
-      "y": 270
+    "facing=west,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-5"
     }
   }
 }

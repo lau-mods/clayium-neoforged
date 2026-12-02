@@ -1,105 +1,45 @@
 {
-  "multipart": [
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/creative_ce_source"
-      }
+  "variants": {
+    "facing=down,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source",
+      "x": 90
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_down_input"
-      },
-      "when": {
-        "down": "input"
-      }
+    "facing=down,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_down_output"
-      },
-      "when": {
-        "down": "output"
-      }
+    "facing=east,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source",
+      "y": 90
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_up_input"
-      },
-      "when": {
-        "up": "input"
-      }
+    "facing=east,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_up_output"
-      },
-      "when": {
-        "up": "output"
-      }
+    "facing=north,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_north_input"
-      },
-      "when": {
-        "north": "input"
-      }
+    "facing=north,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_north_output"
-      },
-      "when": {
-        "north": "output"
-      }
+    "facing=south,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source",
+      "y": 180
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_south_input"
-      },
-      "when": {
-        "south": "input"
-      }
+    "facing=south,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_south_output"
-      },
-      "when": {
-        "south": "output"
-      }
+    "facing=up,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source",
+      "x": 270
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_west_input"
-      },
-      "when": {
-        "west": "input"
-      }
+    "facing=up,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_west_output"
-      },
-      "when": {
-        "west": "output"
-      }
+    "facing=west,pipe_mode=false": {
+      "model": "clayium_neoforged:block/creative_ce_source",
+      "y": 270
     },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_east_input"
-      },
-      "when": {
-        "east": "input"
-      }
-    },
-    {
-      "apply": {
-        "model": "clayium_neoforged:block/buffer_face_east_output"
-      },
-      "when": {
-        "east": "output"
-      }
+    "facing=west,pipe_mode=true": {
+      "model": "clayium_neoforged:block/pipe_core_machinehull-12"
     }
-  ]
+  }
 }

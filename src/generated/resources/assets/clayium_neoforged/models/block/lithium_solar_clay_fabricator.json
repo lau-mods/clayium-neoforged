@@ -5,27 +5,27 @@
       "faces": {
         "down": {
           "cullface": "down",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "east": {
           "cullface": "east",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "north": {
           "cullface": "north",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "south": {
           "cullface": "south",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "up": {
           "cullface": "up",
-          "texture": "#hull"
+          "texture": "#base"
         },
         "west": {
           "cullface": "west",
-          "texture": "#hull"
+          "texture": "#base"
         }
       },
       "from": [
@@ -42,26 +42,26 @@
     {
       "faces": {
         "up": {
-          "texture": "#solar"
+          "cullface": "up",
+          "texture": "#overlay"
         }
       },
       "from": [
         0,
-        16,
+        0,
         0
       ],
       "to": [
         16,
-        16.01,
+        16,
         16
       ]
     }
   ],
   "render_type": "minecraft:cutout",
   "textures": {
-    "hull": "clayium_neoforged:block/machinehull-6",
-    "machine": "clayium_neoforged:block/solar",
-    "particle": "#hull",
-    "solar": "clayium_neoforged:block/solar"
+    "base": "clayium_neoforged:block/machinehull-6",
+    "overlay": "clayium_neoforged:block/solar",
+    "particle": "clayium_neoforged:block/machinehull-6"
   }
 }

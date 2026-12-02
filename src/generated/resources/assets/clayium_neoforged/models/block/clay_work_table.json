@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/cube_bottom_top",
   "textures": {
-    "bottom": "clayium_neoforged:block/clayworktable_side",
+    "bottom": "clayium_neoforged:block/clayworktable",
     "side": "clayium_neoforged:block/clayworktable_side",
     "top": "clayium_neoforged:block/clayworktable"
   }

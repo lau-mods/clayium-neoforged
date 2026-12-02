@@ -1,9 +1,9 @@
 {
-  "type": "clayium_neoforged:machine",
-  "clay_energy": 20000000,
-  "item_inputs": [
+  "type": "clayium_neoforged:clay_machine",
+  "category": "ca_injector",
+  "energy": 20000000,
+  "inputs": [
     {
-      "count": 1,
       "ingredient": {
         "item": "clayium_neoforged:ultimate_machine_hull"
       }
@@ -15,13 +15,12 @@
       }
     }
   ],
-  "item_outputs": [
+  "results": [
     {
       "count": 1,
       "id": "clayium_neoforged:antimatter_resonator"
     }
   ],
-  "processing_method": "clayium_neoforged:ca_injector",
-  "processing_ticks": 4000,
-  "required_tier": 9
+  "tier": 9,
+  "time": 4000
 }
