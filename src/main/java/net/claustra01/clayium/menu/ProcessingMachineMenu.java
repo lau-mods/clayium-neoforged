@@ -14,6 +14,7 @@ import net.claustra01.clayium.blockentity.PANDuplicatorBlockEntity;
 import net.claustra01.clayium.blockentity.ReactorBlockEntity;
 import net.claustra01.clayium.network.IClayButtonMenu;
 import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
+import net.claustra01.clayium.recipe.SmelterRecipeHelper;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumMenus;
 import net.minecraft.core.BlockPos;
@@ -362,6 +363,9 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
             return stack.is(ClayiumItems.byPath("industrial_clay_dust").get());
         }
         String categoryId = getRecipeCategoryId();
+        if (SmelterRecipeHelper.CATEGORY.equals(categoryId) && SmelterRecipeHelper.vanillaSmelting(this.level, stack) != null) {
+            return true;
+        }
         if (!categoryId.isEmpty() && this.level != null) {
             var recipes = ClayMachineRecipeLookup.recipesForCategory(this.level, categoryId);
             if (!recipes.isEmpty()) {

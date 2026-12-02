@@ -93,25 +93,24 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
         if (material.isEmpty() || buttonId <= 0) {
             return null;
         }
+        Collection<ClayWorkTableRecipe> recipes;
         if (this.overrideRecipesForTest != null) {
-            for (ClayWorkTableRecipe recipe : this.overrideRecipesForTest) {
-                if (recipe.buttonId() == buttonId && recipe.input().test(material)) {
-                    return recipe;
-                }
-            }
+            recipes = this.overrideRecipesForTest;
+        } else if (this.level != null) {
+            recipes = this.level.getRecipeManager().getAllRecipesFor(ClayiumRecipeTypes.CLAY_WORK_TABLE.get())
+                    .stream().map(RecipeHolder::value).toList();
+        } else {
             return null;
         }
-        if (this.level == null) {
-            return null;
-        }
-        for (RecipeHolder<ClayWorkTableRecipe> holder :
-                this.level.getRecipeManager().getAllRecipesFor(ClayiumRecipeTypes.CLAY_WORK_TABLE.get())) {
-            ClayWorkTableRecipe recipe = holder.value();
-            if (recipe.buttonId() == buttonId && recipe.input().test(material)) {
-                return recipe;
+        // 1.7.10 ClayWorkTableRecipes.getKneadingResultMap: among matches for the button, the largest material count wins
+        ClayWorkTableRecipe best = null;
+        for (ClayWorkTableRecipe recipe : recipes) {
+            if (recipe.buttonId() == buttonId && recipe.input().test(material)
+                    && (best == null || recipe.input().count() > best.input().count())) {
+                best = recipe;
             }
         }
-        return null;
+        return best;
     }
 
     public boolean canKnead(ItemStack material, int buttonId) {

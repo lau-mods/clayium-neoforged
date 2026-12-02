@@ -1,53 +1,44 @@
 package net.claustra01.clayium.recipe;
 
-import java.util.Comparator;
 import java.util.List;
-import java.util.Optional;
-import net.claustra01.clayium.recipe.ClayMachineRecipe.MachineInput;
-import net.claustra01.clayium.registry.ClayiumRecipeTypes;
+import javax.annotation.Nullable;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.item.crafting.Ingredient;
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.item.crafting.SingleRecipeInput;
-import net.minecraft.world.item.crafting.SmeltingRecipe;
 import net.minecraft.world.level.Level;
 
 /**
- * Smelter & generic machine recipe lookup helper preserving vanilla furnace fallback and priority sorting.
+ * Vanilla furnace fallback of the Clayium Smelter matching 1.7.10 {@code SmeltingRecipe}: any furnace-smeltable
+ * input is processed as a 1-input recipe (tier 0, 4 CE/t, 200 ticks before tier multipliers) and takes precedence
+ * over the Clayium {@code smelter} recipes for that input.
  */
 public final class SmelterRecipeHelper {
+    public static final String CATEGORY = "smelter";
+    public static final int VANILLA_SMELTING_TIER = 0;
     public static final long VANILLA_SMELTING_ENERGY = 4L;
     public static final long VANILLA_SMELTING_TIME = 200L;
 
     private SmelterRecipeHelper() {}
 
-    public static Optional<ClayMachineRecipe> findSmelterMatch(Level level, ItemStack input, int machineTier) {
-        if (input.isEmpty() || machineTier < 0) {
-            return Optional.empty();
+    @Nullable
+    public static ClayMachineRecipe vanillaSmelting(@Nullable Level level, ItemStack input) {
+        if (level == null || input.isEmpty()) {
+            return null;
         }
-        Optional<RecipeHolder<SmeltingRecipe>> vanilla = level.getRecipeManager()
-                .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(input), level);
-        if (vanilla.isPresent()) {
-            ItemStack out = vanilla.get().value().getResultItem(level.registryAccess()).copy();
-            if (!out.isEmpty()) {
-                return Optional.of(new ClayMachineRecipe(
-                        "smelter",
-                        List.of(new CountedIngredient(net.minecraft.world.item.crafting.Ingredient.of(input.getItem()), 1)),
+        ItemStack single = input.copyWithCount(1);
+        return level.getRecipeManager()
+                .getRecipeFor(RecipeType.SMELTING, new SingleRecipeInput(single), level)
+                .map(holder -> holder.value().getResultItem(level.registryAccess()).copy())
+                .filter(out -> !out.isEmpty())
+                .map(out -> new ClayMachineRecipe(
+                        CATEGORY,
+                        List.of(new CountedIngredient(Ingredient.of(single.getItem()), 1)),
                         List.of(out),
-                        0,
+                        VANILLA_SMELTING_TIER,
                         VANILLA_SMELTING_ENERGY,
                         VANILLA_SMELTING_TIME,
-                        Integer.MAX_VALUE
-                ));
-            }
-        }
-        return findMachineMatch(level, "smelter", new MachineInput(List.of(input), machineTier));
-    }
-
-    public static Optional<ClayMachineRecipe> findMachineMatch(Level level, String categoryId, MachineInput input) {
-        RecipeType<ClayMachineRecipe> type = ClayiumRecipeTypes.byCategory(categoryId).get();
-        return level.getRecipeManager().getRecipesFor(type, input, level).stream()
-                .map(RecipeHolder::value)
-                .min(Comparator.comparingInt(ClayMachineRecipe::priority));
+                        0))
+                .orElse(null);
     }
 }

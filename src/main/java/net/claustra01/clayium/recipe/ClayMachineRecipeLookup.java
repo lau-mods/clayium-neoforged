@@ -53,7 +53,6 @@ public final class ClayMachineRecipeLookup {
             return null;
         }
         ClayMachineRecipe best = null;
-        int bestPriority = Integer.MIN_VALUE;
         for (ClayMachineRecipe recipe : recipes) {
             if (recipe.tier() > machineTier || recipe.inputs().size() != 1) {
                 continue;
@@ -64,12 +63,33 @@ public final class ClayMachineRecipeLookup {
             if (!canFitOutputs.test(recipe)) {
                 continue;
             }
-            if (best == null || recipe.priority() > bestPriority) {
+            if (isPreferred(recipe, best)) {
                 best = recipe;
-                bestPriority = recipe.priority();
             }
         }
         return best;
+    }
+
+    /**
+     * 1.7.10 {@code Recipes.getRecipeConditionFromInventory} picks the matching condition with the largest total
+     * material stack size; an explicit data-pack priority (default 0) takes precedence over that ordering.
+     */
+    public static boolean isPreferred(ClayMachineRecipe candidate, @Nullable ClayMachineRecipe best) {
+        if (best == null) {
+            return true;
+        }
+        if (candidate.priority() != best.priority()) {
+            return candidate.priority() > best.priority();
+        }
+        return totalInputCount(candidate) > totalInputCount(best);
+    }
+
+    public static int totalInputCount(ClayMachineRecipe recipe) {
+        int total = 0;
+        for (CountedIngredient input : recipe.inputs()) {
+            total += input.count();
+        }
+        return total;
     }
 
     @Nullable
@@ -98,7 +118,6 @@ public final class ClayMachineRecipeLookup {
                 continue;
             }
             ClayMachineRecipe best = null;
-            int bestPriority = Integer.MIN_VALUE;
             for (ClayMachineRecipe recipe : recipes) {
                 if (recipe.tier() > machineTier || recipe.inputs().size() != perm.length) {
                     continue;
@@ -112,9 +131,8 @@ public final class ClayMachineRecipeLookup {
                 if (!canFitOutputs.test(recipe)) {
                     continue;
                 }
-                if (best == null || recipe.priority() > bestPriority) {
+                if (isPreferred(recipe, best)) {
                     best = recipe;
-                    bestPriority = recipe.priority();
                 }
             }
             if (best != null) {
