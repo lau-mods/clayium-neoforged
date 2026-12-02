@@ -96,9 +96,9 @@ public class ClayiumWorldGenProvider extends DatapackBuiltinEntriesProvider {
                 new PlacedFeature(
                         configured.getOrThrow(CLAY_ORE_VEIN_CF),
                         List.of(
-                                CountPlacement.of(8),
+                                CountPlacement.of(12),
                                 InSquarePlacement.spread(),
-                                HeightRangePlacement.uniform(VerticalAnchor.absolute(24), VerticalAnchor.absolute(87)),
+                                HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)),
                                 BiomeFilter.biome()
                         )
                 )
@@ -108,9 +108,9 @@ public class ClayiumWorldGenProvider extends DatapackBuiltinEntriesProvider {
                 new PlacedFeature(
                         configured.getOrThrow(LARGE_DENSE_CLAY_ORE_VEIN_CF),
                         List.of(
-                                CountPlacement.of(2),
+                                CountPlacement.of(4),
                                 InSquarePlacement.spread(),
-                                HeightRangePlacement.uniform(VerticalAnchor.absolute(10), VerticalAnchor.absolute(15)),
+                                HeightRangePlacement.uniform(VerticalAnchor.absolute(-56), VerticalAnchor.absolute(-24)),
                                 BiomeFilter.biome()
                         )
                 )

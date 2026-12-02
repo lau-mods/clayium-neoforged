@@ -96,12 +96,12 @@ public class ClayMarkerBlockEntity extends BlockEntity implements IAxisAlignedBB
 
             String path = BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath();
             if ("clay_open_pit_marker".equals(path)) {
-                minY = this.level.getMinBuildHeight() + 1;
+                minY = Math.min(minY, this.level.getMinBuildHeight() + 1);
             } else if ("clay_ground_leveling_marker".equals(path)) {
-                maxY = this.level.getMaxBuildHeight();
+                maxY = Math.max(maxY, this.level.getMaxBuildHeight());
             } else if ("clay_prism_marker".equals(path)) {
-                minY = this.level.getMinBuildHeight() + 1;
-                maxY = this.level.getMaxBuildHeight();
+                minY = Math.min(minY, this.level.getMinBuildHeight() + 1);
+                maxY = Math.max(maxY, this.level.getMaxBuildHeight());
             }
 
             this.axisAlignedBB = new AABB(minX, minY, minZ, maxX, maxY, maxZ);

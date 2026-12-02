@@ -13,7 +13,7 @@ import net.minecraft.world.level.levelgen.feature.configurations.OreConfiguratio
 import net.minecraft.world.level.levelgen.structure.templatesystem.TagMatchTest;
 
 /**
- * Generates deep-level {@code large_dense_clay_ore} veins (default size 6, Y 10..15).
+ * Generates deep-level {@code large_dense_clay_ore} / {@code deepslate_large_dense_clay_ore} veins (1.21.1 Y -56..-24).
  */
 public class LargeDenseClayOreFeature extends Feature<NoneFeatureConfiguration> {
     public LargeDenseClayOreFeature(Codec<NoneFeatureConfiguration> codec) {
@@ -27,10 +27,11 @@ public class LargeDenseClayOreFeature extends Feature<NoneFeatureConfiguration> 
             return false;
         }
         Block largeDenseClayOre = ClayiumBlocks.byPath("large_dense_clay_ore").get();
+        Block deepslateLargeDenseClayOre = ClayiumBlocks.byPath("deepslate_large_dense_clay_ore").get();
         OreConfiguration config = new OreConfiguration(
                 List.of(
                         OreConfiguration.target(new TagMatchTest(BlockTags.STONE_ORE_REPLACEABLES), largeDenseClayOre.defaultBlockState()),
-                        OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), largeDenseClayOre.defaultBlockState())
+                        OreConfiguration.target(new TagMatchTest(BlockTags.DEEPSLATE_ORE_REPLACEABLES), deepslateLargeDenseClayOre.defaultBlockState())
                 ),
                 size
         );

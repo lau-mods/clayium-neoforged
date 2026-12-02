@@ -31,6 +31,12 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 class RegistryParityTest {
+    private static final Set<String> ADDED_DEEPSLATE_ORES = Set.of(
+            "clayium_neoforged:deepslate_clay_ore",
+            "clayium_neoforged:deepslate_dense_clay_ore",
+            "clayium_neoforged:deepslate_large_dense_clay_ore"
+    );
+
     @BeforeAll
     static void bootstrapMinecraft() {
         SharedConstants.tryDetectVersion();
@@ -48,13 +54,15 @@ class RegistryParityTest {
         for (JsonElement el : blocksArr) {
             expectedBlocks.add(el.getAsJsonObject().get("new_id").getAsString());
         }
+        assertEquals(427, expectedBlocks.size());
+        expectedBlocks.addAll(ADDED_DEEPSLATE_ORES);
 
         Set<String> actualBlocks = ClayiumBlocks.REGISTRY.getEntries().stream()
                 .map(h -> h.getId().toString())
                 .collect(Collectors.toCollection(LinkedHashSet::new));
 
-        assertEquals(427, expectedBlocks.size());
-        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json 1:1");
+        assertEquals(430, expectedBlocks.size());
+        assertEquals(expectedBlocks, actualBlocks, "Registered blocks must match original_blocks.json + deepslate ores 1:1");
 
         JsonObject itemsObj = JsonParser.parseString(Files.readString(itemsJson)).getAsJsonObject();
         Set<String> expectedStandaloneItems = new LinkedHashSet<>();
@@ -71,7 +79,7 @@ class RegistryParityTest {
 
         assertEquals(309, expectedStandaloneItems.size());
         assertEquals(expectedStandaloneItems, actualStandaloneItems, "Standalone items must match original_items.json 1:1");
-        assertEquals(427 + 309, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 427 BlockItems + 309 standalone items");
+        assertEquals(430 + 309, ClayiumItems.REGISTRY.getEntries().size(), "Total items must be 430 BlockItems + 309 standalone items");
 
         assertNotNull(ClayiumItems.byPath("clay_plate"));
         assertNotNull(ClayiumItems.byPath("clay_wheel"));

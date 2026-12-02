@@ -30,6 +30,8 @@ public class ClayLaserManager {
     private static final Map<Block, Block> ORE_TO_STORAGE_BLOCK = Map.ofEntries(
             Map.entry(Blocks.COAL_ORE, Blocks.COAL_BLOCK),
             Map.entry(Blocks.DEEPSLATE_COAL_ORE, Blocks.COAL_BLOCK),
+            Map.entry(Blocks.COPPER_ORE, Blocks.COPPER_BLOCK),
+            Map.entry(Blocks.DEEPSLATE_COPPER_ORE, Blocks.COPPER_BLOCK),
             Map.entry(Blocks.IRON_ORE, Blocks.IRON_BLOCK),
             Map.entry(Blocks.DEEPSLATE_IRON_ORE, Blocks.IRON_BLOCK),
             Map.entry(Blocks.GOLD_ORE, Blocks.GOLD_BLOCK),
@@ -50,7 +52,9 @@ public class ClayLaserManager {
             Blocks.BIRCH_SAPLING,
             Blocks.JUNGLE_SAPLING,
             Blocks.ACACIA_SAPLING,
-            Blocks.DARK_OAK_SAPLING
+            Blocks.DARK_OAK_SAPLING,
+            Blocks.MANGROVE_PROPAGULE,
+            Blocks.CHERRY_SAPLING
     };
 
     private int laserLength = MAX_LASER_LENGTH;

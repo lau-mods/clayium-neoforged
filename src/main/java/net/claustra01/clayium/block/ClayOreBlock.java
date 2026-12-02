@@ -10,18 +10,28 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Clay Ore / Dense Clay Ore / Large Dense Clay Ore.
+ * Clay Ore / Dense Clay Ore / Large Dense Clay Ore (Stone and Deepslate variants).
  */
 public class ClayOreBlock extends TieredBlock {
     private final int variantIndex;
+    private final boolean deepslate;
 
     public ClayOreBlock(Properties properties, int variantIndex, String textureName) {
+        this(properties, variantIndex, textureName, false);
+    }
+
+    public ClayOreBlock(Properties properties, int variantIndex, String textureName, boolean deepslate) {
         super(properties, -1, textureName);
         this.variantIndex = variantIndex;
+        this.deepslate = deepslate;
     }
 
     public int getVariantIndex() {
         return this.variantIndex;
+    }
+
+    public boolean isDeepslate() {
+        return this.deepslate;
     }
 
     @Override

@@ -446,7 +446,8 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                 }
             }
 
-            if (this.replaceMode && this.placeFlag && serverLevel.getBlockState(pos).isAir()) {
+            BlockState afterState = serverLevel.getBlockState(pos);
+            if (this.replaceMode && this.placeFlag && (afterState.isAir() || afterState.canBeReplaced())) {
                 if (!tryPlaceReplacementBlock(serverLevel, pos)) {
                     this.progress = 0L;
                     break;
