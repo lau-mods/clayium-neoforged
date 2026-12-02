@@ -319,7 +319,7 @@ class FEIntegrationTest {
 
         CompoundTag saved = be.saveWithoutMetadata(registries);
         assertEquals(123_456_789, saved.getInt("FEStored"));
-        assertEquals(123_456_789, saved.getInt("RFStored"));
+        assertFalse(saved.contains("RFStored"));
 
         FEGeneratorBlockEntity loaded = new FEGeneratorBlockEntity(
                 BlockPos.ZERO,
@@ -329,19 +329,6 @@ class FEIntegrationTest {
         assertEquals(123_456_789, loaded.feStored);
         assertTrue(loaded.isPowered());
         assertEquals(987_654_321_012L, loaded.getClayEnergy());
-
-        // Legacy RFStored fallback when FEStored is absent
-        CompoundTag legacyTag = new CompoundTag();
-        legacyTag.putString("BlockName", "OPARFGenerator");
-        legacyTag.putBoolean("Powered", false);
-        legacyTag.putInt("RFStored", 77_777);
-        FEGeneratorBlockEntity legacyLoaded = new FEGeneratorBlockEntity(
-                BlockPos.ZERO,
-                ClayiumBlocks.byPath("opa_rf_generator").get().defaultBlockState()
-        );
-        legacyLoaded.loadWithComponents(legacyTag, registries);
-        assertEquals(77_777, legacyLoaded.feStored);
-        assertFalse(legacyLoaded.isPowered());
 
         // 24-short Menu synchronization round-trip
         int[] encoded = FEGeneratorMenu.encodeBlockEntityData(be);

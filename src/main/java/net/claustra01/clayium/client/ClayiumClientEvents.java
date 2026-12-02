@@ -21,7 +21,6 @@ import net.claustra01.clayium.client.screen.ClayCraftingTableScreen;
 import net.claustra01.clayium.client.screen.ClayWorkTableScreen;
 import net.claustra01.clayium.client.screen.FEGeneratorScreen;
 import net.claustra01.clayium.client.screen.FluidBufferScreen;
-import net.claustra01.clayium.client.screen.FluidTransferMachineScreen;
 import net.claustra01.clayium.client.screen.ItemFilterStringScreen;
 import net.claustra01.clayium.client.screen.MultipageScreen;
 import net.claustra01.clayium.client.screen.PANAdapterScreen;
@@ -154,7 +153,6 @@ public final class ClayiumClientEvents {
         event.register(ClayiumMenus.PAN_CORE.get(), PANCoreScreen::new);
         event.register(ClayiumMenus.FE_GENERATOR.get(), FEGeneratorScreen::new);
         event.register(ClayiumMenus.FLUID_BUFFER.get(), FluidBufferScreen::new);
-        event.register(ClayiumMenus.FLUID_TRANSFER_MACHINE.get(), FluidTransferMachineScreen::new);
     }
 
     @SubscribeEvent
@@ -168,7 +166,6 @@ public final class ClayiumClientEvents {
         event.registerBlockEntityRenderer(ClayiumBlockEntities.BUFFER.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.MULTITRACK_BUFFER.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.FLUID_TRANSLATOR.get(), ClayContainerRenderer::new);
-        event.registerBlockEntityRenderer(ClayiumBlockEntities.FLUID_TRANSFER_MACHINE.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.DISTRIBUTOR.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.CLAY_INTERFACE.get(), ClayContainerRenderer::new);
         event.registerBlockEntityRenderer(ClayiumBlockEntities.LASER_INTERFACE.get(), ClayContainerRenderer::new);

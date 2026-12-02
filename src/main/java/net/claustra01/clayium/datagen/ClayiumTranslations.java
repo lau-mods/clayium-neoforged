@@ -286,7 +286,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.pure_antimatter_fluid_translator", "Pure Antimatter Fluid Buffer");
         out.put("block.clayium_neoforged.oec_fluid_translator", "OEC Fluid Buffer");
         out.put("block.clayium_neoforged.opa_fluid_translator", "OPA Fluid Buffer");
-        out.put("block.clayium_neoforged.advanced_fluid_transfer_machine", "Fluid Transfer Machine");
         out.put("block.clayium_neoforged.antimatter_resonator", "Antimatter Resonator");
         out.put("block.clayium_neoforged.antimatter_overclocker", "Antimatter Overclocker");
         out.put("block.clayium_neoforged.antimatter_energy_storage_upgrade", "Antimatter Energy Storage Upgrade");
@@ -805,7 +804,6 @@ public final class ClayiumTranslations {
         out.put("recipe.CAInjector", "CA Injector");
         out.put("recipe.CAReactor", "CA Reactor");
         out.put("recipe.ECDecomposer", "Energetic Clay Decomposer");
-        out.put("recipe.FluidTransferMachine", "Fluid Transfer Machine");
         out.put("recipe.CobblestoneGenerator", "Cobblestone Generator");
         out.put("recipe.CobblestoneGenerator.efficiency", "%1$4.2g Blocks/t");
         out.put("recipe.CobblestoneGenerator.description", "As you know, a cobblestone generator is consist of water and lava. Clayium's Cobblestone Generator also needs them. If you place both of them next to the machine, it will work.");
@@ -1002,7 +1000,6 @@ public final class ClayiumTranslations {
         out.put("tile.blockAreaActivator.tooltip.line1", "Automatic right-clicker.");
         out.put("tooltip.FluidTranslator.line1", "Stores and transfers fluids, and");
         out.put("tooltip.FluidTranslator.line2", "fills or empties fluid containers.");
-        out.put("tile.blockAdvancedFluidTransferMachine.tooltip.line1", "Fills or empties liquid containers.");
         out.put("gui.RFGenerator.storage", "%1$sRF/%2$sRF");
         out.put("gui.RFGenerator.convertRate", "%1$sCE/t -> %2$sRF/t");
         out.put("gui.RFGenerator.output", "Output: %1$sRF/t");
@@ -1172,7 +1169,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.clay_prism_marker.tooltip.line4", "automatically expanded to Y = -63~319.");
         out.put("block.clayium_neoforged.activator.tooltip.line1", "Automatic right-clicker.");
         out.put("block.clayium_neoforged.area_activator.tooltip.line1", "Automatic right-clicker.");
-        out.put("block.clayium_neoforged.advanced_fluid_transfer_machine.tooltip.line1", "Fills or empties liquid containers.");
         out.put("item.clayium_neoforged.raw_clay_rolling_pin.tooltip.line1", "Deletes filters applied to machines.");
         out.put("item.clayium_neoforged.raw_clay_slicer.tooltip.line1", "Deletes filters applied to machines.");
         out.put("item.clayium_neoforged.raw_clay_spatula.tooltip.line1", "Deletes filters applied to machines.");
@@ -1481,7 +1477,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.pure_antimatter_fluid_translator", "純反物質液体バッファー");
         out.put("block.clayium_neoforged.oec_fluid_translator", "OEC 液体バッファー");
         out.put("block.clayium_neoforged.opa_fluid_translator", "OPA 液体バッファー");
-        out.put("block.clayium_neoforged.advanced_fluid_transfer_machine", "液体転移装置");
         out.put("block.clayium_neoforged.antimatter_resonator", "反物質共鳴装置");
         out.put("block.clayium_neoforged.antimatter_overclocker", "反物質オーバークロッカー");
         out.put("block.clayium_neoforged.antimatter_energy_storage_upgrade", "反物質エネルギーストレージアップグレード");
@@ -2000,7 +1995,6 @@ public final class ClayiumTranslations {
         out.put("recipe.CAInjector", "CA 注入機");
         out.put("recipe.CAReactor", "反物質反応炉");
         out.put("recipe.ECDecomposer", "エネルギー粘土分解機");
-        out.put("recipe.FluidTransferMachine", "液体転移装置");
         out.put("recipe.CobblestoneGenerator", "丸石製造機");
         out.put("recipe.CobblestoneGenerator.efficiency", "%1$4.2g ブロック/t");
         out.put("recipe.CobblestoneGenerator.description", "丸石製造機は水と溶岩で作るもの。この機械も、隣に水と溶岩をそれぞれ置いてあげることで稼動する。");
@@ -2197,7 +2191,6 @@ public final class ClayiumTranslations {
         out.put("tile.blockAreaActivator.tooltip.line1", "右クリックを代行");
         out.put("tooltip.FluidTranslator.line1", "液体を貯蔵・移送し、液体容器と");
         out.put("tooltip.FluidTranslator.line2", "液体を相互に出し入れする");
-        out.put("tile.blockAdvancedFluidTransferMachine.tooltip.line1", "液体容器から液体を出し入れする");
         out.put("gui.RFGenerator.storage", "%1$sRF/%2$sRF");
         out.put("gui.RFGenerator.convertRate", "%1$sCE/t -> %2$sRF/t");
         out.put("gui.RFGenerator.output", "出力: %1$sRF/t");
@@ -2367,7 +2360,6 @@ public final class ClayiumTranslations {
         out.put("block.clayium_neoforged.clay_prism_marker.tooltip.line4", "Y = -63 ～ 319 まで拡張される。");
         out.put("block.clayium_neoforged.activator.tooltip.line1", "右クリックを代行");
         out.put("block.clayium_neoforged.area_activator.tooltip.line1", "右クリックを代行");
-        out.put("block.clayium_neoforged.advanced_fluid_transfer_machine.tooltip.line1", "液体容器から液体を出し入れする");
         out.put("item.clayium_neoforged.raw_clay_rolling_pin.tooltip.line1", "機械側面のフィルターを消去できる");
         out.put("item.clayium_neoforged.raw_clay_slicer.tooltip.line1", "機械側面のフィルターを消去できる");
         out.put("item.clayium_neoforged.raw_clay_spatula.tooltip.line1", "機械側面のフィルターを消去できる");

@@ -51,7 +51,6 @@ public final class ClayiumRecipeTypes {
     public static final DeferredHolder<RecipeType<?>, RecipeType<ClayMachineRecipe>> CA_INJECTOR = regMachine("ca_injector");
     public static final DeferredHolder<RecipeType<?>, RecipeType<ClayMachineRecipe>> CA_REACTOR = regMachine("ca_reactor");
     public static final DeferredHolder<RecipeType<?>, RecipeType<ClayMachineRecipe>> ENERGETIC_CLAY_DECOMPOSER = regMachine("energetic_clay_decomposer");
-    public static final DeferredHolder<RecipeType<?>, RecipeType<ClayMachineRecipe>> FLUID_TRANSFER_MACHINE = regMachine("fluid_transfer_machine");
 
     private ClayiumRecipeTypes() {}
 

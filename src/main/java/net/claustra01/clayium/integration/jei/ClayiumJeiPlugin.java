@@ -22,7 +22,6 @@ import mezz.jei.api.registration.ISubtypeRegistration;
 import net.claustra01.clayium.ClayiumMod;
 import net.claustra01.clayium.client.screen.ClayCraftingTableScreen;
 import net.claustra01.clayium.client.screen.ClayWorkTableScreen;
-import net.claustra01.clayium.client.screen.FluidTransferMachineScreen;
 import net.claustra01.clayium.client.screen.ProcessingMachineScreen;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineCategorySpec;
 import net.claustra01.clayium.integration.jei.ClayiumJeiCatalog.MachineDisplayEntry;
@@ -33,7 +32,6 @@ import net.claustra01.clayium.integration.jei.ClayiumJeiTransferInfos.Processing
 import net.claustra01.clayium.menu.ProcessingMachineMenu;
 import net.claustra01.clayium.recipe.ClayMachineRecipe;
 import net.claustra01.clayium.recipe.ClayWorkTableRecipe;
-import net.claustra01.clayium.recipe.FluidTransferMachineRecipes;
 import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumRecipeTypes;
@@ -135,16 +133,6 @@ public class ClayiumJeiPlugin implements IModPlugin {
                 List<MachineDisplayEntry> entries = new ArrayList<>(raw.size());
                 for (RecipeHolder<ClayMachineRecipe> holder : raw) {
                     entries.add(MachineDisplayEntry.fromRecipe(holder.id(), holder.value(), spec.tierTable()));
-                }
-                if ("fluid_transfer_machine".equals(spec.categoryId())) {
-                    int idx = 0;
-                    for (ClayMachineRecipe ftm : FluidTransferMachineRecipes.buildDisplayRecipes()) {
-                        entries.add(MachineDisplayEntry.fromRecipe(
-                                ClayiumMod.id("jei/fluid_transfer_" + (idx++)),
-                                ftm,
-                                spec.tierTable()
-                        ));
-                    }
                 }
                 entries.sort(ClayiumJeiCatalog.MACHINE_COMPARATOR);
                 registration.addRecipes(jeiType, entries);
@@ -254,11 +242,6 @@ public class ClayiumJeiPlugin implements IModPlugin {
                 ClayWorkTableScreen.class, 48, 29, 80, 16, ClayiumJeiRecipeTypes.CLAY_WORK_TABLE);
         registration.addRecipeClickArea(
                 ClayCraftingTableScreen.class, 89, 35, 24, 17, RecipeTypes.CRAFTING);
-        RecipeType<MachineDisplayEntry> fluidTransferType = ClayiumJeiRecipeTypes.forMachineCategory("fluid_transfer_machine");
-        if (fluidTransferType != null) {
-            registration.addRecipeClickArea(
-                    FluidTransferMachineScreen.class, (176 - 24) / 2, 54, 24, 17, fluidTransferType);
-        }
     }
 
     @Override
@@ -267,9 +250,6 @@ public class ClayiumJeiPlugin implements IModPlugin {
         registration.addRecipeTransferHandler(new ClayWorkTableTransferInfo());
 
         for (MachineCategorySpec spec : ClayiumJeiCatalog.machineCategorySpecs()) {
-            if ("fluid_transfer_machine".equals(spec.categoryId())) {
-                continue;
-            }
             RecipeType<MachineDisplayEntry> jeiType = ClayiumJeiRecipeTypes.forMachineCategory(spec.categoryId());
             if (jeiType != null) {
                 registration.addRecipeTransferHandler(new ProcessingMachineTransferInfo<>(

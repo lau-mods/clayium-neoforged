@@ -297,9 +297,6 @@ public final class ClayMachineBuildRecipeGenerator {
                         List.of(stack("auto_clay_condenser")), e(i), 40L);
                 h.machine(CAT_ASSEMBLER, List.of(counted(blockItem("basic_assembler")), counted(hull)), 4,
                         List.of(stack(p + "_auto_crafter")), e(i), 40L);
-                h.machine(CAT_ASSEMBLER,
-                        List.of(counted(blockItem(p + "_fluid_translator"), 2), counted(hull)), 4,
-                        List.of(stack("advanced_fluid_transfer_machine")), e(i), 40L);
             }
             if (i >= 6 && i <= 9) {
                 h.machine(CAT_ASSEMBLER, List.of(counted(blockItem("advanced_chemical_reactor")), counted(circuit(i, 1))), 4,

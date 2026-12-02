@@ -172,9 +172,6 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
         if (this.core instanceof FluidTranslatorBlockEntity ft) {
             return ft.getFluidHandler(side);
         }
-        if (this.core instanceof FluidTransferMachineBlockEntity ftm) {
-            return ftm.getFluidHandler(side);
-        }
         return null;
     }
 

@@ -18,7 +18,6 @@ public final class ClayiumCapabilities {
         registerContainerItemHandler(event, ClayiumBlockEntities.BUFFER);
         registerContainerItemHandler(event, ClayiumBlockEntities.MULTITRACK_BUFFER);
         registerContainerItemHandler(event, ClayiumBlockEntities.FLUID_TRANSLATOR);
-        registerContainerItemHandler(event, ClayiumBlockEntities.FLUID_TRANSFER_MACHINE);
         registerContainerItemHandler(event, ClayiumBlockEntities.STORAGE_CONTAINER);
         registerContainerItemHandler(event, ClayiumBlockEntities.VACUUM_CONTAINER);
         registerContainerItemHandler(event, ClayiumBlockEntities.METAL_CHEST);
@@ -69,11 +68,6 @@ public final class ClayiumCapabilities {
         event.registerBlockEntity(
                 Capabilities.FluidHandler.BLOCK,
                 ClayiumBlockEntities.FLUID_TRANSLATOR.get(),
-                (be, side) -> be.getFluidHandler(side)
-        );
-        event.registerBlockEntity(
-                Capabilities.FluidHandler.BLOCK,
-                ClayiumBlockEntities.FLUID_TRANSFER_MACHINE.get(),
                 (be, side) -> be.getFluidHandler(side)
         );
         event.registerBlockEntity(

@@ -80,16 +80,15 @@ class GuiAndNetworkTest {
 
     @Test
     void allMenuTypesAreRegisteredAndDistinct() {
-        assertEquals(22, ClayiumMenus.REGISTRY.getEntries().size());
+        assertEquals(21, ClayiumMenus.REGISTRY.getEntries().size());
         Set<MenuType<?>> types = new HashSet<>();
         for (var entry : ClayiumMenus.REGISTRY.getEntries()) {
             MenuType<?> type = entry.get();
             assertNotNull(type);
             assertTrue(types.add(type), "Duplicate MenuType: " + entry.getId());
         }
-        assertEquals(22, types.size());
+        assertEquals(21, types.size());
         assertTrue(types.contains(ClayiumMenus.FLUID_BUFFER.get()));
-        assertTrue(types.contains(ClayiumMenus.FLUID_TRANSFER_MACHINE.get()));
     }
 
     @Test
