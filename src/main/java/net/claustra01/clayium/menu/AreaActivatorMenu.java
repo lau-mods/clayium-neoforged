@@ -34,12 +34,11 @@ public class AreaActivatorMenu extends ClayiumBaseMenu implements IClayButtonMen
     private final int[] synced = new int[13]; // 0..3 CE, 4..7 laser, 8 state, 9 boxState, 10 target, 11 rayTrace, 12 sneak
 
     public AreaActivatorMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public AreaActivatorMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public AreaActivatorMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.AREA_ACTIVATOR.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.activator = be instanceof AreaActivatorBlockEntity act ? act : null;
         this.container = this.activator != null ? wrapContainer(this.activator) : new SimpleContainer(53);
         initializeLayout();

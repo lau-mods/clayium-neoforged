@@ -441,7 +441,7 @@ class ProcessingAndAuxiliaryMachinesTest {
         WaterWheelBlockEntity wheel1 = assertInstanceOf(WaterWheelBlockEntity.class, createBe("clay_water_wheel"));
         WaterWheelBlockEntity wheel2 = assertInstanceOf(WaterWheelBlockEntity.class, createBe("dense_clay_water_wheel"));
         assertEquals(1000, wheel1.progressEfficiency);
-        assertEquals(8000, wheel2.progressEfficiency);
+        assertEquals(1000, wheel2.progressEfficiency);
 
         // Creative CE Source
         CreativeEnergySourceBlockEntity creative = assertInstanceOf(CreativeEnergySourceBlockEntity.class, createBe("creative_ce_source"));

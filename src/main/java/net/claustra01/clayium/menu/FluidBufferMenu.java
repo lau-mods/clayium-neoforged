@@ -3,6 +3,7 @@ package net.claustra01.clayium.menu;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.blockentity.FluidTranslatorBlockEntity;
 import net.claustra01.clayium.registry.ClayiumMenus;
+import net.claustra01.clayium.transfer.FluidContainerHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.fluids.FluidStack;
 
 /**
  * Menu for Tier 4..13 Fluid Buffers ({@link FluidTranslatorBlockEntity}):
- * displays container input/output slots and synced {@link FluidTank} contents in mB.
+ * displays container input/output slots and synced tank contents in mB.
  */
 public class FluidBufferMenu extends ClayiumBaseMenu {
     @Nullable
@@ -30,14 +31,15 @@ public class FluidBufferMenu extends ClayiumBaseMenu {
     private final int[] synced = new int[5];
 
     public FluidBufferMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public FluidBufferMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public FluidBufferMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.FLUID_BUFFER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.fluidBuffer = be instanceof FluidTranslatorBlockEntity ft ? ft : null;
-        this.container = this.fluidBuffer != null ? wrapContainer(this.fluidBuffer) : new SimpleContainer(2);
+        this.container = this.fluidBuffer != null && !this.level.isClientSide
+                ? wrapContainer(this.fluidBuffer)
+                : new SimpleContainer(2);
         initializeLayout();
 
         this.data = new ContainerData() {
@@ -74,7 +76,12 @@ public class FluidBufferMenu extends ClayiumBaseMenu {
 
     @Override
     protected void addMachineSlots() {
-        addSlot(new ClaySlot(this.container, FluidTranslatorBlockEntity.SLOT_CONTAINER_IN, 44, 28, SlotTextureKind.SMALL));
+        addSlot(new ClaySlot(this.container, FluidTranslatorBlockEntity.SLOT_CONTAINER_IN, 44, 28, SlotTextureKind.SMALL) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return FluidContainerHelper.isFluidContainer(stack);
+            }
+        });
         addSlot(new ClayResultSlot(this.container, FluidTranslatorBlockEntity.SLOT_CONTAINER_OUT, 116, 28, SlotTextureKind.SMALL));
     }
 

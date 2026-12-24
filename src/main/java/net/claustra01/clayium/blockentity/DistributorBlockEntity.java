@@ -192,7 +192,6 @@ public class DistributorBlockEntity extends TieredClayContainerBlockEntity {
 
     @Override
     public void doAutoInsert() {
-        markForSync();
         for (int i = 0; i < 6; i++) {
             if (this.extractRoutes[i] >= this.listSlotsExtract.size()) {
                 this.extractRoutes[i] = ROUTE_DISABLED;
@@ -201,6 +200,7 @@ public class DistributorBlockEntity extends TieredClayContainerBlockEntity {
         Direction front = getFrontDirection();
         int max = this.maxAutoInsertDefault;
         int prevMax = max + 1;
+        int initialStartSide = this.startSide;
 
         while (prevMax > max && max > 0) {
             prevMax = max;
@@ -217,6 +217,9 @@ public class DistributorBlockEntity extends TieredClayContainerBlockEntity {
                 }
             }
             this.startSide = nextStart;
+        }
+        if (max < this.maxAutoInsertDefault || this.startSide != initialStartSide) {
+            markForSync();
         }
     }
 

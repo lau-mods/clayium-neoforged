@@ -52,7 +52,7 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
     private int resultSlotIndex;
 
     public ClayCraftingTableMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos(), findAdjacentChestPos(playerInv, buf));
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos(), findAdjacentChestPos(playerInv, buf));
     }
 
     private static @Nullable BlockPos findAdjacentChestPos(Inventory playerInv, FriendlyByteBuf buf) {
@@ -60,9 +60,8 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
         return hasChest ? buf.readBlockPos() : null;
     }
 
-    public static void writeInitData(FriendlyByteBuf buf, BlockPos targetPos, BlockPos interactionPos, @Nullable BlockPos chestPos) {
-        buf.writeBlockPos(targetPos);
-        buf.writeBlockPos(interactionPos);
+    public static void writeInitData(FriendlyByteBuf buf, BlockEntity be, BlockPos interactionPos, @Nullable BlockPos chestPos) {
+        writeTarget(buf, be, interactionPos);
         buf.writeBoolean(chestPos != null);
         if (chestPos != null) {
             buf.writeBlockPos(chestPos);
@@ -83,17 +82,20 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
     public ClayCraftingTableMenu(
             int containerId,
             Inventory playerInv,
-            BlockPos targetPos,
+            BlockEntity be,
             BlockPos interactionPos,
             @Nullable BlockPos chestPos) {
         super(ClayiumMenus.CLAY_CRAFTING_TABLE.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.tableEntity = be instanceof ClayCraftingTableBlockEntity cct ? cct : null;
         this.gridContainer = this.tableEntity != null ? wrapContainer(this.tableEntity) : new SimpleContainer(9);
 
         Container attachedChest = null;
-        if (chestPos != null && playerInv.player.level().getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
-            attachedChest = chest;
+        if (chestPos != null) {
+            if (this.level.isClientSide) {
+                attachedChest = new SimpleContainer(27);
+            } else if (be.getLevel() != null && be.getLevel().getBlockEntity(chestPos) instanceof ChestBlockEntity chest) {
+                attachedChest = chest;
+            }
         }
         this.chestContainer = attachedChest;
         if (attachedChest != null) {
@@ -193,6 +195,37 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
     }
 
     @Override
+    public ItemStack quickMoveStack(Player player, int index) {
+        if (index == this.resultSlotIndex && index >= 0 && index < this.slots.size()) {
+            Slot slot = this.slots.get(index);
+            if (!slot.hasItem()) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack stack = slot.getItem();
+            ItemStack copy = stack.copy();
+            if (!transferStackFromMachineInventory(stack, index)) {
+                return ItemStack.EMPTY;
+            }
+            slot.onQuickCraft(stack, copy);
+            if (stack.isEmpty()) {
+                slot.set(ItemStack.EMPTY);
+            } else {
+                slot.setChanged();
+            }
+            if (stack.getCount() == copy.getCount()) {
+                return ItemStack.EMPTY;
+            }
+            slot.onTake(player, stack);
+            if (!stack.isEmpty()) {
+                player.drop(stack.copy(), false);
+                stack.setCount(0);
+            }
+            return copy;
+        }
+        return super.quickMoveStack(player, index);
+    }
+
+    @Override
     protected boolean transferStackFromMachineInventory(ItemStack stack, int slotIndex) {
         if (slotIndex == this.resultSlotIndex) {
             if (this.chestContainer != null && moveItemStackTo(stack, 9, this.resultSlotIndex, true)) {
@@ -215,7 +248,8 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
         if (this.tableEntity != null && this.tableEntity.isRemoved()) {
             return false;
         }
-        return super.stillValid(player);
+        return (!(this.chestContainer instanceof ChestBlockEntity chest) || !chest.isRemoved())
+                && super.stillValid(player);
     }
 
     private class CraftingResultSlot extends Slot {
@@ -234,12 +268,24 @@ public class ClayCraftingTableMenu extends ClayiumBaseMenu {
         @Override
         public void onTake(Player player, ItemStack stack) {
             stack.onCraftedBy(player.level(), player, stack.getCount());
+            var positioned = ClayCraftingTableMenu.this.craftMatrix.asPositionedCraftInput();
+            var input = positioned.input();
             var remainingItems = ClayCraftingTableMenu.this.level.getRecipeManager()
-                    .getRemainingItemsFor(RecipeType.CRAFTING, ClayCraftingTableMenu.this.craftMatrix.asCraftInput(), ClayCraftingTableMenu.this.level);
+                    .getRemainingItemsFor(RecipeType.CRAFTING, input, ClayCraftingTableMenu.this.level);
 
             for (int i = 0; i < 9; i++) {
+                int row = i / 3;
+                int col = i % 3;
                 ItemStack gridStack = ClayCraftingTableMenu.this.gridContainer.getItem(i);
-                ItemStack rem = i < remainingItems.size() ? remainingItems.get(i) : ItemStack.EMPTY;
+                ItemStack rem = ItemStack.EMPTY;
+                int remRow = row - positioned.top();
+                int remCol = col - positioned.left();
+                if (remRow >= 0 && remRow < input.height() && remCol >= 0 && remCol < input.width()) {
+                    int remIdx = remRow * input.width() + remCol;
+                    if (remIdx < remainingItems.size()) {
+                        rem = remainingItems.get(remIdx);
+                    }
+                }
                 if (!gridStack.isEmpty()) {
                     boolean tookFromChest = false;
                     if (ClayCraftingTableMenu.this.chestContainer != null) {

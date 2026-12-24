@@ -55,7 +55,7 @@ public class AreaActivatorBlockEntity extends TieredClayContainerBlockEntity
     public boolean areaMode = true;
     @Nullable
     public AABB axisAlignedBB;
-    public int boxState = 1;
+    public int boxState = 0;
     public int state = STATE_REPEAT_START;
     public long progress = 0L;
     public long progressPerTick = 100L;
@@ -100,7 +100,13 @@ public class AreaActivatorBlockEntity extends TieredClayContainerBlockEntity
     @Override
     protected void initParamsByTier(int tier) {
         this.areaMode = tier >= 7;
-        setDefaultTransportationParamsByTier(tier, ParamMode.MACHINE);
+        if (tier == 6) {
+            // Single-block machines use the original 16 items per two ticks.
+            this.maxAutoInsertDefault = this.maxAutoExtractDefault = 16;
+            this.autoInsertInterval = this.autoExtractInterval = 2;
+        } else {
+            setDefaultTransportationParamsByTier(tier, ParamMode.MACHINE);
+        }
         this.state = STATE_REPEAT_START;
         if (!this.areaMode) {
             this.energyPerTick = 0L;
@@ -222,6 +228,9 @@ public class AreaActivatorBlockEntity extends TieredClayContainerBlockEntity
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = this.worldPosition.offset(dx, dy, dz);
+                    if (!this.level.hasChunkAt(p)) {
+                        continue;
+                    }
                     BlockEntity be = this.level.getBlockEntity(p);
                     if (be instanceof IAxisAlignedBBProvider provider && provider.hasAxisAlignedBB()) {
                         AABB bb = provider.getAxisAlignedBB();
@@ -346,22 +355,13 @@ public class AreaActivatorBlockEntity extends TieredClayContainerBlockEntity
             return;
         }
         searchAABBProvider();
-        if (!this.areaMode) {
-            Direction front = getFrontDirection();
-            if (this.lastFixedFacing != front) {
-                this.lastFixedFacing = front;
-                BlockPos t = this.worldPosition.relative(front.getOpposite());
-                setAxisAlignedBB(new AABB(t));
-            }
-        }
-
         if (hasAxisAlignedBB()) {
             if (this.state == STATE_ONCE_START) {
                 resetCoordinates();
-                this.state = STATE_ONCE_RUNNING;
+                setState(STATE_ONCE_RUNNING);
             } else if (this.state == STATE_REPEAT_START) {
                 resetCoordinates();
-                this.state = STATE_REPEAT_RUNNING;
+                setState(STATE_REPEAT_RUNNING);
             }
 
             if (isDoingWork() && !isCrowded()) {
@@ -477,12 +477,10 @@ public class AreaActivatorBlockEntity extends TieredClayContainerBlockEntity
         Vec3 eyeOffset;
         Vec3 lookVec;
         if (this.rayTraceMemory != null) {
-            BlockPos recordedBlock = BlockPos.containing(
-                    this.rayTraceMemory.hitX(), this.rayTraceMemory.hitY(), this.rayTraceMemory.hitZ());
             eyeOffset = new Vec3(
-                    this.rayTraceMemory.startX() - recordedBlock.getX(),
-                    this.rayTraceMemory.startY() - recordedBlock.getY(),
-                    this.rayTraceMemory.startZ() - recordedBlock.getZ());
+                    this.rayTraceMemory.startX(),
+                    this.rayTraceMemory.startY(),
+                    this.rayTraceMemory.startZ());
             lookVec = new Vec3(
                     this.rayTraceMemory.hitX() - this.rayTraceMemory.startX(),
                     this.rayTraceMemory.hitY() - this.rayTraceMemory.startY(),

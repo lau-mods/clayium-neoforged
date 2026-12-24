@@ -14,6 +14,7 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.trading.MerchantOffer;
 import net.minecraft.world.item.trading.MerchantOffers;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -35,15 +36,16 @@ public class AutoTraderMenu extends ClayiumBaseMenu implements IClayButtonMenu {
     private MerchantOffers clientOffers = new MerchantOffers();
     @Nullable
     private final ServerPlayer serverViewer;
-    private int lastSentHash = Integer.MIN_VALUE;
+    @Nullable
+    private MerchantOffers lastSentOffers;
+    private int lastSentIndex = -1;
 
     public AutoTraderMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public AutoTraderMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public AutoTraderMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.AUTO_TRADER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.trader = be instanceof AutoTraderBlockEntity at ? at : null;
         this.container = this.trader != null ? wrapContainer(this.trader) : new SimpleContainer(4);
         this.serverViewer = playerInv.player instanceof ServerPlayer sp ? sp : null;
@@ -104,14 +106,28 @@ public class AutoTraderMenu extends ClayiumBaseMenu implements IClayButtonMenu {
         }
         MerchantOffers offers = this.trader.merchantOffers != null ? this.trader.merchantOffers : new MerchantOffers();
         int idx = this.trader.currentRecipeIndex;
-        int hash = idx * 31 + offers.size() * 97;
-        for (int i = 0; i < offers.size(); i++) {
-            hash = hash * 31 + offers.get(i).getUses() + (offers.get(i).isOutOfStock() ? 1000 : 0);
+        if (force || idx != this.lastSentIndex || !sameDisplayedOffers(this.lastSentOffers, offers)) {
+            this.lastSentIndex = idx;
+            this.lastSentOffers = offers.copy();
+            PacketDistributor.sendToPlayer(this.serverViewer, new AutoTraderOffersPayload(this.containerId, idx, this.lastSentOffers));
         }
-        if (force || hash != this.lastSentHash) {
-            this.lastSentHash = hash;
-            PacketDistributor.sendToPlayer(this.serverViewer, new AutoTraderOffersPayload(this.containerId, idx, offers));
+    }
+
+    static boolean sameDisplayedOffers(@Nullable MerchantOffers previous, MerchantOffers current) {
+        if (previous == null || previous.size() != current.size()) {
+            return false;
         }
+        for (int i = 0; i < current.size(); i++) {
+            MerchantOffer a = previous.get(i);
+            MerchantOffer b = current.get(i);
+            if (a.getUses() != b.getUses() || a.isOutOfStock() != b.isOutOfStock()
+                    || !ItemStack.matches(a.getCostA(), b.getCostA())
+                    || !ItemStack.matches(a.getCostB(), b.getCostB())
+                    || !ItemStack.matches(a.getResult(), b.getResult())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public void applyClientOffers(int currentIndex, MerchantOffers offers) {

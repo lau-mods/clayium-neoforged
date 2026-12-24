@@ -200,7 +200,47 @@ public final class ClayiumFilterMatcher {
                 return true;
             }
         }
-        return candidate.getTags().anyMatch(filter::is);
+        return candidate.getTags().anyMatch(tag -> isFuzzyEquivalenceTag(tag) && filter.is(tag));
+    }
+
+    private static final java.util.Set<String> VANILLA_FUZZY_TAGS = java.util.Set.of(
+            "planks",
+            "logs",
+            "wool",
+            "saplings",
+            "leaves",
+            "coals",
+            "sand",
+            "flowers",
+            "wooden_slabs",
+            "wooden_stairs",
+            "wooden_fences",
+            "wooden_doors",
+            "wooden_trapdoors",
+            "wooden_buttons",
+            "wooden_pressure_plates",
+            "terracotta",
+            "stone_crafting_materials",
+            "stone_tool_materials"
+    );
+
+    public static boolean isFuzzyEquivalenceTag(TagKey<Item> tag) {
+        String ns = tag.location().getNamespace();
+        String path = tag.location().getPath();
+        if ("c".equals(ns)) {
+            return path.contains("/")
+                    && !path.startsWith("ores_in_ground/")
+                    && !path.startsWith("tools/")
+                    && !path.startsWith("armors/")
+                    && !path.startsWith("hidden_from_");
+        }
+        if ("clayium_neoforged".equals(ns)) {
+            return path.startsWith("circuits/");
+        }
+        if ("minecraft".equals(ns)) {
+            return VANILLA_FUZZY_TAGS.contains(path);
+        }
+        return false;
     }
 
     private static boolean matchTagPattern(String patternStr, ItemStack candidate) {

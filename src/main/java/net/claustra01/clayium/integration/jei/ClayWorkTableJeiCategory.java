@@ -109,7 +109,7 @@ public class ClayWorkTableJeiCategory implements IRecipeCategory<RecipeHolder<Cl
             int y = 41;
             int tx = 176 + 16 * i;
             int ty = 32 + 48 * j;
-            int yOffset = (n == recipe.buttonId() - 1) ? 32 : 0;
+            int yOffset = (n == recipe.buttonId() - 1) ? 16 : 0;
             guiGraphics.blit(WORK_TABLE_TEXTURE, x, y, tx, ty + yOffset, 16, 16, 256, 256);
         }
 

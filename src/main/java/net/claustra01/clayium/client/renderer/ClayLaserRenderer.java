@@ -1,7 +1,9 @@
 package net.claustra01.clayium.client.renderer;
 
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.blaze3d.vertex.VertexFormat;
 import com.mojang.math.Axis;
 import net.claustra01.clayium.ClayiumConfig;
 import net.claustra01.clayium.ClayiumMod;
@@ -10,6 +12,7 @@ import net.claustra01.clayium.laser.ClayLaser;
 import net.claustra01.clayium.laser.IClayLaserManager;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.client.renderer.texture.OverlayTexture;
@@ -26,6 +29,23 @@ import org.joml.Quaternionf;
  */
 public class ClayLaserRenderer<T extends ClayContainerBlockEntity & IClayLaserManager> extends ClayContainerRenderer<T> {
     private static final ResourceLocation LASER_TEXTURE = ClayiumMod.id("textures/block/laser.png");
+    private static final RenderType LASER_RENDER_TYPE = RenderType.create(
+            "clayium_laser",
+            DefaultVertexFormat.NEW_ENTITY,
+            VertexFormat.Mode.QUADS,
+            1536,
+            false,
+            true,
+            RenderType.CompositeState.builder()
+                    .setShaderState(RenderStateShard.RENDERTYPE_ENTITY_TRANSLUCENT_SHADER)
+                    .setTextureState(new RenderStateShard.TextureStateShard(LASER_TEXTURE, false, false))
+                    .setTransparencyState(RenderStateShard.TRANSLUCENT_TRANSPARENCY)
+                    .setCullState(RenderStateShard.NO_CULL)
+                    .setWriteMaskState(RenderStateShard.COLOR_WRITE)
+                    .setLightmapState(RenderStateShard.LIGHTMAP)
+                    .setOverlayState(RenderStateShard.OVERLAY)
+                    .createCompositeState(false)
+    );
 
     public ClayLaserRenderer(BlockEntityRendererProvider.Context context) {
         super(context);
@@ -70,7 +90,7 @@ public class ClayLaserRenderer<T extends ClayContainerBlockEntity & IClayLaserMa
         poseStack.translate(0.0F, -scale / 6.0F, 0.0F);
         poseStack.scale(1.0F, (float) length + scale / 3.0F, 1.0F);
 
-        VertexConsumer vc = bufferSource.getBuffer(RenderType.entityTranslucent(LASER_TEXTURE));
+        VertexConsumer vc = bufferSource.getBuffer(LASER_RENDER_TYPE);
         for (int k = 0; k < quality; k++) {
             PoseStack.Pose pose = poseStack.last();
             Matrix4f mat = pose.pose();

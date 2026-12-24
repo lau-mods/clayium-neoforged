@@ -37,7 +37,6 @@ public class ItemFilterStringScreen extends ClayiumBaseScreen<ItemFilterStringMe
         this.filterBox.setResponder(text -> PacketDistributor.sendToServer(
                 new FilterTextPayload(this.menu.containerId, text)
         ));
-        this.filterBox.setFocused(true);
         addRenderableWidget(this.filterBox);
         setInitialFocus(this.filterBox);
     }

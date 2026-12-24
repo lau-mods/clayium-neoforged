@@ -13,11 +13,9 @@ import net.minecraft.client.renderer.entity.ItemRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.phys.BlockHitResult;
-import net.minecraft.world.phys.HitResult;
 
 /**
- * Renders Storage Container & Vacuum Container front item display, stack count, hover name, and IO overlays.
+ * Renders Storage Container & Vacuum Container front item display, stack count, and IO overlays.
  */
 public class StorageContainerRenderer extends ClayContainerRenderer<StorageContainerBlockEntity> {
     private final ItemRenderer itemRenderer;
@@ -37,7 +35,7 @@ public class StorageContainerRenderer extends ClayContainerRenderer<StorageConta
             int packedOverlay) {
         super.render(be, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
 
-        ItemStack displayStack = be.isVacuumContainer() ? be.getFilterTemplate() : be.getStoredTemplate();
+        ItemStack displayStack = be.getDisplayStack();
         if (displayStack.isEmpty() || be.getLevel() == null) {
             return;
         }
@@ -59,11 +57,12 @@ public class StorageContainerRenderer extends ClayContainerRenderer<StorageConta
         poseStack.mulPose(Axis.YP.rotationDegrees(yRot));
 
         poseStack.pushPose();
-        poseStack.translate(0.0F, -0.02F, 0.51F);
-        poseStack.scale(0.42F, 0.42F, 0.02F);
+        // The 16x16 front sprite has a 6x6 inset at columns 5..10, rows 3..8.
+        poseStack.translate(0.0F, 2.0F / 16.0F, 0.515625F);
+        poseStack.scale(6.0F / 16.0F, 6.0F / 16.0F, 0.02F);
         this.itemRenderer.renderStatic(
                 displayStack.copyWithCount(1),
-                ItemDisplayContext.FIXED,
+                ItemDisplayContext.GUI,
                 frontLight,
                 packedOverlay,
                 poseStack,
@@ -77,45 +76,21 @@ public class StorageContainerRenderer extends ClayContainerRenderer<StorageConta
         if (!be.isVacuumContainer()) {
             String countText = ClayiumFormatting.formatStackSize(be.getStoredCount());
             poseStack.pushPose();
-            poseStack.translate(0.0F, -0.25F, 0.52F);
-            poseStack.scale(-0.022F, -0.022F, 0.022F);
+            // Font quads face -Z in GUI coordinates. Flip Y only so the front faces +Z.
+            float scale = Math.min(1.6F / 60.0F, 0.875F / Math.max(1, font.width(countText)));
+            poseStack.translate(0.0F, -0.15F, 0.53125F);
+            poseStack.scale(scale, -scale, scale);
             float cx = -font.width(countText) / 2.0F;
             font.drawInBatch(
                     countText,
                     cx,
                     0.0F,
-                    0xDCFFFFFF,
+                    0xDC000000,
                     false,
                     poseStack.last().pose(),
                     bufferSource,
                     Font.DisplayMode.NORMAL,
                     0,
-                    frontLight
-            );
-            poseStack.popPose();
-        }
-
-        HitResult hit = Minecraft.getInstance().hitResult;
-        boolean targeted = hit instanceof BlockHitResult bhr
-                && bhr.getType() == HitResult.Type.BLOCK
-                && be.getBlockPos().equals(bhr.getBlockPos());
-        if (targeted || isLocalPlayerHoldingConfigTool(be)) {
-            String name = displayStack.getHoverName().getString();
-            int width = font.width(name);
-            float scaleFit = width > 64 ? 64.0F / (float) width : 1.0F;
-            poseStack.pushPose();
-            poseStack.translate(0.0F, 0.34F, 0.52F);
-            poseStack.scale(-0.014F * scaleFit, -0.014F, 0.014F);
-            font.drawInBatch(
-                    name,
-                    -width / 2.0F,
-                    0.0F,
-                    0xFFFFFFFF,
-                    false,
-                    poseStack.last().pose(),
-                    bufferSource,
-                    Font.DisplayMode.NORMAL,
-                    0x80000000,
                     frontLight
             );
             poseStack.popPose();

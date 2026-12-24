@@ -1,5 +1,6 @@
 package net.claustra01.clayium.blockentity;
 
+import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.block.StorageContainerBlock;
 import net.claustra01.clayium.component.ClayiumDataComponentTypes.StorageContentData;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.ItemContainerContents;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
@@ -92,6 +94,11 @@ public class StorageContainerBlockEntity extends ClayContainerBlockEntity {
         return this.storedCount > 0 ? this.items.get(0) : ItemStack.EMPTY;
     }
 
+    public ItemStack getDisplayStack() {
+        ItemStack stored = getStoredTemplate();
+        return stored.isEmpty() ? getFilterTemplate() : stored;
+    }
+
     public ItemStack getFilterTemplate() {
         return this.items.get(FILTER_SLOT);
     }
@@ -119,18 +126,12 @@ public class StorageContainerBlockEntity extends ClayContainerBlockEntity {
 
     @Override
     public boolean canInsertToSide(int slot, ItemStack stack, RelativeSide relSide) {
-        if (slot < 0 || slot >= VIRTUAL_SLOTS || !acceptsItem(stack)) {
-            return false;
-        }
-        return canInsertItemUnsafe(slot, stack, this.insertRoutes[relSide.id()]);
+        return slot >= 0 && slot < VIRTUAL_SLOTS && super.canInsertToSide(slot, stack, relSide);
     }
 
     @Override
     public boolean canExtractFromSide(int slot, ItemStack stack, RelativeSide relSide) {
-        if (slot < 0 || slot >= VIRTUAL_SLOTS || stack.isEmpty()) {
-            return false;
-        }
-        return canExtractItemUnsafe(slot, stack, this.extractRoutes[relSide.id()]);
+        return slot >= 0 && slot < VIRTUAL_SLOTS && super.canExtractFromSide(slot, stack, relSide);
     }
 
     @Override
@@ -223,7 +224,9 @@ public class StorageContainerBlockEntity extends ClayContainerBlockEntity {
         return new StorageContentData(
                 template.isEmpty() ? Items.AIR : template.getItem(),
                 this.storedCount,
-                this.maxStorageSize
+                this.maxStorageSize,
+                template.getComponentsPatch(),
+                ItemContainerContents.fromItems(List.of(getFilterTemplate()))
         );
     }
 
@@ -232,9 +235,10 @@ public class StorageContainerBlockEntity extends ClayContainerBlockEntity {
         if (data != null) {
             this.maxStorageSize = Math.max(data.maxStorage(), StorageContentData.DEFAULT_MAX_STORAGE);
             if (data.item() != Items.AIR && data.count() > 0L) {
-                this.items.set(0, new ItemStack(data.item(), 1));
+                this.items.set(0, data.template());
                 this.storedCount = (int) Math.min(this.maxStorageSize, data.count());
             }
+            this.items.set(FILTER_SLOT, data.filter().copyOne());
             syncUpgradedBlockState();
             markForSync();
         }
@@ -333,14 +337,14 @@ public class StorageContainerBlockEntity extends ClayContainerBlockEntity {
             if (amount <= 0 || slot < 0 || slot >= VIRTUAL_SLOTS) {
                 return ItemStack.EMPTY;
             }
-            ItemStack current = getStoredTemplate();
+            ItemStack current = getStackInSlot(slot);
             if (current.isEmpty()) {
                 return ItemStack.EMPTY;
             }
             if (this.side != null && !canExtractFromSide(slot, current, toRelativeSide(this.side))) {
                 return ItemStack.EMPTY;
             }
-            return extractFromStorage(amount, simulate);
+            return extractFromStorage(Math.min(amount, current.getCount()), simulate);
         }
 
         @Override

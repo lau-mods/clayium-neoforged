@@ -116,11 +116,13 @@ public class ReactorBlockEntity extends BlastFurnaceBlockEntity implements IClay
         return -1;
     }
 
+    private long tickLaserEnergy = 0L;
+
     @Override
     protected void onCraftingStep() {
         if (this.irradiatedLaser != null) {
-            this.lastLaserEnergy = (long) this.irradiatedLaser.getEnergy();
-            this.machineCraftTime += this.lastLaserEnergy;
+            this.tickLaserEnergy = (long) this.irradiatedLaser.getEnergy();
+            this.machineCraftTime += this.tickLaserEnergy;
             this.irradiatedLaser = null;
         }
     }
@@ -128,11 +130,12 @@ public class ReactorBlockEntity extends BlastFurnaceBlockEntity implements IClay
     @Override
     public void serverTick() {
         long prev = this.lastLaserEnergy;
+        this.tickLaserEnergy = this.irradiatedLaser != null ? (long) this.irradiatedLaser.getEnergy() : 0L;
         super.serverTick();
         if (this.level != null && !this.level.isClientSide) {
-            if (!isDoingWork() && this.irradiatedLaser == null) {
-                this.lastLaserEnergy = 0L;
-            }
+            this.lastLaserEnergy = this.tickLaserEnergy;
+            this.irradiatedLaser = null;
+            this.tickLaserEnergy = 0L;
             if (prev != this.lastLaserEnergy) {
                 markForSync();
             }
@@ -142,7 +145,6 @@ public class ReactorBlockEntity extends BlastFurnaceBlockEntity implements IClay
     @Override
     public boolean irradiateClayLaser(ClayLaser laser, Direction incomingSide) {
         this.irradiatedLaser = laser;
-        this.lastLaserEnergy = laser != null ? (long) laser.getEnergy() : 0L;
         return true;
     }
 

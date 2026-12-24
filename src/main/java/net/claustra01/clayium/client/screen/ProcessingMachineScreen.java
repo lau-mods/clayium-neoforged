@@ -7,6 +7,7 @@ import net.claustra01.clayium.util.ClayiumFormatting;
 import net.claustra01.clayium.util.UtilTier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.resources.language.I18n;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -30,7 +31,8 @@ public class ProcessingMachineScreen extends ClayiumBaseScreen<ProcessingMachine
         this.caReactorStatusButton = null;
         int mode = this.menu.getProgressMode();
         if (mode == ProcessingMachineMenu.PROGRESS_CA_REACTOR) {
-            this.caReactorStatusButton = Button.builder(Component.translatable("gui.CAReactor.constructed"), btn -> {})
+            this.caReactorStatusButton = Button.builder(Component.translatable("gui.CAReactor.constructed"),
+                            btn -> sendGuiButton(ProcessingMachineMenu.BUTTON_REACTOR_STATUS))
                     .bounds(this.leftPos + this.menu.machineGuiSizeX - 84, this.topPos + this.menu.machineGuiSizeY - 1, 80, 12)
                     .build();
             this.caReactorStatusButton.active = false;
@@ -115,7 +117,7 @@ public class ProcessingMachineScreen extends ClayiumBaseScreen<ProcessingMachine
         } else if (mode == ProcessingMachineMenu.PROGRESS_CA_REACTOR && this.menu.isConstructed()) {
             guiGraphics.drawString(
                     this.font,
-                    Component.translatable("gui.CAReactor.rankSize", this.menu.getCaRank() + 1.0, this.menu.getCaHullNum()),
+                    I18n.get("gui.CAReactor.rankSize", this.menu.getCaRank() + 1.0, this.menu.getCaHullNum()),
                     6,
                     16,
                     0x404040,
@@ -124,7 +126,7 @@ public class ProcessingMachineScreen extends ClayiumBaseScreen<ProcessingMachine
             double efficiency = this.menu.getCaEfficiency();
             guiGraphics.drawString(
                     this.font,
-                    Component.translatable("gui.CAReactor.efficiency", efficiency),
+                    I18n.get("gui.CAReactor.efficiency", efficiency),
                     64,
                     this.menu.machineGuiSizeY - 12,
                     0x404040,

@@ -1,11 +1,13 @@
 package net.claustra01.clayium.blockentity;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.block.CompressedClayBlock;
 import net.claustra01.clayium.material.CMaterial;
@@ -92,8 +94,6 @@ public class PANCoreBlockEntity extends ClayContainerBlockEntity implements IPAN
     @Nullable
     private List<PANItemCost> prohibitedItemSet;
     private List<PANConversion> conversionList = new ArrayList<>();
-    private final Set<BlockPos> conductors = new HashSet<>();
-    private int searchDepth;
 
     public PANCoreBlockEntity(BlockPos pos, BlockState state) {
         super(ClayiumBlockEntities.PAN_CORE.get(), pos, state, 1);
@@ -151,12 +151,9 @@ public class PANCoreBlockEntity extends ClayContainerBlockEntity implements IPAN
         if (this.level == null || this.level.isClientSide) {
             return;
         }
-        this.conductors.clear();
-        this.searchDepth = 0;
         this.conversionList = new ArrayList<>();
-        search(this.worldPosition);
-
-        List<BlockPos> sortedConductors = new ArrayList<>(this.conductors);
+        List<BlockPos> sortedConductors = new ArrayList<>(
+                search(this.worldPosition, pos -> UtilPAN.isPANConductor(this.level, pos)));
         sortedConductors.sort(distanceComparator(this.worldPosition));
 
         for (BlockPos conductorPos : sortedConductors) {
@@ -173,18 +170,29 @@ public class PANCoreBlockEntity extends ClayContainerBlockEntity implements IPAN
         }
     }
 
-    private void search(BlockPos pos) {
-        this.searchDepth++;
-        this.conductors.add(pos.immutable());
-        if (this.searchDepth < MAX_DEPTH && this.conductors.size() < MAX_NUM) {
-            for (Direction dir : Direction.values()) {
-                BlockPos neighbor = pos.relative(dir);
-                if (!this.conductors.contains(neighbor) && UtilPAN.isPANConductor(this.level, neighbor)) {
-                    search(neighbor);
+    static Set<BlockPos> search(BlockPos origin, Predicate<BlockPos> isConductor) {
+        // Count hops from the core, including the origin as depth 1. A long detour
+        // in a loop must not exhaust the depth budget of a nearby branch.
+        Set<BlockPos> visited = new HashSet<>();
+        ArrayDeque<BlockPos> queue = new ArrayDeque<>();
+        visited.add(origin.immutable());
+        queue.add(origin.immutable());
+        for (int depth = 1; depth < MAX_DEPTH && !queue.isEmpty(); depth++) {
+            for (int layer = queue.size(); layer > 0; layer--) {
+                BlockPos pos = queue.remove();
+                for (Direction direction : Direction.values()) {
+                    BlockPos neighbor = pos.relative(direction);
+                    if (!visited.contains(neighbor) && isConductor.test(neighbor)) {
+                        visited.add(neighbor);
+                        if (visited.size() == MAX_NUM) {
+                            return visited;
+                        }
+                        queue.add(neighbor);
+                    }
                 }
             }
         }
-        this.searchDepth--;
+        return visited;
     }
 
     public void refreshItemSet() {

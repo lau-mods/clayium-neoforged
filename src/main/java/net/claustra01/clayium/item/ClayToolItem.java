@@ -134,9 +134,10 @@ public class ClayToolItem extends SimpleTieredItem {
 
         Vec3 eye = player.getEyePosition();
         Vec3 hit = context.getClickLocation();
+        Vec3 origin = Vec3.atLowerCornerOf(pos);
         DirectionMemoryData captured = new DirectionMemoryData(
-                eye.x, eye.y, eye.z,
-                hit.x, hit.y, hit.z,
+                eye.x - origin.x, eye.y - origin.y, eye.z - origin.z,
+                hit.x - origin.x, hit.y - origin.y, hit.z - origin.z,
                 context.getClickedFace()
         );
         stack.set(ClayiumDataComponents.DIRECTION_MEMORY.get(), captured);

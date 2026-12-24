@@ -22,12 +22,11 @@ public class WaterWheelMenu extends ClayiumBaseMenu {
     private int syncedWaterCount = 0;
 
     public WaterWheelMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public WaterWheelMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public WaterWheelMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.WATER_WHEEL.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.wheel = be instanceof WaterWheelBlockEntity ww ? ww : null;
         initializeLayout();
 

@@ -295,7 +295,7 @@ public class PANCoreScreen extends ClayiumBaseScreen<PANCoreMenu> {
     public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
         if (this.searchBox != null && this.searchBox.isFocused()) {
             if (keyCode == GLFW.GLFW_KEY_ESCAPE) {
-                this.searchBox.setFocused(false);
+                clearFocus();
                 return true;
             }
             return this.searchBox.keyPressed(keyCode, scanCode, modifiers);

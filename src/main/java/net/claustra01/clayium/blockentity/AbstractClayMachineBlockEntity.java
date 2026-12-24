@@ -95,8 +95,12 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
         if (existing.isEmpty()) {
             setStack(slot, result.copy());
         } else if (net.minecraft.world.item.ItemStack.isSameItemSameComponents(existing, result)) {
-            existing.grow(result.getCount());
-            markForSync();
+            int max = Math.min(getInventoryStackLimit(slot), existing.getMaxStackSize());
+            int next = Math.min(max, existing.getCount() + result.getCount());
+            if (next != existing.getCount()) {
+                existing.setCount(next);
+                markForSync();
+            }
         }
     }
 
@@ -111,12 +115,18 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
 
     @Override
     public boolean isScheduledWork() {
-        return isDoingWork() || (this.externalControlState >= 0 && canProceedCraft());
+        return canProceedCraft();
     }
 
     @Override
     public void startWork() {
-        this.externalControlState = 1;
+        this.externalControlState = 0;
+        markForSync();
+    }
+
+    @Override
+    public void doWorkOnce() {
+        this.externalControlState = this.externalControlState > 0 ? this.externalControlState + 1 : 1;
         markForSync();
     }
 
@@ -136,6 +146,7 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
         if (this.level == null || this.level.isClientSide) {
             return;
         }
+        boolean prevDoingWork = this.doingWork;
         this.doingWork = false;
         this.clayEnergyStorage.setEnergySlotLimit(1);
         this.overclockTotalFactor = 1.0;
@@ -161,6 +172,9 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
             }
         }
 
+        if (prevDoingWork != this.doingWork) {
+            markForSync();
+        }
         syncActiveBlockState();
     }
 
@@ -188,6 +202,7 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
         tag.putFloat("CraftTimeInitMultiplier", this.initCraftTime);
         tag.putFloat("ConsumingEnergyInitMultiplier", this.initConsumingEnergy);
         tag.putInt("ExternalControlState", this.externalControlState);
+        tag.putBoolean("DoingWork", this.doingWork);
         tag.putDouble("OverclockTick", this.overclockTick);
         tag.putDouble("OverclockFactor", this.overclockFactor);
         tag.putDouble("OverclockTotalFactor", this.overclockTotalFactor);
@@ -212,6 +227,7 @@ public abstract class AbstractClayMachineBlockEntity extends TieredClayContainer
             this.initConsumingEnergy = tag.getFloat("ConsumingEnergyInitMultiplier");
         }
         this.externalControlState = tag.getInt("ExternalControlState");
+        this.doingWork = tag.getBoolean("DoingWork");
         this.overclockTick = tag.getDouble("OverclockTick");
         if (tag.contains("OverclockFactor")) {
             this.overclockFactor = tag.getDouble("OverclockFactor");

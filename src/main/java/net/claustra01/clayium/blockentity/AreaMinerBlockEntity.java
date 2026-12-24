@@ -17,6 +17,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.context.DirectionalPlaceContext;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
@@ -59,7 +60,7 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
 
     @Nullable
     public AABB axisAlignedBB;
-    public int boxState = 1;
+    public int boxState = 0;
     public int state = STATE_ONCE_START;
     public long progress = 0L;
     public long progressPerTick = 100L;
@@ -114,7 +115,13 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
         String path = BuiltInRegistries.BLOCK.getKey(getBlockState().getBlock()).getPath();
         this.replaceMode = "area_replacer".equals(path);
         this.areaMode = tier >= 7;
-        setDefaultTransportationParamsByTier(tier, ParamMode.MACHINE);
+        if (tier == 6) {
+            // Single-block machines use the original 16 items per two ticks.
+            this.maxAutoInsertDefault = this.maxAutoExtractDefault = 16;
+            this.autoInsertInterval = this.autoExtractInterval = 2;
+        } else {
+            setDefaultTransportationParamsByTier(tier, ParamMode.MACHINE);
+        }
         this.state = initState();
 
         if (!this.areaMode) {
@@ -159,6 +166,9 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        if (this.replaceMode && slot >= this.slotNum && slot < this.slotNum * 2) {
+            return stack.getItem() instanceof BlockItem;
+        }
         if (slot == FILTER_HARVEST_SLOT || slot == FILTER_FORTUNE_SLOT || slot == FILTER_SILKTOUCH_SLOT) {
             return ClayiumFilterMatcher.isFilter(stack);
         }
@@ -202,6 +212,9 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
             for (int dy = -2; dy <= 2; dy++) {
                 for (int dz = -2; dz <= 2; dz++) {
                     BlockPos p = this.worldPosition.offset(dx, dy, dz);
+                    if (!this.level.hasChunkAt(p)) {
+                        continue;
+                    }
                     BlockEntity be = this.level.getBlockEntity(p);
                     if (be instanceof IAxisAlignedBBProvider provider && provider.hasAxisAlignedBB()) {
                         AABB bb = provider.getAxisAlignedBB();
@@ -312,23 +325,13 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
             return;
         }
         searchAABBProvider();
-        if (!this.areaMode) {
-            // Re-sync fixed 1x1x1 coordinates if rotated while running
-            Direction front = getFrontDirection();
-            if (this.lastFixedFacing != front) {
-                this.lastFixedFacing = front;
-                BlockPos t = this.worldPosition.relative(front.getOpposite());
-                setAxisAlignedBB(new AABB(t));
-            }
-        }
-
         if (hasAxisAlignedBB()) {
             if (this.state == STATE_ONCE_START) {
                 resetCoordinates();
-                this.state = STATE_ONCE_RUNNING;
+                setState(STATE_ONCE_RUNNING);
             } else if (this.state == STATE_REPEAT_START) {
                 resetCoordinates();
-                this.state = STATE_REPEAT_RUNNING;
+                setState(STATE_REPEAT_RUNNING);
             }
 
             if (isDoingWork()) {
@@ -369,7 +372,7 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
         int maxSteps = this.state == STATE_ONCE_RUNNING ? this.maxJobCount : this.maxJobCountInLoop;
         for (int step = 0; step < maxSteps; step++) {
             BlockPos pos = new BlockPos(this.miningX, this.miningY, this.miningZ);
-            if (!serverLevel.isInWorldBounds(pos)) {
+            if (!serverLevel.isInWorldBounds(pos) || pos.equals(this.worldPosition)) {
                 if (advanceCoordinate() && this.state == STATE_ONCE_RUNNING) {
                     setState(STATE_STOPPED);
                     break;
@@ -379,20 +382,17 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
 
             BlockState target = serverLevel.getBlockState(pos);
             FluidState fluidState = target.getFluidState();
-            boolean isFluidBlock = !fluidState.isEmpty()
-                    && fluidState.isSource()
-                    && target.getBlock() instanceof LiquidBlock;
+            boolean liquid = target.getBlock() instanceof LiquidBlock;
+            boolean source = liquid && fluidState.isSource();
+            FluidStack fluidVolume = source ? new FluidStack(fluidState.getType(), 1000) : FluidStack.EMPTY;
+            IFluidHandler fluidReceiver = source ? findAdjacentFluidReceiver(serverLevel, fluidVolume) : null;
 
-            FluidStack fluidVolume = isFluidBlock ? new FluidStack(fluidState.getType(), 1000) : FluidStack.EMPTY;
-            IFluidHandler fluidReceiver = isFluidBlock ? findAdjacentFluidReceiver(serverLevel, fluidVolume) : null;
-
-            float hardness = target.getDestroySpeed(serverLevel, pos);
-            boolean canMine = isFluidBlock
+            float hardness = liquid ? 1.0F : target.getDestroySpeed(serverLevel, pos);
+            boolean canMine = !this.placeFlag && (liquid
                     ? (fluidReceiver != null || this.replaceMode)
-                    : (!target.isAir() && hardness >= 0.0F);
-            long jobCost = !canMine || target.isAir()
-                    ? 0L
-                    : (long) (400.0 * (0.1 + (isFluidBlock ? 1.0 : hardness))) + (this.replaceMode ? 1L : 0L);
+                    : (target.isAir() ? this.replaceMode : hardness >= 0.0F));
+            long jobCost = (target.isAir() ? 0L : (long) (this.progressPerJob * (0.1 + hardness)))
+                    + (this.replaceMode ? 1L : 0L);
 
             if (canMine) {
                 ItemStack harvestFilter = getStack(FILTER_HARVEST_SLOT);
@@ -406,7 +406,8 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                     break;
                 }
                 List<ItemStack> drops;
-                if (isFluidBlock) {
+                int experience = 0;
+                if (liquid || target.isAir()) {
                     drops = List.of();
                 } else {
                     boolean silkTouch = getTier() >= 9
@@ -430,31 +431,40 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
                             .withParameter(LootContextParams.TOOL, tool)
                             .withOptionalParameter(LootContextParams.BLOCK_ENTITY, serverLevel.getBlockEntity(pos));
                     drops = target.getDrops(lootBuilder);
+                    if (!silkTouch) {
+                        experience = target.getExpDrop(serverLevel, pos, serverLevel.getBlockEntity(pos), null, tool);
+                    }
                 }
 
                 if (!canFitAllDrops(drops)) {
                     this.progress = Math.min(this.progress, jobCost);
                     break;
                 }
-                this.progress -= jobCost;
-                serverLevel.levelEvent(2001, pos, Block.getId(target));
-                if (isFluidBlock) {
+                if (!target.isAir()) {
+                    boolean removed = liquid
+                            ? serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL)
+                            : serverLevel.removeBlock(pos, false);
+                    if (!removed) {
+                        break;
+                    }
+                    serverLevel.levelEvent(2001, pos, Block.getId(target));
                     if (fluidReceiver != null) {
                         fluidReceiver.fill(fluidVolume, FluidAction.EXECUTE);
                     }
-                    serverLevel.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
-                } else {
-                    serverLevel.removeBlock(pos, false);
+                    if (experience > 0) {
+                        target.getBlock().popExperience(serverLevel, pos, experience);
+                    }
                 }
+                this.progress -= jobCost;
                 insertAllDrops(drops);
                 if (this.replaceMode) {
                     this.placeFlag = true;
                 }
             }
 
-            BlockState afterState = serverLevel.getBlockState(pos);
-            if (this.replaceMode && this.placeFlag && (afterState.isAir() || afterState.canBeReplaced())) {
-                if (!tryPlaceReplacementBlock(serverLevel, pos)) {
+            if (this.replaceMode && this.placeFlag) {
+                BlockState afterState = serverLevel.getBlockState(pos);
+                if ((afterState.isAir() || afterState.canBeReplaced()) && !tryPlaceReplacementBlock(serverLevel, pos)) {
                     this.progress = 0L;
                     break;
                 }
@@ -478,6 +488,9 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
             return null;
         }
         for (Direction dir : Direction.values()) {
+            if (!level.hasChunkAt(this.worldPosition.relative(dir))) {
+                continue;
+            }
             IFluidHandler handler = level.getCapability(
                     Capabilities.FluidHandler.BLOCK,
                     this.worldPosition.relative(dir),
@@ -556,9 +569,9 @@ public class AreaMinerBlockEntity extends TieredClayContainerBlockEntity
         for (int s = 8; s < 16; s++) {
             ItemStack stack = getStack(s);
             if (!stack.isEmpty() && stack.getItem() instanceof BlockItem blockItem) {
-                BlockState placeState = blockItem.getBlock().defaultBlockState();
-                if (level.setBlock(pos, placeState, Block.UPDATE_ALL)) {
-                    stack.shrink(1);
+                // Let the item handle orientation, survival checks, components and consumption.
+                var context = new DirectionalPlaceContext(level, pos, Direction.DOWN, stack, Direction.UP);
+                if (blockItem.place(context).consumesAction()) {
                     if (stack.isEmpty()) {
                         setStack(s, ItemStack.EMPTY);
                     } else {

@@ -46,7 +46,7 @@ public class WaterWheelBlockEntity extends TieredClayContainerBlockEntity {
 
     @Override
     protected void initParamsByTier(int tier) {
-        this.progressEfficiency = (int) (1000.0 * Math.pow(Math.max(tier, 1), 3.0));
+        this.progressEfficiency = 1000;
     }
 
     @Override

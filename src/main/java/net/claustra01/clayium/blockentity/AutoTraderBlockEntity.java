@@ -89,7 +89,7 @@ public class AutoTraderBlockEntity extends TieredClayContainerBlockEntity {
             this.merchantOffers = this.merchant.getOffers();
             if (this.merchantOffers != null && !this.merchantOffers.isEmpty()) {
                 this.currentRecipeIndex = Math.max(0, Math.min(this.currentRecipeIndex, this.merchantOffers.size() - 1));
-                this.currentOffer = resolveMatchingOffer(this.merchantOffers.get(this.currentRecipeIndex));
+                this.currentOffer = this.merchantOffers.get(this.currentRecipeIndex);
             } else {
                 this.currentOffer = null;
             }
@@ -99,76 +99,39 @@ public class AutoTraderBlockEntity extends TieredClayContainerBlockEntity {
             this.currentOffer = null;
         }
 
-        if (this.merchant != null && this.currentOffer != null && !this.currentOffer.isOutOfStock()) {
-            ItemStack result = this.currentOffer.getResult().copy();
-            if (!result.isEmpty()
-                    && ClayiumTransfer.canProduceItemStack(result, this.items, 2, 3, getInventoryStackLimit(2)) >= result.getCount()
-                    && consumeClayEnergy(ENERGY_PER_TRADE)) {
-                if (consumeOfferInputs(this.currentOffer)) {
-                    ClayiumTransfer.produceItemStack(result, this.items, 2, 3, getInventoryStackLimit(2));
-                    this.merchant.notifyTrade(this.currentOffer);
-                    this.merchant.notifyTradeUpdated(result);
-                    markForSync();
-                }
-            }
+        if (this.merchant != null && this.currentOffer != null && executeTrade(this.currentOffer)) {
+            this.merchant.notifyTrade(this.currentOffer);
+            this.merchant.notifyTradeUpdated(getStack(2));
         }
     }
 
-    @Nullable
-    private MerchantOffer resolveMatchingOffer(MerchantOffer offer) {
-        if (offer == null || offer.isOutOfStock()) {
-            return null;
+    protected boolean executeTrade(MerchantOffer offer) {
+        if (offer.isOutOfStock()) {
+            return false;
         }
         ItemStack in0 = getStack(0);
         ItemStack in1 = getStack(1);
-        if (matchesOfferOrder(offer, in0, in1) || matchesOfferOrder(offer, in1, in0)) {
-            return offer;
-        }
-        return null;
-    }
-
-    private static boolean matchesOfferOrder(MerchantOffer offer, ItemStack a, ItemStack b) {
-        ItemStack costA = offer.getBaseCostA();
-        ItemStack costB = offer.getCostB();
-        if (costA.isEmpty() || a.isEmpty()) {
+        if (!offer.satisfiedBy(in0, in1) && !offer.satisfiedBy(in1, in0)) {
             return false;
         }
-        if (!ItemStack.isSameItemSameComponents(a, costA) || a.getCount() < costA.getCount()) {
+
+        ItemStack result = offer.assemble();
+        if (result.isEmpty()
+                || ClayiumTransfer.canProduceItemStack(result, this.items, 2, 3, getInventoryStackLimit(2)) < result.getCount()) {
             return false;
         }
-        if (costB.isEmpty()) {
-            return true;
-        }
-        return !b.isEmpty() && ItemStack.isSameItemSameComponents(b, costB) && b.getCount() >= costB.getCount();
-    }
 
-    private boolean consumeOfferInputs(MerchantOffer offer) {
-        ItemStack in0 = getStack(0);
-        ItemStack in1 = getStack(1);
-        if (matchesOfferOrder(offer, in0, in1)) {
-            consumeCounts(0, offer.getBaseCostA().getCount(), 1, offer.getCostB().getCount());
-            return true;
+        // Vanilla applies special prices, demand and component predicates. Stage payment until CE is available.
+        ItemStack after0 = in0.copy();
+        ItemStack after1 = in1.copy();
+        if ((!offer.take(after0, after1) && !offer.take(after1, after0)) || !consumeClayEnergy(ENERGY_PER_TRADE)) {
+            return false;
         }
-        if (matchesOfferOrder(offer, in1, in0)) {
-            consumeCounts(1, offer.getBaseCostA().getCount(), 0, offer.getCostB().getCount());
-            return true;
-        }
-        return false;
-    }
-
-    private void consumeCounts(int slotA, int countA, int slotB, int countB) {
-        ItemStack a = getStack(slotA);
-        a.shrink(countA);
-        if (a.isEmpty()) {
-            setStack(slotA, ItemStack.EMPTY);
-        }
-        if (countB > 0) {
-            ItemStack b = getStack(slotB);
-            b.shrink(countB);
-            if (b.isEmpty()) {
-                setStack(slotB, ItemStack.EMPTY);
-            }
-        }
+        setStack(0, after0.isEmpty() ? ItemStack.EMPTY : after0);
+        setStack(1, after1.isEmpty() ? ItemStack.EMPTY : after1);
+        ClayiumTransfer.produceItemStack(result, this.items, 2, 3, getInventoryStackLimit(2));
+        markForSync();
+        return true;
     }
 
     @Override

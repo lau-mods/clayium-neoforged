@@ -4,6 +4,7 @@ import net.claustra01.clayium.registry.ClayiumEntities;
 import net.minecraft.core.particles.ItemParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -19,12 +20,13 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.IEntityWithComplexSpawn;
 
 /**
  * High-velocity clay projectile launched by {@link net.claustra01.clayium.item.ClayShooterItem}.
  * Maintains zero gravity and no drag for {@code lifespan} ticks, then rapidly decelerates and drops.
  */
-public class ClayBallEntity extends ThrowableItemProjectile {
+public class ClayBallEntity extends ThrowableItemProjectile implements IEntityWithComplexSpawn {
     protected int age = 0;
     protected int lifespan = 2;
     protected int damage = 5;
@@ -80,7 +82,26 @@ public class ClayBallEntity extends ThrowableItemProjectile {
 
     @Override
     protected double getDefaultGravity() {
-        return this.age < this.lifespan ? 0.0 : 0.45;
+        return this.age < this.lifespan ? 0.0 : 4.5;
+    }
+
+    @Override
+    public void writeSpawnData(RegistryFriendlyByteBuf buffer) {
+        Vec3 vel = this.getDeltaMovement();
+        buffer.writeDouble(vel.x);
+        buffer.writeDouble(vel.y);
+        buffer.writeDouble(vel.z);
+        buffer.writeVarInt(this.lifespan);
+        buffer.writeVarInt(this.damage);
+        buffer.writeBoolean(this.critical);
+    }
+
+    @Override
+    public void readSpawnData(RegistryFriendlyByteBuf buffer) {
+        this.setDeltaMovement(buffer.readDouble(), buffer.readDouble(), buffer.readDouble());
+        this.lifespan = buffer.readVarInt();
+        this.damage = buffer.readVarInt();
+        this.critical = buffer.readBoolean();
     }
 
     @Override
@@ -141,20 +162,28 @@ public class ClayBallEntity extends ThrowableItemProjectile {
         super.onHitBlock(result);
     }
 
+    protected boolean shouldTerminateOnHit(HitResult result) {
+        if (result instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity living) {
+            return living.getHealth() > 0.0F;
+        }
+        return true;
+    }
+
     @Override
     protected void onHit(HitResult result) {
+        Vec3 prevPos = this.position();
+        Vec3 hitPos = result.getLocation();
+        this.setPos(hitPos.x, hitPos.y, hitPos.z);
         super.onHit(result);
         if (!this.isRemoved()) {
             playImpactEffects();
-            boolean shouldDie = true;
-            if (result instanceof EntityHitResult ehr && ehr.getEntity() instanceof LivingEntity living) {
-                shouldDie = living.getHealth() > 0.0F;
-            }
-            if (shouldDie) {
+            if (shouldTerminateOnHit(result)) {
                 onProjectileTerminate();
                 if (!this.level().isClientSide) {
                     this.discard();
                 }
+            } else {
+                this.setPos(prevPos.x, prevPos.y, prevPos.z);
             }
         }
     }
@@ -179,13 +208,13 @@ public class ClayBallEntity extends ThrowableItemProjectile {
                     8, 0.05, 0.05, 0.05, 0.05
             );
             float speed = (float) this.getDeltaMovement().length();
-            if (speed >= 0.5F && this.age <= this.lifespan) {
+            if (speed >= 5.0F && this.age <= this.lifespan) {
                 serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY(), this.getZ(), 1, 0.0, 0.0, 0.0, 0.0);
                 this.level().playSound(
                         null, this.getX(), this.getY(), this.getZ(),
                         SoundEvents.GENERIC_EXPLODE.value(),
                         SoundSource.PLAYERS,
-                        Math.min(2.0F, 0.2F * speed),
+                        Math.min(2.0F, 0.06F * speed),
                         0.5F / (this.random.nextFloat() * 0.4F + 0.6F)
                 );
             }

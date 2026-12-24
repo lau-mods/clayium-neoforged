@@ -23,12 +23,11 @@ public class MultitrackBufferMenu extends ClayiumBaseMenu {
     private int storageSlotCount = 0;
 
     public MultitrackBufferMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public MultitrackBufferMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public MultitrackBufferMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.MULTITRACK_BUFFER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.buffer = be instanceof MultitrackBufferBlockEntity mb ? mb : null;
         this.container = this.buffer != null ? wrapContainer(this.buffer) : new SimpleContainer(60);
         initializeLayout();

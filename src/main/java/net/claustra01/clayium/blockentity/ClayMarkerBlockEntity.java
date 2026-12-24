@@ -82,7 +82,7 @@ public class ClayMarkerBlockEntity extends BlockEntity implements IAxisAlignedBB
             this.offsetX = 0;
             this.offsetY = 0;
             this.offsetZ = 0;
-            this.state = 1;
+            this.state = this.state == 0 ? 1 : 0;
         } else {
             this.offsetX = foundX;
             this.offsetY = foundY;
@@ -118,7 +118,7 @@ public class ClayMarkerBlockEntity extends BlockEntity implements IAxisAlignedBB
     }
 
     private boolean isMarkerAt(BlockPos pos) {
-        return this.level != null && this.level.getBlockState(pos).getBlock() instanceof ClayMarkerBlock;
+        return this.level != null && this.level.hasChunkAt(pos) && this.level.getBlockState(pos).getBlock() instanceof ClayMarkerBlock;
     }
 
     @Override
@@ -137,9 +137,8 @@ public class ClayMarkerBlockEntity extends BlockEntity implements IAxisAlignedBB
             return;
         }
         BlockState stateAt = this.level.getBlockState(markerPos);
-        if (stateAt.getBlock() instanceof ClayMarkerBlock) {
+        if (stateAt.getBlock() instanceof ClayMarkerBlock && this.level.removeBlock(markerPos, false)) {
             ItemStack drop = new ItemStack(stateAt.getBlock());
-            this.level.removeBlock(markerPos, false);
             this.level.addFreshEntity(new ItemEntity(
                     this.level,
                     this.worldPosition.getX() + 0.5,

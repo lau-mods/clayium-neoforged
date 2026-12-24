@@ -1,13 +1,11 @@
 package net.claustra01.clayium.client.screen;
 
-import com.mojang.blaze3d.systems.RenderSystem;
+import java.util.function.IntSupplier;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.blockentity.ClayContainerBlockEntity;
 import net.claustra01.clayium.menu.AreaActivatorMenu;
 import net.claustra01.clayium.util.ClayiumFormatting;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.AbstractButton;
-import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 
@@ -36,23 +34,15 @@ public class AreaActivatorScreen extends ClayiumBaseScreen<AreaActivatorMenu> {
                     this::sendGuiButton
             ));
         }
-        addRenderableWidget(new DynamicModeButton(
-                AreaActivatorMenu.BUTTON_CYCLE_TARGET,
-                this.leftPos + 144,
-                this.topPos + 16,
-                () -> 16 * (5 + this.menu.getTargetMode())
-        ));
-        addRenderableWidget(new DynamicModeButton(
-                AreaActivatorMenu.BUTTON_TOGGLE_RAYTRACE,
-                this.leftPos + 144,
-                this.topPos + 34,
-                () -> 16 * (8 + (this.menu.isRayTraceEnabled() ? 1 : 0))
-        ));
-        addRenderableWidget(new DynamicModeButton(
-                AreaActivatorMenu.BUTTON_TOGGLE_SNEAK,
-                this.leftPos + 144,
-                this.topPos + 52,
-                () -> 16 * (10 + (this.menu.isSneaking() ? 1 : 0))
+        addModeButton(AreaActivatorMenu.BUTTON_CYCLE_TARGET, 16, () -> 5 + this.menu.getTargetMode());
+        addModeButton(AreaActivatorMenu.BUTTON_TOGGLE_RAYTRACE, 34, () -> this.menu.isRayTraceEnabled() ? 9 : 8);
+        addModeButton(AreaActivatorMenu.BUTTON_TOGGLE_SNEAK, 52, () -> this.menu.isSneaking() ? 11 : 10);
+    }
+
+    private void addModeButton(int id, int y, IntSupplier column) {
+        addRenderableWidget(new ClayPictureButton(
+                id, this.leftPos + 144, this.topPos + y, 16, 16,
+                BUTTON_TEXTURE, () -> 16 * column.getAsInt(), 0, this::sendGuiButton
         ));
     }
 
@@ -74,43 +64,5 @@ public class AreaActivatorScreen extends ClayiumBaseScreen<AreaActivatorMenu> {
     @Override
     protected ClayContainerBlockEntity getEnergyPreviewSource() {
         return this.menu.getActivator();
-    }
-
-    private class DynamicModeButton extends AbstractButton {
-        private final int buttonId;
-        private final java.util.function.IntSupplier uSupplier;
-
-        DynamicModeButton(int buttonId, int x, int y, java.util.function.IntSupplier uSupplier) {
-            super(x, y, 16, 16, Component.empty());
-            this.buttonId = buttonId;
-            this.uSupplier = uSupplier;
-        }
-
-        @Override
-        public void onPress() {
-            sendGuiButton(this.buttonId);
-        }
-
-        @Override
-        protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-            RenderSystem.enableBlend();
-            int stateOffset = !this.active ? 2 : (isHoveredOrFocused() ? 1 : 0);
-            guiGraphics.blit(
-                    BUTTON_TEXTURE,
-                    getX(),
-                    getY(),
-                    this.uSupplier.getAsInt(),
-                    stateOffset * 16,
-                    16,
-                    16,
-                    256,
-                    256
-            );
-        }
-
-        @Override
-        protected void updateWidgetNarration(NarrationElementOutput narration) {
-            defaultButtonNarrationText(narration);
-        }
     }
 }

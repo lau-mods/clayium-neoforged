@@ -31,6 +31,7 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
     private static final int[] SLOTS_TOP = {0};
     private static final int[] SLOTS_BOTTOM = {2, 1};
     private static final int[] SLOTS_SIDES = {1};
+    private static final int[] OUTPUTS = {2, 3};
 
     private NonNullList<ItemStack> items = NonNullList.withSize(5, ItemStack.EMPTY);
     public int cookTime = 0;
@@ -51,8 +52,6 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
     }
 
     private void tickAutoExtractToNeighbors(Level level, BlockPos pos) {
-        int[] fromSlots = {2, 3};
-        IItemHandler source = getItemHandler(Direction.DOWN);
         for (Direction dir : Direction.values()) {
             if (getStack(2).isEmpty() && getStack(3).isEmpty()) {
                 break;
@@ -61,12 +60,18 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
             if (target == null) {
                 continue;
             }
-            int[] toSlots = new int[target.getSlots()];
-            for (int i = 0; i < toSlots.length; i++) {
-                toSlots[i] = i;
-            }
-            ClayiumTransfer.transfer(source, fromSlots, target, toSlots, 1);
+            transferOutputs(target);
         }
+    }
+
+    void transferOutputs(IItemHandler target) {
+        // Auto-eject both results in order. The external bottom handler maps
+        // to the primary result and the tool, not to the two result slots.
+        int[] toSlots = new int[target.getSlots()];
+        for (int i = 0; i < toSlots.length; i++) {
+            toSlots[i] = i;
+        }
+        ClayiumTransfer.transfer(new WorkTableItemHandler(null, OUTPUTS), new int[]{0, 1}, target, toSlots, 1);
     }
 
     public void setOverrideRecipesForTest(@Nullable Collection<ClayWorkTableRecipe> recipes) {
@@ -236,7 +241,8 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
     }
 
     public IItemHandler getItemHandler(@Nullable Direction side) {
-        return new WorkTableItemHandler(side);
+        int[] slots = side == null || side == Direction.DOWN ? SLOTS_BOTTOM : side == Direction.UP ? SLOTS_TOP : SLOTS_SIDES;
+        return new WorkTableItemHandler(side, slots);
     }
 
     @Override
@@ -262,28 +268,20 @@ public class ClayWorkTableBlockEntity extends BlockEntity {
         @Nullable
         private final Direction side;
 
-        private WorkTableItemHandler(@Nullable Direction side) {
-            this.side = side;
-        }
+        private final int[] slots;
 
-        private int[] accessibleSlots() {
-            if (this.side == null || this.side == Direction.DOWN) {
-                return SLOTS_BOTTOM;
-            }
-            if (this.side == Direction.UP) {
-                return SLOTS_TOP;
-            }
-            return SLOTS_SIDES;
+        private WorkTableItemHandler(@Nullable Direction side, int[] slots) {
+            this.side = side;
+            this.slots = slots;
         }
 
         private int mapSlot(int index) {
-            int[] slots = accessibleSlots();
-            return index >= 0 && index < slots.length ? slots[index] : -1;
+            return index >= 0 && index < this.slots.length ? this.slots[index] : -1;
         }
 
         @Override
         public int getSlots() {
-            return accessibleSlots().length;
+            return this.slots.length;
         }
 
         @Override

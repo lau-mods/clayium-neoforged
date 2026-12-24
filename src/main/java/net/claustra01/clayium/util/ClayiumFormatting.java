@@ -107,6 +107,9 @@ public final class ClayiumFormatting {
         if (resonance < 1000.0) {
             return String.format("%.1f", resonance);
         }
+        if (resonance >= Long.MAX_VALUE) {
+            return String.format(java.util.Locale.ROOT, "%.3g", resonance);
+        }
         return formatStackSize((long) resonance);
     }
 

@@ -41,7 +41,7 @@ public class StorageContainerUpgradeRecipe extends CustomRecipe {
                     new StorageContentData(Items.AIR, 0L, Integer.MAX_VALUE));
         } else {
             upgraded.set(ClayiumDataComponents.STORAGE_CONTENT.get(),
-                    new StorageContentData(existing.item(), existing.count(), Integer.MAX_VALUE));
+                    new StorageContentData(existing.item(), existing.count(), Integer.MAX_VALUE, existing.components(), existing.filter()));
         }
         return upgraded;
     }

@@ -81,16 +81,20 @@ public class TieredBlockItem extends BlockItem implements ITieredItem, IClayEner
                 ));
             }
         } else if (block instanceof MetalChestBlock chest) {
-            tooltip.add(Component.translatable("tooltip.MetalChest.capacity1", chest.getCols() * chest.getRows())
-                    .withStyle(ChatFormatting.GRAY));
-            if (chest.getPages() > 1) {
-                tooltip.add(Component.translatable("tooltip.MetalChest.capacity2", chest.getPages())
+            int cols = chest.getCols();
+            int rows = chest.getRows();
+            int pages = chest.getPages();
+            if (pages > 1) {
+                tooltip.add(Component.translatable("tooltip.MetalChest.capacity2", cols, rows, pages, cols * rows * pages)
+                        .withStyle(ChatFormatting.GRAY));
+            } else {
+                tooltip.add(Component.translatable("tooltip.MetalChest.capacity1", cols, rows, cols * rows)
                         .withStyle(ChatFormatting.GRAY));
             }
         } else if (block instanceof StorageContainerBlock) {
             StorageContentData data = stack.get(ClayiumDataComponents.STORAGE_CONTENT.get());
             if (data != null && data.item() != Items.AIR && data.count() > 0L) {
-                tooltip.add(new ItemStack(data.item()).getHoverName().copy().withStyle(ChatFormatting.GRAY));
+                tooltip.add(data.template().getHoverName().copy().withStyle(ChatFormatting.GRAY));
                 tooltip.add(Component.literal(data.count() + "/" + Math.max(data.maxStorage(), StorageContentData.DEFAULT_MAX_STORAGE))
                         .withStyle(ChatFormatting.GRAY));
             } else if (StorageContainerBlock.isUpgradedStack(stack)) {

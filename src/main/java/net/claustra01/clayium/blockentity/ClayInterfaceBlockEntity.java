@@ -1,6 +1,6 @@
 package net.claustra01.clayium.blockentity;
 
-import java.util.List;
+import java.util.HashSet;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.filter.ClayiumFilterMatcher;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
@@ -60,8 +60,11 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
             this.coreDimension = null;
             return true;
         }
+        if (this.level == null || this.level.getServer() == null || this.level.getServer().getLevel(dimension) == null) {
+            return false;
+        }
         this.coreDimension = dimension;
-        return getCoreLevel() != null;
+        return true;
     }
 
     @Override
@@ -81,11 +84,20 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
 
     @Nullable
     public ClayContainerBlockEntity getCore() {
+        if (this.level != null && this.level.isClientSide) {
+            return this.synced ? resolveCore() : null;
+        }
         return this.core;
     }
 
     @Nullable
     public Level getCoreLevel() {
+        ClayContainerBlockEntity target = getCore();
+        return target != null ? target.getLevel() : getLinkLevel();
+    }
+
+    @Nullable
+    private Level getLinkLevel() {
         if (this.level == null) {
             return null;
         }
@@ -98,46 +110,77 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
         return null;
     }
 
-    public boolean syncCoreBlock() {
-        Level targetLevel = getCoreLevel();
-        if (targetLevel != null
-                && (this.coreOffsetX != 0 || this.coreOffsetY != 0 || this.coreOffsetZ != 0 || this.coreDimension != null)) {
-            BlockPos targetPos = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
-            BlockEntity te = targetLevel.getBlockEntity(targetPos);
-            if (te instanceof ClayContainerBlockEntity cc && cc != this && cc.acceptInterfaceSync()) {
-                this.core = cc;
-                this.listSlotsInsert.clear();
-                this.listSlotsInsert.addAll(cc.listSlotsInsert);
-                this.listSlotsExtract.clear();
-                this.listSlotsExtract.addAll(cc.listSlotsExtract);
-                for (int i = 0; i < 6; i++) {
-                    if (this.insertRoutes[i] >= this.listSlotsInsert.size()) {
-                        this.insertRoutes[i] = ROUTE_DISABLED;
-                    }
-                    if (this.extractRoutes[i] >= this.listSlotsExtract.size()) {
-                        this.extractRoutes[i] = ROUTE_DISABLED;
-                    }
+    @Nullable
+    ClayContainerBlockEntity linkedContainer() {
+        Level targetLevel = getLinkLevel();
+        if (targetLevel == null || (this.coreDimension == null && getCoreBlockOffset().equals(BlockPos.ZERO))) {
+            return null;
+        }
+        BlockPos targetPos = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
+        if (!targetLevel.hasChunkAt(targetPos)) {
+            return null;
+        }
+        BlockEntity te = targetLevel.getBlockEntity(targetPos);
+        return te instanceof ClayContainerBlockEntity cc && !cc.isRemoved() && cc.acceptInterfaceSync() ? cc : null;
+    }
+
+    @Nullable
+    private ClayContainerBlockEntity resolveCore() {
+        ClayContainerBlockEntity target = linkedContainer();
+        if (target instanceof ClayInterfaceBlockEntity) {
+            // Follow configured links, not stale cached cores. A cycle must never
+            // reach capability delegation, GUI opening or recursive IO rendering.
+            var visited = new HashSet<ClayInterfaceBlockEntity>();
+            visited.add(this);
+            while (target instanceof ClayInterfaceBlockEntity relay) {
+                if (!visited.add(relay)) {
+                    return null;
                 }
-                this.autoInsert = cc.autoInsert;
-                this.autoExtract = cc.autoExtract;
-                this.maxAutoInsert = cc.maxAutoInsert;
-                this.maxAutoInsertDefault = cc.maxAutoInsertDefault;
-                this.maxAutoExtract = cc.maxAutoExtract;
-                this.maxAutoExtractDefault = cc.maxAutoExtractDefault;
-                this.autoInsertInterval = cc.autoInsertInterval;
-                this.autoExtractInterval = cc.autoExtractInterval;
-                this.clayEnergySlot = cc.clayEnergySlot;
-                this.slotsDrop = new int[0];
-                this.synced = true;
-                return true;
+                target = relay.linkedContainer();
             }
         }
-        this.core = null;
-        this.synced = false;
-        this.autoInsert = false;
-        this.autoExtract = false;
-        this.slotsDrop = new int[0];
-        return false;
+        return target;
+    }
+
+    public boolean syncCoreBlock() {
+        ClayContainerBlockEntity target = resolveCore();
+        boolean changed = this.core != target || this.synced != (target != null);
+        this.core = target;
+        if (this.level == null || !this.level.isClientSide) {
+            this.synced = target != null;
+            if (changed && this.level != null) {
+                this.level.invalidateCapabilities(this.worldPosition);
+                super.markForSync();
+            }
+        }
+        this.listSlotsInsert.clear();
+        this.listSlotsExtract.clear();
+        if (target == null) {
+            this.autoInsert = false;
+            this.autoExtract = false;
+            this.clayEnergySlot = -1;
+            return false;
+        }
+        this.listSlotsInsert.addAll(target.listSlotsInsert);
+        this.listSlotsExtract.addAll(target.listSlotsExtract);
+        for (int i = 0; i < 6; i++) {
+            if (this.insertRoutes[i] >= this.listSlotsInsert.size()) {
+                this.insertRoutes[i] = ROUTE_DISABLED;
+            }
+            if (this.extractRoutes[i] >= this.listSlotsExtract.size()) {
+                this.extractRoutes[i] = ROUTE_DISABLED;
+            }
+        }
+        this.autoInsert = target.autoInsert;
+        this.autoExtract = target.autoExtract;
+        this.maxAutoInsert = target.maxAutoInsert;
+        this.maxAutoInsertDefault = target.maxAutoInsertDefault;
+        this.maxAutoExtract = target.maxAutoExtract;
+        this.maxAutoExtractDefault = target.maxAutoExtractDefault;
+        this.autoInsertInterval = target.autoInsertInterval;
+        this.autoExtractInterval = target.autoExtractInterval;
+        this.clayEnergySlot = target.clayEnergySlot;
+        return true;
     }
 
     @Override
@@ -194,7 +237,7 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
         if (mode == 90 || mode == 91) {
             return true;
         }
-        return syncCoreBlock() && super.isUsableTool(stack, player, hitFace);
+        return mode != -1 && (this.level != null && this.level.isClientSide ? this.synced : syncCoreBlock());
     }
 
     @Override
@@ -281,7 +324,6 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        syncCoreBlock();
         super.saveAdditional(tag, registries);
         tag.putInt("CoreBlockX", this.coreOffsetX);
         tag.putInt("CoreBlockY", this.coreOffsetY);
@@ -349,29 +391,7 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
             if (d == null) {
                 return stack;
             }
-            if (this.side != null) {
-                RelativeSide rel = toRelativeSide(this.side);
-                ItemStack filter = ClayInterfaceBlockEntity.this.filters.get(rel.id());
-                if (ClayiumFilterMatcher.isFilter(filter) && !ClayiumFilterMatcher.match(filter, stack)) {
-                    return stack;
-                }
-                List<int[]> insertRoutesList = ClayInterfaceBlockEntity.this.listSlotsInsert;
-                int route = ClayInterfaceBlockEntity.this.insertRoutes[rel.id()];
-                if (route < 0 || route >= insertRoutesList.size()) {
-                    return stack;
-                }
-                boolean slotAllowed = false;
-                for (int candidate : insertRoutesList.get(route)) {
-                    if (candidate == slot) {
-                        slotAllowed = true;
-                        break;
-                    }
-                }
-                if (!slotAllowed) {
-                    return stack;
-                }
-            }
-            return d.insertItem(slot, stack, simulate);
+            return allowsInsert(slot, stack) ? d.insertItem(slot, stack, simulate) : stack;
         }
 
         @Override
@@ -380,28 +400,8 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
             if (d == null) {
                 return ItemStack.EMPTY;
             }
-            if (this.side != null) {
-                RelativeSide rel = toRelativeSide(this.side);
-                ItemStack cur = d.getStackInSlot(slot);
-                ItemStack filter = ClayInterfaceBlockEntity.this.filters.get(rel.id());
-                if (ClayiumFilterMatcher.isFilter(filter) && !ClayiumFilterMatcher.match(filter, cur)) {
-                    return ItemStack.EMPTY;
-                }
-                List<int[]> extractRoutesList = ClayInterfaceBlockEntity.this.listSlotsExtract;
-                int route = ClayInterfaceBlockEntity.this.extractRoutes[rel.id()];
-                if (route < 0 || route >= extractRoutesList.size()) {
-                    return ItemStack.EMPTY;
-                }
-                boolean slotAllowed = false;
-                for (int candidate : extractRoutesList.get(route)) {
-                    if (candidate == slot) {
-                        slotAllowed = true;
-                        break;
-                    }
-                }
-                if (!slotAllowed) {
-                    return ItemStack.EMPTY;
-                }
+            if (this.side != null && !canExtractFromSide(slot, d.getStackInSlot(slot), toRelativeSide(this.side))) {
+                return ItemStack.EMPTY;
             }
             return d.extractItem(slot, amount, simulate);
         }
@@ -412,10 +412,20 @@ public class ClayInterfaceBlockEntity extends TieredClayContainerBlockEntity imp
             return d != null ? d.getSlotLimit(slot) : 64;
         }
 
+        private boolean allowsInsert(int slot, ItemStack stack) {
+            if (this.side == null) {
+                return true;
+            }
+            RelativeSide rel = toRelativeSide(this.side);
+            ItemStack filter = getFilter(rel);
+            return (!ClayiumFilterMatcher.isFilter(filter) || ClayiumFilterMatcher.match(filter, stack))
+                    && canInsertItemUnsafe(slot, stack, getInsertRoute(rel));
+        }
+
         @Override
         public boolean isItemValid(int slot, ItemStack stack) {
             IItemHandler d = delegate();
-            return d != null && d.isItemValid(slot, stack);
+            return d != null && allowsInsert(slot, stack) && d.isItemValid(slot, stack);
         }
     }
 }

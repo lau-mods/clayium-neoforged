@@ -36,6 +36,9 @@ public final class ClayiumFluidTransfer {
             return 0;
         }
         BlockPos targetPos = pos.relative(worldDir);
+        if (!level.hasChunkAt(targetPos)) {
+            return 0;
+        }
         IFluidHandler target = level.getCapability(Capabilities.FluidHandler.BLOCK, targetPos, worldDir.getOpposite());
         if (target == null) {
             return 0;
@@ -59,12 +62,20 @@ public final class ClayiumFluidTransfer {
             return 0;
         }
         BlockPos sourcePos = pos.relative(worldDir);
+        if (!level.hasChunkAt(sourcePos)) {
+            return 0;
+        }
         IFluidHandler source = level.getCapability(Capabilities.FluidHandler.BLOCK, sourcePos, worldDir.getOpposite());
         if (source == null) {
             return 0;
         }
-        FluidStack moved = FluidUtil.tryFluidTransfer(dest, source, maxMb, true);
-        return moved.getAmount();
+        // A generic drain chooses the first available fluid, which may not match
+        // a partially filled buffer even when another source tank has that fluid.
+        if (dest.getTanks() == 1 && !dest.getFluidInTank(0).isEmpty()) {
+            FluidStack requested = dest.getFluidInTank(0).copyWithAmount(maxMb);
+            return FluidUtil.tryFluidTransfer(dest, source, requested, true).getAmount();
+        }
+        return FluidUtil.tryFluidTransfer(dest, source, maxMb, true).getAmount();
     }
 
     /**

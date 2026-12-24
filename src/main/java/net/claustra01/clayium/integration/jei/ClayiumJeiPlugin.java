@@ -239,7 +239,7 @@ public class ClayiumJeiPlugin implements IModPlugin {
         });
 
         registration.addRecipeClickArea(
-                ClayWorkTableScreen.class, 48, 29, 80, 16, ClayiumJeiRecipeTypes.CLAY_WORK_TABLE);
+                ClayWorkTableScreen.class, 48, 33, 80, 12, ClayiumJeiRecipeTypes.CLAY_WORK_TABLE);
         registration.addRecipeClickArea(
                 ClayCraftingTableScreen.class, 89, 35, 24, 17, RecipeTypes.CRAFTING);
     }

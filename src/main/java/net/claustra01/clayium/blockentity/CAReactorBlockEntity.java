@@ -348,8 +348,9 @@ public class CAReactorBlockEntity extends AbstractMultiblockMachineBlockEntity {
 
     @Override
     public boolean canProceedCraftWhenConstructed() {
-        if (!getStack(2).isEmpty()) {
-            return true;
+        ItemStack work = getStack(2);
+        if (!work.isEmpty()) {
+            return canFitOutputStack(1, work);
         }
         ItemStack antimatter = new ItemStack(ClayiumItems.byPath("antimatter").get());
         ItemStack in = getStack(0);

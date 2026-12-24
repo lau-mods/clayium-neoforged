@@ -21,12 +21,11 @@ public class EnergyOnlyMenu extends ClayiumBaseMenu {
     private final int[] energyShorts = new int[4];
 
     public EnergyOnlyMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public EnergyOnlyMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public EnergyOnlyMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.ENERGY_ONLY.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.containerEntity = be instanceof ClayContainerBlockEntity cc ? cc : null;
         initializeLayout();
 

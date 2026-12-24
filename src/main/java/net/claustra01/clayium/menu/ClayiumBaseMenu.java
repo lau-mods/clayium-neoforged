@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.BooleanSupplier;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -14,6 +15,9 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.EntityBlock;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Base {@link AbstractContainerMenu} for Clayium screens preserving exact 1.7.10 {@code ContainerTemp} layout metrics,
@@ -33,6 +37,8 @@ public abstract class ClayiumBaseMenu extends AbstractContainerMenu {
     protected final Block expectedBlock;
     @Nullable
     private final BooleanSupplier customValidityCheck;
+    @Nullable
+    private final BlockEntity interactionBlock;
 
     protected int machineSlotCount = 0;
 
@@ -47,8 +53,29 @@ public abstract class ClayiumBaseMenu extends AbstractContainerMenu {
         this.playerInventory = playerInventory;
         this.level = playerInventory.player.level();
         this.interactionPos = interactionPos;
+        this.interactionBlock = interactionPos == null ? null : this.level.getBlockEntity(interactionPos);
         this.expectedBlock = expectedBlock;
         this.customValidityCheck = customValidityCheck;
+    }
+
+    public static void writeTarget(FriendlyByteBuf buf, BlockEntity target, BlockPos interactionPos) {
+        buf.writeBlockPos(target.getBlockPos());
+        buf.writeVarInt(Block.getId(target.getBlockState()));
+        buf.writeBlockPos(interactionPos);
+    }
+
+    // The linked core can be outside the client view distance or in a different dimension.
+    // Only the layout comes from the state. Slots and progress use normal menu synchronization.
+    protected static BlockEntity readTarget(FriendlyByteBuf buf) {
+        BlockPos pos = buf.readBlockPos();
+        BlockState state = Block.stateById(buf.readVarInt());
+        if (state.getBlock() instanceof EntityBlock block) {
+            BlockEntity target = block.newBlockEntity(pos, state);
+            if (target != null) {
+                return target;
+            }
+        }
+        throw new IllegalArgumentException("Invalid Clayium menu target " + state);
     }
 
     protected final void initializeLayout() {
@@ -108,6 +135,10 @@ public abstract class ClayiumBaseMenu extends AbstractContainerMenu {
             return false;
         }
         if (this.interactionPos != null) {
+            if (player.level() != this.level || this.interactionBlock == null || this.interactionBlock.isRemoved()
+                    || this.level.getBlockEntity(this.interactionPos) != this.interactionBlock) {
+                return false;
+            }
             if (this.expectedBlock != null && !this.level.getBlockState(this.interactionPos).is(this.expectedBlock)) {
                 return false;
             }

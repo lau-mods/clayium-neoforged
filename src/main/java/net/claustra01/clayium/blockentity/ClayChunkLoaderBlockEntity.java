@@ -30,13 +30,4 @@ public class ClayChunkLoaderBlockEntity extends TieredClayContainerBlockEntity {
             this.forcedLoaded = true;
         }
     }
-
-    @Override
-    public void setRemoved() {
-        if (this.forcedLoaded && this.level instanceof ServerLevel serverLevel) {
-            ClayiumChunkLoading.forceSquare3x3(serverLevel, this.worldPosition, false);
-            this.forcedLoaded = false;
-        }
-        super.setRemoved();
-    }
 }

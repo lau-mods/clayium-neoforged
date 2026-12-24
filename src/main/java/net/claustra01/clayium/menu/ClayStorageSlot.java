@@ -23,12 +23,13 @@ public class ClayStorageSlot extends ClaySlot {
 
     @Override
     public int getMaxStackSize() {
-        return 64;
+        return this.storage.isVacuumContainer() ? 64
+                : Math.clamp(this.storage.getMaxStorageSize() - this.storage.getStoredCount(), 0, 64);
     }
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
-        return Math.min(64, stack.getMaxStackSize());
+        return Math.min(getMaxStackSize(), stack.getMaxStackSize());
     }
 
     @Override

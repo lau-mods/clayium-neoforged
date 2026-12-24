@@ -32,6 +32,23 @@ public class CACondenserBlockEntity extends SimpleClayMachineBlockEntity {
     }
 
     @Override
+    public boolean canProceedCraft() {
+        ItemStack source = getStack(2).isEmpty() ? getStack(0) : getStack(2);
+        ClayMachineRecipe recipe = findRecipe(source);
+        if (recipe == null || recipe.results().isEmpty()) {
+            return false;
+        }
+        return canFitOutputStack(1, multiplyResult(recipe.results().getFirst()));
+    }
+
+    private ItemStack multiplyResult(ItemStack base) {
+        ItemStack result = base.copy();
+        int multiplied = (int) ((double) result.getCount() * (Math.log(Math.max(1.0, getResonance())) + 1.0));
+        result.setCount(Math.min(result.getMaxStackSize(), Math.max(1, multiplied)));
+        return result;
+    }
+
+    @Override
     public void proceedCraft() {
         if (getStack(2).isEmpty()) {
             ClayMachineRecipe recipe = findRecipe(getStack(0));
@@ -63,16 +80,8 @@ public class CACondenserBlockEntity extends SimpleClayMachineBlockEntity {
                 this.machineCraftTime = 0L;
                 this.machineConsumingEnergy = 0L;
                 if (recipe != null && !recipe.results().isEmpty()) {
-                    ItemStack result = recipe.results().getFirst().copy();
-                    int multiplied = (int) ((double) result.getCount() * (Math.log(Math.max(1.0, getResonance())) + 1.0));
-                    result.setCount(Math.min(result.getMaxStackSize(), Math.max(1, multiplied)));
-                    ItemStack existing = getStack(1);
-                    if (existing.isEmpty()) {
-                        setStack(1, result);
-                    } else if (ItemStack.isSameItemSameComponents(existing, result)) {
-                        existing.setCount(Math.min(existing.getMaxStackSize(), existing.getCount() + result.getCount()));
-                        markForSync();
-                    }
+                    ItemStack result = multiplyResult(recipe.results().getFirst());
+                    addOutputStack(1, result);
                     ItemStack buf = getStack(2);
                     buf.shrink(recipe.inputs().get(0).count());
                     if (buf.isEmpty()) {

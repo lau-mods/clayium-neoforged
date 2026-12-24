@@ -165,20 +165,32 @@ public class LaserInterfaceBlockEntity extends TieredClayContainerBlockEntity
             return null;
         }
         BlockPos corePos = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
+        if (!coreLevel.hasChunkAt(corePos)) {
+            return null;
+        }
         BlockEntity be = coreLevel.getBlockEntity(corePos);
         return be instanceof IClayLaserMachine machine && be != this ? machine : null;
     }
 
     public boolean syncCoreBlock() {
-        if (getCoreLaserMachine() == null) {
-            this.coreOffsetX = 0;
-            this.coreOffsetY = 0;
-            this.coreOffsetZ = 0;
+        if (this.level == null || this.level.isClientSide) {
+            return this.synced;
+        }
+        Level coreLevel = getCoreLevel();
+        if (coreLevel == null
+                || (this.coreOffsetX == 0 && this.coreOffsetY == 0 && this.coreOffsetZ == 0 && this.coreDimension == null)) {
             this.synced = false;
             return false;
         }
-        this.synced = true;
-        return true;
+        BlockPos corePos = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
+        if (!coreLevel.hasChunkAt(corePos)) {
+            this.synced = false;
+            return false;
+        }
+        BlockEntity be = coreLevel.getBlockEntity(corePos);
+        boolean valid = be instanceof IClayLaserMachine && be != this;
+        this.synced = valid;
+        return valid;
     }
 
     @Override
@@ -198,7 +210,6 @@ public class LaserInterfaceBlockEntity extends TieredClayContainerBlockEntity
 
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
-        syncCoreBlock();
         super.saveAdditional(tag, registries);
         tag.putInt("CoreBlockX", this.coreOffsetX);
         tag.putInt("CoreBlockY", this.coreOffsetY);
@@ -227,7 +238,6 @@ public class LaserInterfaceBlockEntity extends TieredClayContainerBlockEntity
         } else {
             this.coreDimension = null;
         }
-        syncCoreBlock();
     }
 
     @Override

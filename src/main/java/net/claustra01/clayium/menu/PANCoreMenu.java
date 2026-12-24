@@ -10,6 +10,7 @@ import net.claustra01.clayium.registry.ClayiumMenus;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
@@ -24,12 +25,11 @@ public class PANCoreMenu extends ClayiumBaseMenu {
     private int syncRevision = 0;
 
     public PANCoreMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public PANCoreMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public PANCoreMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.PAN_CORE.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.panCore = be instanceof PANCoreBlockEntity core ? core : null;
         initializeLayout();
     }
@@ -42,6 +42,12 @@ public class PANCoreMenu extends ClayiumBaseMenu {
     @Override
     protected void addMachineSlots() {
         // PAN Core displays the synchronized item ledger directly without container slots.
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return (this.level.isClientSide || (this.panCore != null && !this.panCore.isRemoved()))
+                && super.stillValid(player);
     }
 
     @Override

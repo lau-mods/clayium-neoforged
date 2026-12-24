@@ -19,6 +19,7 @@ import net.claustra01.clayium.recipe.CountedIngredient;
 import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.registry.ClayiumItems;
+import net.claustra01.clayium.util.CompressedClayHelper;
 import net.claustra01.clayium.util.ProgressionRate;
 import net.claustra01.clayium.util.UtilTier;
 import net.minecraft.core.NonNullList;
@@ -45,22 +46,6 @@ public final class ClayiumJeiCatalog {
     public static final ResourceLocation PLUGIN_UID = ClayiumMod.id("jei_plugin");
     public static final TagKey<Item> LITHIUM_INGOT_TAG =
             ItemTags.create(ResourceLocation.fromNamespaceAndPath("c", "ingots/lithium"));
-
-    public static final String[] COMPRESSED_CLAY_PATHS = {
-            "dense_clay",
-            "compressed_clay",
-            "industrial_clay",
-            "advanced_industrial_clay",
-            "energetic_clay",
-            "compressed_energetic_clay",
-            "double_compressed_energetic_clay",
-            "triple_compressed_energetic_clay",
-            "quadruple_compressed_energetic_clay",
-            "quintuple_compressed_energetic_clay",
-            "sextuple_compressed_energetic_clay",
-            "septuple_compressed_energetic_clay",
-            "octuple_compressed_energetic_clay"
-    };
 
     public record MachineCategorySpec(
             String categoryId,
@@ -458,19 +443,6 @@ public final class ClayiumJeiCatalog {
         float[] baseCraftTimes = {4.0F, 3.0F, 2.0F};
         float[] efficiencies = {5000.0F, 50000.0F, 3000000.0F};
 
-        List<List<Ingredient>> inputsByTier = new ArrayList<>(13);
-        for (int t = 0; t <= 12; t++) {
-            List<Ingredient> list = new ArrayList<>();
-            list.add(Ingredient.of(ClayiumBlocks.byPath(COMPRESSED_CLAY_PATHS[t]).get()));
-            if (t == 2) {
-                list.add(Ingredient.of(Blocks.SAND));
-            }
-            if (t == 8) {
-                list.add(Ingredient.of(LITHIUM_INGOT_TAG));
-            }
-            inputsByTier.add(list);
-        }
-
         List<SolarClayFabricatorEntry> out = new ArrayList<>();
         for (int m = 0; m < paths.length; m++) {
             ItemStack machine = new ItemStack(ClayiumBlocks.byPath(paths[m]).get());
@@ -479,8 +451,15 @@ public final class ClayiumJeiCatalog {
             for (int t = 0; t <= acceptableTiers[m]; t++) {
                 long energy = t + 1 < 5 ? 0L : (long) Math.pow(10.0, t + 1);
                 long timeToCraft = Math.max(1L, (long) (Math.pow(baseCraftTimes[m], t) * (double) multCraftTime));
-                ItemStack result = new ItemStack(ClayiumBlocks.byPath(COMPRESSED_CLAY_PATHS[t + 1]).get());
-                for (Ingredient in : inputsByTier.get(t)) {
+                ItemStack result = CompressedClayHelper.getCompressedClay(t + 1);
+                List<Ingredient> inputs = new ArrayList<>(2);
+                inputs.add(Ingredient.of(CompressedClayHelper.getCompressedClay(t)));
+                if (t == 2) {
+                    inputs.add(Ingredient.of(Blocks.SAND));
+                } else if (t == 8) {
+                    inputs.add(Ingredient.of(LITHIUM_INGOT_TAG));
+                }
+                for (Ingredient in : inputs) {
                     out.add(new SolarClayFabricatorEntry(machine.copy(), in, result.copy(), timeToCraft, energy));
                 }
             }

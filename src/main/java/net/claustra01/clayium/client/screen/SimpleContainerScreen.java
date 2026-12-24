@@ -2,6 +2,7 @@ package net.claustra01.clayium.client.screen;
 
 import javax.annotation.Nullable;
 import net.claustra01.clayium.blockentity.ClayContainerBlockEntity;
+import net.claustra01.clayium.menu.AutoClayCondenserMenu;
 import net.claustra01.clayium.menu.AutoCrafterMenu;
 import net.claustra01.clayium.menu.ClayiumBaseMenu;
 import net.claustra01.clayium.menu.EnergyOnlyMenu;
@@ -21,7 +22,9 @@ public class SimpleContainerScreen<T extends ClayiumBaseMenu> extends ClayiumBas
     @Override
     protected void renderLabels(GuiGraphics guiGraphics, int mouseX, int mouseY) {
         super.renderLabels(guiGraphics, mouseX, mouseY);
-        if (this.menu instanceof AutoCrafterMenu ac) {
+        if (this.menu instanceof AutoClayCondenserMenu condenser) {
+            drawClayEnergyText(guiGraphics, condenser.getClayEnergy());
+        } else if (this.menu instanceof AutoCrafterMenu ac) {
             drawClayEnergyText(guiGraphics, ac.getClayEnergy());
         } else if (this.menu instanceof EnergyOnlyMenu eo) {
             drawClayEnergyText(guiGraphics, eo.getClayEnergy());

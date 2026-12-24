@@ -51,6 +51,7 @@ import net.claustra01.clayium.menu.AutoClayCondenserMenu;
 import net.claustra01.clayium.menu.AutoCrafterMenu;
 import net.claustra01.clayium.menu.AutoTraderMenu;
 import net.claustra01.clayium.menu.ClayCraftingTableMenu;
+import net.claustra01.clayium.menu.ClayiumBaseMenu;
 import net.claustra01.clayium.menu.DistributorMenu;
 import net.claustra01.clayium.menu.EnergyOnlyMenu;
 import net.claustra01.clayium.menu.FEGeneratorMenu;
@@ -64,6 +65,7 @@ import net.claustra01.clayium.menu.StorageContainerMenu;
 import net.claustra01.clayium.menu.WaterWheelMenu;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
+import net.claustra01.clayium.transfer.FluidContainerHelper;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -322,9 +324,12 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
             gen.onToolUse(stack, player, hit.getDirection());
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!stack.isEmpty()
-                && be instanceof FluidTranslatorBlockEntity
-                && FluidUtil.interactWithFluidHandler(player, hand, level, pos, hit.getDirection())) {
+        // FluidUtil modifies the held stack, player inventory and tank. The client
+        // only predicts the interaction, then receives the authoritative updates.
+        if (be instanceof FluidTranslatorBlockEntity buffer && !stack.isEmpty()
+                && (level.isClientSide
+                        ? FluidContainerHelper.isFluidContainer(stack)
+                        : FluidUtil.interactWithFluidHandler(player, hand, buffer.getTank()))) {
             return ItemInteractionResult.sidedSuccess(level.isClientSide);
         }
         return super.useItemOn(stack, state, level, pos, player, hand, hit);
@@ -353,7 +358,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     public static boolean hasContainerMenu(Level level, BlockPos pos) {
         BlockEntity be = level.getBlockEntity(pos);
         if (be instanceof ClayInterfaceBlockEntity iface) {
-            return iface.isSynced() && iface.getCore() != null;
+            return iface.isSynced();
         }
         if (be instanceof ClayChunkLoaderBlockEntity
                 || be instanceof LaserInterfaceBlockEntity
@@ -368,7 +373,7 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     public static boolean openMenuAt(Level level, BlockPos targetPos, BlockPos interactionPos, Player player) {
         BlockEntity be = level.getBlockEntity(targetPos);
         if (be instanceof ClayInterfaceBlockEntity iface) {
-            if (!iface.isSynced()) {
+            if (!iface.syncCoreBlock()) {
                 return false;
             }
             BlockEntity core = iface.getCore();
@@ -389,12 +394,96 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
         if (container instanceof FluidTranslatorBlockEntity) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new FluidBufferMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new FluidBufferMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof AutoClayCondenserBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new AutoClayCondenserMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof AutoCrafterBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new AutoCrafterMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof AutoTraderBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new AutoTraderMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof MultitrackBufferBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new MultitrackBufferMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof DistributorBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new DistributorMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof StorageContainerBlockEntity storage) {
+            boolean vacuum = storage.isVacuumContainer();
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new StorageContainerMenu(id, inv, container, interactionPos, vacuum),
                             title),
                     buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
+                        ClayiumBaseMenu.writeTarget(buf, container, interactionPos);
+                        buf.writeBoolean(vacuum);
                     });
+            return true;
+        }
+        if (container instanceof WaterWheelBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new WaterWheelMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof ClayCraftingTableBlockEntity) {
+            BlockPos chestPos = ClayCraftingTableMenu.findAdjacentChest(level, targetPos);
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new ClayCraftingTableMenu(id, inv, container, interactionPos, chestPos),
+                            title),
+                    buf -> ClayCraftingTableMenu.writeInitData(buf, container, interactionPos, chestPos));
+            return true;
+        }
+        if (container instanceof ClayEnergyLaserBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new EnergyOnlyMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
+            return true;
+        }
+        if (container instanceof BufferBlockEntity
+                || container instanceof net.claustra01.clayium.blockentity.MetalChestBlockEntity
+                || container instanceof CACollectorBlockEntity) {
+            player.openMenu(
+                    new SimpleMenuProvider(
+                            (id, inv, p) -> new NormalInventoryMenu(id, inv, container, interactionPos),
+                            title),
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
             return true;
         }
         if (container instanceof net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity machine) {
@@ -403,160 +492,37 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
                     : machine.getRecipeCategoryId();
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new ProcessingMachineMenu(id, inv, targetPos, interactionPos, catId),
+                            (id, inv, p) -> new ProcessingMachineMenu(id, inv, container, interactionPos, catId),
                             title),
                     buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
+                        ClayiumBaseMenu.writeTarget(buf, container, interactionPos);
                         buf.writeUtf(catId);
-                    });
-            return true;
-        }
-        if (container instanceof AutoClayCondenserBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new AutoClayCondenserMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof AutoCrafterBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new AutoCrafterMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof AutoTraderBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new AutoTraderMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof MultitrackBufferBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new MultitrackBufferMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof DistributorBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new DistributorMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof StorageContainerBlockEntity storage) {
-            boolean vacuum = storage.isVacuumContainer();
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new StorageContainerMenu(id, inv, targetPos, interactionPos, vacuum),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                        buf.writeBoolean(vacuum);
-                    });
-            return true;
-        }
-        if (container instanceof WaterWheelBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new WaterWheelMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof ClayCraftingTableBlockEntity) {
-            BlockPos chestPos = ClayCraftingTableMenu.findAdjacentChest(level, targetPos);
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new ClayCraftingTableMenu(id, inv, targetPos, interactionPos, chestPos),
-                            title),
-                    buf -> ClayCraftingTableMenu.writeInitData(buf, targetPos, interactionPos, chestPos));
-            return true;
-        }
-        if (container instanceof SolarClayFabricatorBlockEntity
-                || container instanceof ClayFabricatorBlockEntity
-                || container instanceof CreativeEnergySourceBlockEntity
-                || container instanceof ClayEnergyLaserBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new EnergyOnlyMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
-            return true;
-        }
-        if (container instanceof BufferBlockEntity
-                || container instanceof net.claustra01.clayium.blockentity.MetalChestBlockEntity
-                || container instanceof CACollectorBlockEntity) {
-            player.openMenu(
-                    new SimpleMenuProvider(
-                            (id, inv, p) -> new NormalInventoryMenu(id, inv, targetPos, interactionPos),
-                            title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
                     });
             return true;
         }
         if (container instanceof AreaMinerBlockEntity) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new AreaMinerMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new AreaMinerMenu(id, inv, container, interactionPos),
                             title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
             return true;
         }
         if (container instanceof AreaActivatorBlockEntity) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new AreaActivatorMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new AreaActivatorMenu(id, inv, container, interactionPos),
                             title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
             return true;
         }
         if (container instanceof PANAdapterBlockEntity adapter) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new PANAdapterMenu(id, inv, targetPos, interactionPos, adapter.getPageNum()),
+                            (id, inv, p) -> new PANAdapterMenu(id, inv, container, interactionPos, adapter.getPageNum()),
                             title),
                     buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
+                        ClayiumBaseMenu.writeTarget(buf, container, interactionPos);
                         buf.writeVarInt(adapter.getPageNum());
                     });
             return true;
@@ -564,12 +530,9 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
         if (container instanceof FEGeneratorBlockEntity) {
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new FEGeneratorMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new FEGeneratorMenu(id, inv, container, interactionPos),
                             title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
             return true;
         }
         if (container instanceof PANCoreBlockEntity core) {
@@ -577,12 +540,9 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
             core.refreshItemSet();
             player.openMenu(
                     new SimpleMenuProvider(
-                            (id, inv, p) -> new PANCoreMenu(id, inv, targetPos, interactionPos),
+                            (id, inv, p) -> new PANCoreMenu(id, inv, container, interactionPos),
                             title),
-                    buf -> {
-                        buf.writeBlockPos(targetPos);
-                        buf.writeBlockPos(interactionPos);
-                    });
+                    buf -> ClayiumBaseMenu.writeTarget(buf, container, interactionPos));
             if (player instanceof ServerPlayer sp && sp.containerMenu instanceof PANCoreMenu panMenu) {
                 net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(sp, panMenu.createSyncPayload());
             }
@@ -617,6 +577,10 @@ public class ClayContainerBlock extends Block implements ITieredBlock, EntityBlo
     @Override
     protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
         if (!state.is(newState.getBlock())) {
+            if (level instanceof net.minecraft.server.level.ServerLevel serverLevel
+                    && level.getBlockEntity(pos) instanceof ClayChunkLoaderBlockEntity) {
+                net.claustra01.clayium.world.ClayiumChunkLoading.forceSquare3x3(serverLevel, pos, false);
+            }
             if (level.getBlockEntity(pos) instanceof ClayContainerBlockEntity container) {
                 for (int slot : container.getSlotsToDrop()) {
                     ItemStack stack = container.getStack(slot);

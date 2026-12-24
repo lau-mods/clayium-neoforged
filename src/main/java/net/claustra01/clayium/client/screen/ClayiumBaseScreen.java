@@ -9,6 +9,7 @@ import net.claustra01.clayium.menu.ClayiumBaseMenu;
 import net.claustra01.clayium.menu.SlotTextureKind;
 import net.claustra01.clayium.network.GuiButtonPayload;
 import net.claustra01.clayium.util.ClayiumFormatting;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
@@ -148,6 +149,14 @@ public class ClayiumBaseScreen<T extends ClayiumBaseMenu> extends AbstractContai
         }
         ClayContainerBlockEntity container = getEnergyPreviewSource();
         if (container == null || container.clayEnergySlot < 0 || container.clayEnergySlot >= container.getInventorySize()) {
+            return;
+        }
+        if (container.getLevel() == null && Minecraft.getInstance().level != null
+                && Minecraft.getInstance().level.getBlockEntity(container.getBlockPos()) instanceof ClayContainerBlockEntity worldContainer
+                && worldContainer.getType() == container.getType()) {
+            container = worldContainer;
+        }
+        if (container.clayEnergySlot < 0 || container.clayEnergySlot >= container.getInventorySize()) {
             return;
         }
         ItemStack stack = container.getStack(container.clayEnergySlot);

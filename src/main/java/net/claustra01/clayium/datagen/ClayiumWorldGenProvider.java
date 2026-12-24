@@ -6,6 +6,7 @@ import java.util.concurrent.CompletableFuture;
 import net.claustra01.clayium.ClayiumMod;
 import net.claustra01.clayium.registry.ClayiumBlocks;
 import net.claustra01.clayium.registry.ClayiumFeatures;
+import net.claustra01.clayium.world.ClayOrePlacement;
 import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.HolderSet;
@@ -18,7 +19,6 @@ import net.minecraft.tags.BiomeTags;
 import net.minecraft.util.valueproviders.ConstantInt;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.levelgen.GenerationStep;
-import net.minecraft.world.level.levelgen.VerticalAnchor;
 import net.minecraft.world.level.levelgen.feature.ConfiguredFeature;
 import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.levelgen.feature.configurations.NoneFeatureConfiguration;
@@ -28,9 +28,6 @@ import net.minecraft.world.level.levelgen.feature.foliageplacers.BlobFoliagePlac
 import net.minecraft.world.level.levelgen.feature.stateproviders.BlockStateProvider;
 import net.minecraft.world.level.levelgen.feature.trunkplacers.StraightTrunkPlacer;
 import net.minecraft.world.level.levelgen.placement.BiomeFilter;
-import net.minecraft.world.level.levelgen.placement.CountPlacement;
-import net.minecraft.world.level.levelgen.placement.HeightRangePlacement;
-import net.minecraft.world.level.levelgen.placement.InSquarePlacement;
 import net.minecraft.world.level.levelgen.placement.PlacedFeature;
 import net.neoforged.neoforge.common.data.DatapackBuiltinEntriesProvider;
 import net.neoforged.neoforge.common.world.BiomeModifier;
@@ -95,24 +92,14 @@ public class ClayiumWorldGenProvider extends DatapackBuiltinEntriesProvider {
                 CLAY_ORE_VEIN_PF,
                 new PlacedFeature(
                         configured.getOrThrow(CLAY_ORE_VEIN_CF),
-                        List.of(
-                                CountPlacement.of(12),
-                                InSquarePlacement.spread(),
-                                HeightRangePlacement.uniform(VerticalAnchor.absolute(-16), VerticalAnchor.absolute(112)),
-                                BiomeFilter.biome()
-                        )
+                        List.of(ClayOrePlacement.defaults(false), BiomeFilter.biome())
                 )
         );
         context.register(
                 LARGE_DENSE_CLAY_ORE_VEIN_PF,
                 new PlacedFeature(
                         configured.getOrThrow(LARGE_DENSE_CLAY_ORE_VEIN_CF),
-                        List.of(
-                                CountPlacement.of(4),
-                                InSquarePlacement.spread(),
-                                HeightRangePlacement.uniform(VerticalAnchor.absolute(-56), VerticalAnchor.absolute(-24)),
-                                BiomeFilter.biome()
-                        )
+                        List.of(ClayOrePlacement.defaults(true), BiomeFilter.biome())
                 )
         );
     }

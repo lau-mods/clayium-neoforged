@@ -22,20 +22,19 @@ public class StorageContainerMenu extends ClayiumBaseMenu {
     private final boolean vacuumMode;
     private final ContainerData data;
     private int syncedStoredCount = 0;
-    private int syncedMaxStorageSize = 1024;
+    private int syncedMaxStorageSize = 65536;
 
     public StorageContainerMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos(), buf.readBoolean());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos(), buf.readBoolean());
     }
 
     public StorageContainerMenu(
             int containerId,
             Inventory playerInv,
-            BlockPos targetPos,
+            BlockEntity be,
             BlockPos interactionPos,
             boolean vacuumMode) {
         super(ClayiumMenus.STORAGE_CONTAINER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.storage = be instanceof StorageContainerBlockEntity sc ? sc : null;
         this.vacuumMode = vacuumMode || (this.storage != null && this.storage.isVacuumContainer());
 
@@ -223,6 +222,12 @@ public class StorageContainerMenu extends ClayiumBaseMenu {
                     storage.insertIntoStorage(stack, false);
                 }
             } else if (slot == 1) {
+                // Slot packets arrive before the full count. Never interpret a server
+                // preview as a removal from the client-side storage model.
+                if (level.isClientSide) {
+                    storage.setStack(0, stack.copyWithCount(1));
+                    return;
+                }
                 int current = Math.min(storage.getStoredCount(), storage.getStoredTemplate().getMaxStackSize());
                 int next = stack.isEmpty() ? 0 : stack.getCount();
                 if (next < current) {

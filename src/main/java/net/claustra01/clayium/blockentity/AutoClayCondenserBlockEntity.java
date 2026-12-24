@@ -45,47 +45,52 @@ public class AutoClayCondenserBlockEntity extends AbstractClayMachineBlockEntity
 
     @Override
     public boolean isItemValidForSlot(int slot, ItemStack stack) {
-        if (slot < 0 || slot >= 20) {
-            return slot == 21;
-        }
-        return CompressedClayHelper.getTierOfCompressedClay(stack, true) >= 0;
+        return (slot >= 0 && slot < 20 || slot == 21) && CompressedClayHelper.getTierOfCompressedClay(stack, false) >= 0;
+    }
+
+    @Override
+    public boolean canExtractItemUnsafe(int slot, ItemStack stack, int route) {
+        return super.canExtractItemUnsafe(slot, stack, route)
+                && CompressedClayHelper.getTierOfCompressedClay(stack, false)
+                >= CompressedClayHelper.getTierOfCompressedClay(getStack(21), false);
+    }
+
+    private static int plainClayTier(ItemStack stack) {
+        int tier = CompressedClayHelper.getTierOfCompressedClay(stack, false);
+        return tier >= 0 && ItemStack.isSameItemSameComponents(stack, CompressedClayHelper.getCompressedClay(tier))
+                ? tier : -1;
     }
 
     public int[] getQuantityOfClay() {
-        int[] num = new int[17];
-        for (int i = 0; i < num.length; i++) {
-            ItemStack sample = CompressedClayHelper.getCompressedClay(i);
-            if (sample.isEmpty()) {
-                continue;
+        int[] num = new int[CompressedClayHelper.MAX_CLAY_TIER + 1];
+        for (int slot = 0; slot < 20; slot++) {
+            ItemStack stack = getStack(slot);
+            int tier = plainClayTier(stack);
+            if (tier >= 0) {
+                num[tier] += stack.getCount();
             }
-            int count = 0;
-            for (int slot = 0; slot < 20; slot++) {
-                ItemStack s = getStack(slot);
-                if (!s.isEmpty() && ItemStack.isSameItemSameComponents(s, sample)) {
-                    count += s.getCount();
-                }
-            }
-            num[i] = count;
         }
         return num;
     }
 
     public void sortInventory() {
         int[] num = getQuantityOfClay();
-        for (int i = 0; i < 20; i++) {
-            this.items.set(i, ItemStack.EMPTY);
-        }
-        int i = 0;
-        int j = 0;
-        while (j < 17 && i < 20) {
-            if (num[j] == 0) {
-                j++;
+        int tier = 0;
+        for (int slot = 0; slot < 20; slot++) {
+            // Leave named stacks and items accepted by earlier builds intact.
+            ItemStack stack = getStack(slot);
+            if (!stack.isEmpty() && plainClayTier(stack) < 0) {
+                continue;
+            }
+            while (tier < num.length && num[tier] == 0) {
+                tier++;
+            }
+            if (tier == num.length) {
+                this.items.set(slot, ItemStack.EMPTY);
             } else {
-                int maxSize = Math.min(64, getInventoryStackLimit(i));
-                int size = Math.min(maxSize, num[j]);
-                num[j] -= size;
-                this.items.set(i, CompressedClayHelper.getCompressedClay(j, size));
-                i++;
+                int size = Math.min(getInventoryStackLimit(slot), num[tier]);
+                this.items.set(slot, CompressedClayHelper.getCompressedClay(tier, size));
+                num[tier] -= size;
             }
         }
         markForSync();
@@ -98,9 +103,9 @@ public class AutoClayCondenserBlockEntity extends AbstractClayMachineBlockEntity
 
     public int getConsumedClayTier() {
         int[] num = getQuantityOfClay();
-        int sampleTier = CompressedClayHelper.getTierOfCompressedClay(getStack(21), true);
-        int max = sampleTier != -1 ? sampleTier : 13;
-        for (int j = Math.min(max - 1, 12); j >= 0; j--) {
+        int sampleTier = CompressedClayHelper.getTierOfCompressedClay(getStack(21), false);
+        int max = sampleTier != -1 ? sampleTier : CompressedClayHelper.MAX_CLAY_TIER;
+        for (int j = max - 1; j >= 0; j--) {
             if (num[j] >= 9 && canCraftClayTier(j)) {
                 return j;
             }
@@ -112,7 +117,7 @@ public class AutoClayCondenserBlockEntity extends AbstractClayMachineBlockEntity
     public boolean canProceedCraft() {
         ItemStack buf = getStack(20);
         if (!buf.isEmpty()) {
-            int t = CompressedClayHelper.getTierOfCompressedClay(buf, true);
+            int t = CompressedClayHelper.getTierOfCompressedClay(buf, false);
             return t >= 0 && canCraftClayTier(t);
         }
         return getConsumedClayTier() != -1;
@@ -137,10 +142,11 @@ public class AutoClayCondenserBlockEntity extends AbstractClayMachineBlockEntity
             this.machineCraftTime++;
             this.doingWork = true;
             if (this.machineCraftTime >= this.machineTimeToCraft) {
-                int tier = CompressedClayHelper.getTierOfCompressedClay(getStack(20), true);
+                int tier = CompressedClayHelper.getTierOfCompressedClay(getStack(20), false);
                 ItemStack result = CompressedClayHelper.getCompressedClay(tier + 1);
                 setStack(20, ItemStack.EMPTY);
                 ClayiumTransfer.produceItemStack(result, this.items, 0, 20, getInventoryStackLimit(0));
+                sortInventory();
                 this.machineCraftTime = 0L;
                 if (this.externalControlState > 0) {
                     this.externalControlState--;
@@ -148,7 +154,6 @@ public class AutoClayCondenserBlockEntity extends AbstractClayMachineBlockEntity
                         this.externalControlState = -1;
                     }
                 }
-                markForSync();
             }
         }
     }

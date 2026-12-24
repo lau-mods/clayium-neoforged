@@ -2,6 +2,7 @@ package net.claustra01.clayium.client.screen;
 
 import com.mojang.blaze3d.systems.RenderSystem;
 import java.util.function.IntConsumer;
+import java.util.function.IntSupplier;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.components.AbstractButton;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
@@ -14,7 +15,7 @@ import net.minecraft.resources.ResourceLocation;
  */
 public class ClayPictureButton extends AbstractButton {
     private final ResourceLocation texture;
-    private final int u;
+    private final IntSupplier u;
     private final int v;
     private final int buttonId;
     private final IntConsumer onClick;
@@ -27,6 +28,19 @@ public class ClayPictureButton extends AbstractButton {
             int height,
             ResourceLocation texture,
             int u,
+            int v,
+            IntConsumer onClick) {
+        this(buttonId, x, y, width, height, texture, () -> u, v, onClick);
+    }
+
+    ClayPictureButton(
+            int buttonId,
+            int x,
+            int y,
+            int width,
+            int height,
+            ResourceLocation texture,
+            IntSupplier u,
             int v,
             IntConsumer onClick) {
         super(x, y, width, height, Component.empty());
@@ -44,16 +58,21 @@ public class ClayPictureButton extends AbstractButton {
         }
     }
 
+    protected int textureV() {
+        // Clicking keeps keyboard focus after the mouse leaves. Only the pointer selects the yellow row.
+        int row = !this.active ? 0 : (isHovered() ? 2 : 1);
+        return this.v + row * this.height;
+    }
+
     @Override
     protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
         RenderSystem.enableBlend();
-        int stateOffset = !this.active ? 0 : (isHoveredOrFocused() ? 2 : 1);
         guiGraphics.blit(
                 this.texture,
                 getX(),
                 getY(),
-                this.u,
-                this.v + stateOffset * this.height,
+                this.u.getAsInt(),
+                textureV(),
                 this.width,
                 this.height,
                 256,

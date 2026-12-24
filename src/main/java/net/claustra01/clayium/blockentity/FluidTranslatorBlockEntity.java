@@ -1,10 +1,10 @@
 package net.claustra01.clayium.blockentity;
 
 import javax.annotation.Nullable;
-import net.claustra01.clayium.component.ClayiumDataComponentTypes;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.claustra01.clayium.registry.ClayiumDataComponents;
 import net.claustra01.clayium.transfer.ClayiumFluidTransfer;
+import net.claustra01.clayium.transfer.FluidContainerHelper;
 import net.claustra01.clayium.util.ClayDirection;
 import net.claustra01.clayium.util.ClayDirection.RelativeSide;
 import net.minecraft.core.BlockPos;
@@ -86,7 +86,14 @@ public class FluidTranslatorBlockEntity extends TieredClayContainerBlockEntity {
     }
 
     public IFluidHandler getFluidHandler(@Nullable Direction side) {
+        // Original TileFluidTranslator accepts passive transfers on every face.
+        // Routes select which faces actively push/pull fluid or containers.
         return this.tank;
+    }
+
+    @Override
+    public boolean isItemValidForSlot(int slot, ItemStack stack) {
+        return slot == SLOT_CONTAINER_IN && FluidContainerHelper.isFluidContainer(stack);
     }
 
     public boolean canPushOrPullContainers() {

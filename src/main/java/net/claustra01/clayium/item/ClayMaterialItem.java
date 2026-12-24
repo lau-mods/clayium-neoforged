@@ -4,6 +4,7 @@ import java.util.List;
 import javax.annotation.Nullable;
 import net.claustra01.clayium.material.CMaterial;
 import net.claustra01.clayium.material.CShape;
+import net.claustra01.clayium.util.ClayiumTooltips;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Item;
@@ -63,6 +64,7 @@ public class ClayMaterialItem extends Item implements ITieredItem {
             List<Component> tooltip,
             TooltipFlag flag) {
         super.appendHoverText(stack, context, tooltip, flag);
+        ClayiumTooltips.appendLocalizedTooltip(tooltip, stack.getDescriptionId() + ".tooltip", flag);
         if (this.tier >= 0) {
             tooltip.add(Component.translatable("gui.Common.tier", this.tier).withStyle(ChatFormatting.GRAY));
         }

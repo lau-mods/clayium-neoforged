@@ -33,8 +33,11 @@ public class QuartzCrucibleBlockEntity extends BlockEntity {
             return;
         }
         if (be.ingotQuantity > 0) {
-            be.craftTime++;
-            be.setChanged();
+            int maxTime = MAX_CAPACITY * TIME_PER_INGOT;
+            if (be.craftTime < maxTime) {
+                be.craftTime++;
+                be.setChanged();
+            }
         }
     }
 
@@ -85,14 +88,14 @@ public class QuartzCrucibleBlockEntity extends BlockEntity {
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        tag.putShort("CraftTime", (short) this.craftTime);
+        tag.putInt("CraftTime", this.craftTime);
         tag.putShort("IngotQuantity", (short) this.ingotQuantity);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
-        this.craftTime = tag.getShort("CraftTime");
+        this.craftTime = tag.getInt("CraftTime");
         this.ingotQuantity = tag.getShort("IngotQuantity");
     }
 }

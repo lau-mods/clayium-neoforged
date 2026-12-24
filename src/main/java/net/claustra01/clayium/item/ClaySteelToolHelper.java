@@ -20,6 +20,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -28,13 +29,16 @@ import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.GameMasterBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.CollisionContext;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 
@@ -47,6 +51,7 @@ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 public final class ClaySteelToolHelper {
     private static final Map<UUID, Direction> LAST_HIT_SIDE = new ConcurrentHashMap<>();
     private static final ThreadLocal<Boolean> HARVESTING = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> COMPUTING_BREAK_SPEED = ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private ClaySteelToolHelper() {}
 
@@ -89,6 +94,9 @@ public final class ClaySteelToolHelper {
 
     @SubscribeEvent
     public static void onBreakSpeed(PlayerEvent.BreakSpeed event) {
+        if (Boolean.TRUE.equals(COMPUTING_BREAK_SPEED.get())) {
+            return;
+        }
         Player player = event.getEntity();
         ItemStack stack = player.getMainHandItem();
         if (!isClaySteelTool(stack)) {
@@ -107,19 +115,24 @@ public final class ClaySteelToolHelper {
 
         List<BlockPos> targets = getHarvestedPositions(stack, origin, player, hitSide);
         float reciprocalSum = 0.0F;
-        for (BlockPos targetPos : targets) {
-            BlockState targetState = level.getBlockState(targetPos);
-            if (targetState.isAir()) {
-                continue;
+        COMPUTING_BREAK_SPEED.set(Boolean.TRUE);
+        try {
+            for (BlockPos targetPos : targets) {
+                BlockState targetState = level.getBlockState(targetPos);
+                if (targetState.isAir()) {
+                    continue;
+                }
+                float hardness = targetState.getDestroySpeed(level, targetPos);
+                if (hardness < 0.0F) {
+                    reciprocalSum = Float.POSITIVE_INFINITY;
+                    break;
+                }
+                float destroyProgress = targetState.getDestroyProgress(player, level, targetPos);
+                float speed = destroyProgress * 30.0F;
+                reciprocalSum += (speed <= 0.0F) ? Float.POSITIVE_INFINITY : (1.0F / speed);
             }
-            float hardness = targetState.getDestroySpeed(level, targetPos);
-            if (hardness < 0.0F) {
-                reciprocalSum = Float.POSITIVE_INFINITY;
-                break;
-            }
-            float destroyProgress = targetState.getDestroyProgress(player, level, targetPos);
-            float speed = destroyProgress * 30.0F;
-            reciprocalSum += (speed <= 0.0F) ? Float.POSITIVE_INFINITY : (1.0F / speed);
+        } finally {
+            COMPUTING_BREAK_SPEED.set(Boolean.FALSE);
         }
 
         if (reciprocalSum == 0.0F) {
@@ -178,11 +191,15 @@ public final class ClaySteelToolHelper {
         }
 
         if (mode == maxRange) {
-            BlockPos placePos = clickedPos.relative(context.getClickedFace());
             BlockPlaceContext placeCtx = new BlockPlaceContext(context);
-            if (level.getBlockState(placePos).canBeReplaced(placeCtx)) {
+            BlockPos placePos = placeCtx.getClickedPos();
+            BlockState clayState = Blocks.CLAY.defaultBlockState();
+            if (level.isInWorldBounds(placePos)
+                    && player.mayUseItemAt(placePos, context.getClickedFace(), stack)
+                    && placeCtx.canPlace()
+                    && level.isUnobstructed(clayState, placePos, CollisionContext.of(player))) {
                 if (!level.isClientSide) {
-                    level.setBlock(placePos, Blocks.CLAY.defaultBlockState(), Block.UPDATE_ALL);
+                    level.setBlock(placePos, clayState, Block.UPDATE_ALL);
                 }
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
@@ -194,7 +211,7 @@ public final class ClaySteelToolHelper {
         if (!(level instanceof ServerLevel serverLevel) || !(entity instanceof ServerPlayer player)) {
             return;
         }
-        if (Boolean.TRUE.equals(HARVESTING.get())) {
+        if (Boolean.TRUE.equals(HARVESTING.get()) || stack.isEmpty()) {
             return;
         }
         Direction hitSide = resolveHittingSide(player);
@@ -203,28 +220,42 @@ public final class ClaySteelToolHelper {
         }
 
         List<BlockPos> targets = getHarvestedPositions(stack, pos, player, hitSide);
+        ItemStack dropTool = stack.copy();
+        var gameType = player.gameMode.getGameModeForPlayer();
         HARVESTING.set(Boolean.TRUE);
         try {
-            int extraBroken = 0;
             for (BlockPos targetPos : targets) {
                 if (targetPos.equals(pos)) {
                     continue;
                 }
+                if (!player.isCreative() && stack.isEmpty()) {
+                    break;
+                }
+                if (!serverLevel.isInWorldBounds(targetPos)
+                        || player.blockActionRestricted(serverLevel, targetPos, gameType)) {
+                    continue;
+                }
                 BlockState targetState = serverLevel.getBlockState(targetPos);
-                if (targetState.isAir() || targetState.getDestroySpeed(serverLevel, targetPos) < 0.0F) {
+                if (targetState.isAir()
+                        || targetState.getDestroySpeed(serverLevel, targetPos) < 0.0F
+                        || (targetState.getBlock() instanceof GameMasterBlock && !player.canUseGameMasterBlocks())) {
+                    continue;
+                }
+                if (CommonHooks.fireBlockBreak(serverLevel, gameType, player, targetPos, targetState).isCanceled()) {
                     continue;
                 }
                 BlockEntity be = serverLevel.getBlockEntity(targetPos);
                 boolean canHarvest = player.hasCorrectToolForDrops(targetState, serverLevel, targetPos);
                 if (serverLevel.removeBlock(targetPos, false)) {
+                    serverLevel.levelEvent(2001, targetPos, Block.getId(targetState));
                     if (canHarvest) {
-                        Block.dropResources(targetState, serverLevel, targetPos, be, player, stack);
+                        Block.dropResources(targetState, serverLevel, targetPos, be, player, dropTool);
+                        targetState.spawnAfterBreak(serverLevel, targetPos, dropTool, true);
                     }
-                    extraBroken++;
+                    if (!player.isCreative()) {
+                        stack.hurtAndBreak(1, serverLevel, player, item -> player.onEquippedItemBroken(item, EquipmentSlot.MAINHAND));
+                    }
                 }
-            }
-            if (extraBroken > 0 && !player.isCreative()) {
-                stack.hurtAndBreak(extraBroken, serverLevel, player, item -> {});
             }
         } finally {
             HARVESTING.set(Boolean.FALSE);

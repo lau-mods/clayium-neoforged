@@ -14,6 +14,10 @@ import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
 public final class FluidContainerHelper {
     private FluidContainerHelper() {}
 
+    public static boolean isFluidContainer(ItemStack stack) {
+        return !stack.isEmpty() && getFluidHandler(stack.copyWithCount(1)).isPresent();
+    }
+
     public static Optional<IFluidHandlerItem> getFluidHandler(ItemStack singleCopy) {
         if (singleCopy.isEmpty()) {
             return Optional.empty();

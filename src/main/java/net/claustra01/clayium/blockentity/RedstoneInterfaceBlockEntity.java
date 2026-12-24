@@ -61,6 +61,7 @@ public class RedstoneInterfaceBlockEntity extends BlockEntity implements ISynchr
 
     public void setControlState(String state) {
         this.controlState = state != null ? state : "None";
+        this.lastSignal = -1;
         markForSync();
     }
 
@@ -132,7 +133,11 @@ public class RedstoneInterfaceBlockEntity extends BlockEntity implements ISynchr
         if (coreLevel == null) {
             return null;
         }
-        BlockEntity be = coreLevel.getBlockEntity(this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ));
+        BlockPos target = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
+        if (!coreLevel.hasChunkAt(target)) {
+            return null;
+        }
+        BlockEntity be = coreLevel.getBlockEntity(target);
         return be instanceof IExternalControl ctrl ? ctrl : null;
     }
 
@@ -140,7 +145,7 @@ public class RedstoneInterfaceBlockEntity extends BlockEntity implements ISynchr
         Level coreLevel = getCoreLevel();
         if (coreLevel != null && (this.coreOffsetX != 0 || this.coreOffsetY != 0 || this.coreOffsetZ != 0 || this.coreDimension != null)) {
             BlockPos target = this.worldPosition.offset(this.coreOffsetX, this.coreOffsetY, this.coreOffsetZ);
-            if (coreLevel.getBlockEntity(target) instanceof IExternalControl) {
+            if (coreLevel.hasChunkAt(target) && coreLevel.getBlockEntity(target) instanceof IExternalControl) {
                 this.synced = true;
                 return true;
             }
@@ -150,6 +155,9 @@ public class RedstoneInterfaceBlockEntity extends BlockEntity implements ISynchr
     }
 
     public int getProvidingWeakPower() {
+        if (this.level != null && this.level.isClientSide) {
+            return this.lastPower;
+        }
         IExternalControl core = getCore();
         if (core == null) {
             return 0;
@@ -201,8 +209,6 @@ public class RedstoneInterfaceBlockEntity extends BlockEntity implements ISynchr
                 case "Do work once" -> {
                     if (this.lastSignal <= 0 && signal > 0) {
                         core.doWorkOnce();
-                    } else if (core.isDoingWork()) {
-                        core.stopWork();
                     }
                 }
                 default -> {}

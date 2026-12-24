@@ -24,12 +24,11 @@ public class FEGeneratorMenu extends ClayiumBaseMenu {
     private final int[] clientShorts = new int[DATA_SLOT_COUNT];
 
     public FEGeneratorMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public FEGeneratorMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public FEGeneratorMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.FE_GENERATOR.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.generator = be instanceof FEGeneratorBlockEntity feGen ? feGen : null;
         initializeLayout();
 

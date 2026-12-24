@@ -1,13 +1,10 @@
 package net.claustra01.clayium.client.renderer;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.claustra01.clayium.blockentity.AreaActivatorBlockEntity;
 import net.claustra01.clayium.blockentity.AreaMinerBlockEntity;
 import net.claustra01.clayium.blockentity.ClayContainerBlockEntity;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.AABB;
@@ -45,14 +42,8 @@ public class AreaMachineRenderer<T extends ClayContainerBlockEntity> extends Cla
         }
         BlockPos pos = be.getBlockPos();
         AABB relBox = worldBox.move(-pos.getX(), -pos.getY(), -pos.getZ());
-        ClayMarkerRenderer.renderBlueSelectionBox(poseStack, bufferSource, relBox);
-
-        VertexConsumer box = bufferSource.getBuffer(RenderType.debugFilledBox());
-        LevelRenderer.addChainedFilledBoxVertices(
-                poseStack, box, 0.0, 0.0, 0.0, 1.0, 1.0, 1.0, 1.0F, 0.0F, 0.0F, 0.3F
-        );
-        VertexConsumer lines = bufferSource.getBuffer(RenderType.lines());
-        LevelRenderer.renderLineBox(poseStack, lines, new AABB(0.0, 0.0, 0.0, 1.0, 1.0, 1.0).inflate(0.002), 1.0F, 0.0F, 0.0F, 1.0F);
+        ClayMarkerRenderer.renderBox(poseStack, bufferSource, relBox, boxState, false);
+        ClayMarkerRenderer.renderBox(poseStack, bufferSource, new AABB(0, 0, 0, 1, 1, 1), boxState, true);
     }
 
     @Override

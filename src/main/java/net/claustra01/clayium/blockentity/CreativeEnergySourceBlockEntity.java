@@ -45,7 +45,6 @@ public class CreativeEnergySourceBlockEntity extends BufferBlockEntity {
 
     @Override
     public boolean canExtractItemUnsafe(int slot, ItemStack stack, int route) {
-        this.items.set(0, getEnergeticClay());
         return slot == 0;
     }
 

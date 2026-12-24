@@ -6,6 +6,7 @@ import net.claustra01.clayium.blockentity.ISynchronizedInterface;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.LevelRenderer;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.core.BlockPos;
@@ -84,10 +85,10 @@ public final class InterfaceOverlayHelper {
         Font font = mc.font;
         Matrix4f textMat = poseStack.last().pose();
         float x1 = -font.width(blockName) / 2.0F;
-        font.drawInBatch(Component.literal(blockName), x1, 0.0F, 0xFFFFFFFF, false, textMat, bufferSource, Font.DisplayMode.SEE_THROUGH, 0x80000000, packedLight);
+        font.drawInBatch(Component.literal(blockName), x1, 0.0F, 0xFFFFFFFF, false, textMat, bufferSource, Font.DisplayMode.SEE_THROUGH, 0x80000000, LightTexture.FULL_BRIGHT);
         poseStack.scale(0.6F, 0.6F, 0.6F);
         float x2 = -font.width(coordsLine) / 2.0F;
-        font.drawInBatch(Component.literal(coordsLine), x2, 18.0F, 0xFFFFFFFF, false, textMat, bufferSource, Font.DisplayMode.SEE_THROUGH, 0x80000000, packedLight);
+        font.drawInBatch(Component.literal(coordsLine), x2, 18.0F, 0xFFFFFFFF, false, textMat, bufferSource, Font.DisplayMode.SEE_THROUGH, 0x80000000, LightTexture.FULL_BRIGHT);
         poseStack.popPose();
         poseStack.popPose();
 

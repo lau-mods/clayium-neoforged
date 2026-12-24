@@ -231,6 +231,13 @@ public class AutoCrafterBlockEntity extends TieredClayContainerBlockEntity {
                 break;
             }
         }
+        if (!activeInBuffer) {
+            for (int i = 0; i < 9; i++) {
+                if (getStack(15 + i).isEmpty() != getStack(i).isEmpty()) {
+                    return ItemStack.EMPTY;
+                }
+            }
+        }
         int baseIdx = activeInBuffer ? 24 : 0;
         List<ItemStack> grid = new ArrayList<>(9);
         boolean changed = false;

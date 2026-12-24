@@ -5,6 +5,9 @@ import net.claustra01.clayium.blockentity.RedstoneInterfaceBlockEntity;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.network.chat.Component;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -13,6 +16,7 @@ import net.minecraft.world.level.block.entity.BlockEntityTicker;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.phys.BlockHitResult;
 
 /**
  * Redstone Interface block emitting and reading redstone signals linked to a target machine.
@@ -43,6 +47,25 @@ public class RedstoneInterfaceBlock extends ClayContainerBlock {
             return ri.getProvidingWeakPower();
         }
         return 0;
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            BlockHitResult hit) {
+        if (level.getBlockEntity(pos) instanceof RedstoneInterfaceBlockEntity ri) {
+            if (!level.isClientSide) {
+                if (!player.isShiftKeyDown()) {
+                    ri.cycleControlState();
+                }
+                player.sendSystemMessage(Component.literal(ri.getControlState()));
+            }
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
+        return super.useWithoutItem(state, level, pos, player, hit);
     }
 
     @Nullable

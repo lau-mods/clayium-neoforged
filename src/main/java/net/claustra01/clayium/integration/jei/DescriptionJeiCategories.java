@@ -308,7 +308,7 @@ public final class DescriptionJeiCategories {
 
         @Override
         public int getHeight() {
-            return COMPACT_HEIGHT;
+            return 80;
         }
 
         @Override
@@ -334,7 +334,7 @@ public final class DescriptionJeiCategories {
                 GuiGraphics guiGraphics,
                 double mouseX,
                 double mouseY) {
-            drawExtendedBackground(this.topPane, this.slotBg, guiGraphics, COMPACT_HEIGHT);
+            drawExtendedBackground(this.topPane, this.slotBg, guiGraphics, 80);
             this.progressEmpty.draw(guiGraphics, 71, 21);
             this.progressAnimated.draw(guiGraphics, 71, 21);
 

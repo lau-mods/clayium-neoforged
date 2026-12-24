@@ -5,7 +5,6 @@ import net.claustra01.clayium.blockentity.AbstractClayMachineBlockEntity;
 import net.claustra01.clayium.blockentity.AssemblerBlockEntity;
 import net.claustra01.clayium.blockentity.BlastFurnaceBlockEntity;
 import net.claustra01.clayium.blockentity.CACondenserBlockEntity;
-import net.claustra01.clayium.blockentity.CAInjectorBlockEntity;
 import net.claustra01.clayium.blockentity.CAReactorBlockEntity;
 import net.claustra01.clayium.blockentity.CentrifugeBlockEntity;
 import net.claustra01.clayium.blockentity.ChemicalMetalSeparatorBlockEntity;
@@ -17,8 +16,10 @@ import net.claustra01.clayium.recipe.ClayMachineRecipeLookup;
 import net.claustra01.clayium.recipe.SmelterRecipeHelper;
 import net.claustra01.clayium.registry.ClayiumItems;
 import net.claustra01.clayium.registry.ClayiumMenus;
+import net.claustra01.clayium.util.UtilTier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
@@ -40,34 +41,67 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     public static final int PROGRESS_CA_REACTOR = 4;
 
     public static final int BUTTON_MANUAL_CRAFT = 1;
+    public static final int BUTTON_REACTOR_STATUS = 2;
+
+    enum Layout {
+        SIMPLE(1, PROGRESS_FURNACE),
+        ASSEMBLER(2, PROGRESS_FURNACE),
+        CENTRIFUGE(1, PROGRESS_FURNACE),
+        CHEMICAL_REACTOR(2, PROGRESS_FURNACE),
+        SEPARATOR(1, PROGRESS_SEPARATOR),
+        BLAST_FURNACE(2, PROGRESS_BLAST_FURNACE),
+        REACTOR(2, PROGRESS_REACTOR),
+        CA_REACTOR(1, PROGRESS_CA_REACTOR);
+
+        final int inputs;
+        final int progressMode;
+
+        Layout(int inputs, int progressMode) {
+            this.inputs = inputs;
+            this.progressMode = progressMode;
+        }
+
+        static Layout forMachine(@Nullable AbstractClayMachineBlockEntity machine) {
+            return switch (machine) {
+                case ChemicalMetalSeparatorBlockEntity ignored -> SEPARATOR;
+                case CentrifugeBlockEntity ignored -> CENTRIFUGE;
+                // All multiblock controllers inherit ChemicalReactor, but CA has only slots 0 and 1 exposed.
+                case CAReactorBlockEntity ignored -> CA_REACTOR;
+                case ReactorBlockEntity ignored -> REACTOR;
+                case BlastFurnaceBlockEntity ignored -> BLAST_FURNACE;
+                case ChemicalReactorBlockEntity ignored -> CHEMICAL_REACTOR;
+                case AssemblerBlockEntity ignored -> ASSEMBLER;
+                case PANDuplicatorBlockEntity ignored -> ASSEMBLER;
+                case null, default -> SIMPLE;
+            };
+        }
+    }
 
     @Nullable
     private final AbstractClayMachineBlockEntity machine;
     private final Container container;
-    private final int layoutKind;
+    private final Layout layout;
     private final int resultSlotNum;
-    private final int progressMode;
     private final String recipeCategoryId;
 
     private final ContainerData syncedData;
     private final int[] clientSynced = new int[31];
 
     public ProcessingMachineMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos(), buf.readableBytes() > 0 ? buf.readUtf() : "");
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos(), buf.readableBytes() > 0 ? buf.readUtf() : "");
     }
 
     public ProcessingMachineMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
-        this(containerId, playerInv, targetPos, interactionPos, "");
+        this(containerId, playerInv, playerInv.player.level().getBlockEntity(targetPos), interactionPos, "");
     }
 
     public ProcessingMachineMenu(
             int containerId,
             Inventory playerInv,
-            BlockPos targetPos,
+            BlockEntity be,
             BlockPos interactionPos,
             String syncedCategoryId) {
         super(ClayiumMenus.PROCESSING_MACHINE.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.machine = be instanceof AbstractClayMachineBlockEntity m ? m : null;
         this.container = this.machine != null ? wrapContainer(this.machine) : new SimpleContainer(20);
         if (syncedCategoryId != null && !syncedCategoryId.isEmpty()) {
@@ -78,37 +112,29 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
             this.recipeCategoryId = this.machine != null ? this.machine.getRecipeCategoryId() : "";
         }
 
-        if (this.machine instanceof ChemicalMetalSeparatorBlockEntity) {
-            this.layoutKind = 4;
-            this.resultSlotNum = 16;
-            this.progressMode = PROGRESS_SEPARATOR;
-        } else if (this.machine instanceof CentrifugeBlockEntity cf) {
-            this.layoutKind = 2;
-            this.resultSlotNum = Math.max(1, Math.min(4, cf.resultSlotNum));
-            this.progressMode = PROGRESS_FURNACE;
-        } else if (this.machine instanceof BlastFurnaceBlockEntity) {
-            this.layoutKind = 3;
-            this.resultSlotNum = 2;
-            this.progressMode = this.machine instanceof ReactorBlockEntity ? PROGRESS_REACTOR : PROGRESS_BLAST_FURNACE;
-        } else if (this.machine instanceof ChemicalReactorBlockEntity) {
-            this.layoutKind = 3;
-            this.resultSlotNum = 2;
-            this.progressMode = PROGRESS_FURNACE;
-        } else if (this.machine instanceof AssemblerBlockEntity
-                || this.machine instanceof CAInjectorBlockEntity
-                || this.machine instanceof PANDuplicatorBlockEntity) {
-            this.layoutKind = 1;
-            this.resultSlotNum = 1;
-            this.progressMode = PROGRESS_FURNACE;
-        } else {
-            this.layoutKind = 0;
-            this.resultSlotNum = 1;
-            this.progressMode = this.machine instanceof CAReactorBlockEntity ? PROGRESS_CA_REACTOR : PROGRESS_FURNACE;
-        }
-
+        this.layout = Layout.forMachine(this.machine);
+        this.resultSlotNum = this.machine instanceof CentrifugeBlockEntity cf ? Math.clamp(cf.resultSlotNum, 1, 4) : 1;
         initializeLayout();
 
         this.syncedData = new ContainerData() {
+            private long lastResonanceTick = Long.MIN_VALUE;
+            private double resonance;
+
+            private double caValue() {
+                if (machine instanceof CAReactorBlockEntity reactor) {
+                    return reactor.getEfficiency();
+                }
+                if (machine instanceof CACondenserBlockEntity condenser) {
+                    // Four data slots must share a single scan of the surrounding 5x5x5 cube.
+                    if (this.lastResonanceTick != level.getGameTime()) {
+                        this.resonance = condenser.getResonance();
+                        this.lastResonanceTick = level.getGameTime();
+                    }
+                    return this.resonance;
+                }
+                return 0.0;
+            }
+
             @Override
             public int get(int index) {
                 if (machine == null || level.isClientSide) {
@@ -137,27 +163,18 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
                     return shorts[index - 23];
                 }
                 if (index >= 27 && index < 31) {
-                    double efficiency = machine instanceof CAReactorBlockEntity car ? car.getEfficiency() : 0.0;
-                    putLongIntoDataSlots(Double.doubleToRawLongBits(efficiency), shorts);
+                    putLongIntoDataSlots(Double.doubleToRawLongBits(caValue()), shorts);
                     return shorts[index - 27];
                 }
                 return switch (index) {
                     case 16 -> machine.getTier();
                     case 17 -> machine.getRecipeTier();
                     case 18 -> (int) Math.round(machine.overclockTotalFactor * 1000.0);
-                    case 19 -> machine.canPushButton() != 0 ? 1 : 0;
+                    case 19 -> UtilTier.canManualCraft(machine.getTier()) && machine.canPushButton() != 0 ? 1 : 0;
                     case 20 -> machine instanceof net.claustra01.clayium.blockentity.AbstractMultiblockMachineBlockEntity mb
                             ? (mb.constructed ? 1 : 0)
                             : 1;
-                    case 21 -> {
-                        if (machine instanceof CAReactorBlockEntity car) {
-                            yield (int) Math.round(car.reactorRank * 1000.0);
-                        }
-                        if (machine instanceof CACondenserBlockEntity cac) {
-                            yield (int) Math.round(cac.getResonance() * 10000.0);
-                        }
-                        yield 0;
-                    }
+                    case 21 -> machine instanceof CAReactorBlockEntity car ? (int) Math.round(car.reactorRank * 1000.0) : 0;
                     case 22 -> machine instanceof CAReactorBlockEntity car ? car.reactorHullNum : 0;
                     default -> 0;
                 };
@@ -178,22 +195,22 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
 
     @Override
     protected void configureLayout() {
-        if (this.layoutKind == 4) {
+        if (this.layout == Layout.SEPARATOR) {
             this.machineGuiSizeY = 96;
-        } else if (this.layoutKind == 2) {
+        } else if (this.layout == Layout.CENTRIFUGE) {
             this.machineGuiSizeY = (this.resultSlotNum + 1) * 9 + 46;
         }
     }
 
     @Override
     protected void addMachineSlots() {
-        switch (this.layoutKind) {
-            case 1 -> {
+        switch (this.layout) {
+            case ASSEMBLER -> {
                 addSlot(new ClaySlot(this.container, 0, 32, 35, SlotTextureKind.IMPORT_1));
                 addSlot(new ClaySlot(this.container, 1, 50, 35, SlotTextureKind.IMPORT_2));
                 addSlot(new ClayResultSlot(this.container, 2, 116, 35, SlotTextureKind.LARGE));
             }
-            case 2 -> {
+            case CENTRIFUGE -> {
                 addSlot(new ClaySlot(this.container, 0, 44, 35, SlotTextureKind.LARGE));
                 for (int i = 0; i < this.resultSlotNum; i++) {
                     addSlot(new ClayResultSlot(
@@ -205,13 +222,13 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
                     ));
                 }
             }
-            case 3 -> {
+            case CHEMICAL_REACTOR, BLAST_FURNACE, REACTOR -> {
                 addSlot(new ClaySlot(this.container, 0, 32, 35, SlotTextureKind.IMPORT_1));
                 addSlot(new ClaySlot(this.container, 1, 50, 35, SlotTextureKind.IMPORT_2));
                 addSlot(new ClayResultSlot(this.container, 2, 110, 35, SlotTextureKind.EXPORT_1));
                 addSlot(new ClayResultSlot(this.container, 3, 128, 35, SlotTextureKind.EXPORT_2));
             }
-            case 4 -> {
+            case SEPARATOR -> {
                 addSlot(new ClaySlot(this.container, 0, 25, 44, SlotTextureKind.LARGE));
                 for (int i = 0; i < 4; i++) {
                     for (int j = 0; j < 4; j++) {
@@ -219,7 +236,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
                     }
                 }
             }
-            default -> {
+            case SIMPLE, CA_REACTOR -> {
                 addSlot(new ClaySlot(this.container, 0, 44, 35, SlotTextureKind.LARGE));
                 addSlot(new ClayResultSlot(this.container, 1, 116, 35, SlotTextureKind.LARGE));
             }
@@ -227,7 +244,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     }
 
     public int getProgressMode() {
-        return this.progressMode;
+        return this.layout.progressMode;
     }
 
     public long getMachineCraftTime() {
@@ -279,6 +296,10 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     }
 
     public double getCaEfficiency() {
+        return this.layout == Layout.CA_REACTOR ? syncedCaValue() : 0.0;
+    }
+
+    private double syncedCaValue() {
         return Double.longBitsToDouble(readLongFrom4Shorts(
                 this.syncedData.get(27),
                 this.syncedData.get(28),
@@ -304,7 +325,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     }
 
     public double getCaResonance() {
-        return this.syncedData.get(21) / 10000.0;
+        return isCaCondenser() ? syncedCaValue() : 0.0;
     }
 
     public int getCaHullNum() {
@@ -340,7 +361,14 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
 
     @Override
     public void handleGuiButton(ServerPlayer player, int buttonId) {
-        if (buttonId == BUTTON_MANUAL_CRAFT && this.machine != null && stillValid(player)) {
+        if (this.machine == null || !stillValid(player)) {
+            return;
+        }
+        if (buttonId == BUTTON_REACTOR_STATUS && this.machine instanceof CAReactorBlockEntity reactor) {
+            if (!reactor.constructed && !reactor.errorMessage.isEmpty()) {
+                player.sendSystemMessage(Component.literal(reactor.errorMessage));
+            }
+        } else if (buttonId == BUTTON_MANUAL_CRAFT && UtilTier.canManualCraft(this.machine.getTier())) {
             this.machine.pushButton();
             broadcastChanges();
         }
@@ -351,10 +379,7 @@ public class ProcessingMachineMenu extends ClayiumBaseMenu implements IClayButto
     }
 
     public int getInputSlotCount() {
-        return switch (this.layoutKind) {
-            case 1, 3 -> 2;
-            default -> 1;
-        };
+        return this.layout.inputs;
     }
 
     @Override

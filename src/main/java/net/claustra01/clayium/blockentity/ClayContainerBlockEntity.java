@@ -26,11 +26,14 @@ import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.NonNullList;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
+import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.world.ContainerHelper;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -203,6 +206,10 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
     }
 
     public boolean canInsertToSide(int slot, ItemStack stack, RelativeSide relSide) {
+        return canInsertToSideDefault(slot, stack, relSide);
+    }
+
+    protected final boolean canInsertToSideDefault(int slot, ItemStack stack, RelativeSide relSide) {
         if (stack.isEmpty() || !isItemValidForSlot(slot, stack)) {
             return false;
         }
@@ -433,7 +440,9 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
                     player.sendSystemMessage(Component.literal("Applied ").append(stored.getHoverName()));
                 } else if (!this.filters.get(sIdx).isEmpty()) {
                     ItemStack copied = ClayiumFilterMatcher.withCopyFlag(this.filters.get(sIdx).copyWithCount(1), true);
-                    player.setItemInHand(player.getUsedItemHand(), copied);
+                    // Instant block interactions do not set LivingEntity's active use hand.
+                    InteractionHand hand = stack == player.getOffhandItem() ? InteractionHand.OFF_HAND : InteractionHand.MAIN_HAND;
+                    player.setItemInHand(hand, copied);
                     player.sendSystemMessage(Component.literal("Copied ").append(copied.getHoverName()));
                 }
             }
@@ -548,7 +557,19 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
     @Override
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
-        if (!this.items.isEmpty()) {
+        if (this.items.size() > 256) {
+            // ContainerHelper stores Slot in a byte. The largest metal chest has 832 slots.
+            ListTag entries = new ListTag();
+            for (int slot = 0; slot < this.items.size(); slot++) {
+                ItemStack stack = this.items.get(slot);
+                if (!stack.isEmpty()) {
+                    CompoundTag entry = new CompoundTag();
+                    entry.putInt("Slot", slot);
+                    entries.add(stack.save(registries, entry));
+                }
+            }
+            tag.put("Items", entries);
+        } else if (!this.items.isEmpty()) {
             ContainerHelper.saveAllItems(tag, this.items, false, registries);
         }
         if (this.customName != null && !this.customName.isEmpty()) {
@@ -572,7 +593,26 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
         for (int i = 0; i < this.items.size(); i++) {
             this.items.set(i, ItemStack.EMPTY);
         }
-        if (tag.contains("Items")) {
+        if (this.items.size() > 256) {
+            int previous = -1;
+            ListTag entries = tag.getList("Items", Tag.TAG_COMPOUND);
+            for (int i = 0; i < entries.size(); i++) {
+                CompoundTag entry = entries.getCompound(i);
+                int slot = entry.getInt("Slot");
+                if (entry.contains("Slot", Tag.TAG_BYTE)) {
+                    // Old saves are ordered by slot. Unwrap visible byte rollovers so
+                    // a later page cannot overwrite an earlier stack on migration.
+                    slot &= 255;
+                    while (slot <= previous) {
+                        slot += 256;
+                    }
+                }
+                if (slot >= 0 && slot < this.items.size()) {
+                    this.items.set(slot, ItemStack.parse(registries, entry).orElse(ItemStack.EMPTY));
+                    previous = slot;
+                }
+            }
+        } else if (tag.contains("Items")) {
             ContainerHelper.loadAllItems(tag, this.items, registries);
         }
         this.customName = tag.contains("CustomName") ? tag.getString("CustomName") : null;
@@ -625,12 +665,40 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
 
         @Override
         public int getSlots() {
-            return ClayContainerBlockEntity.this.items.size();
+            return getInventorySize();
+        }
+
+        // An unsided capability ignores face settings, but must never expose
+        // recipe previews, filter templates, unused tier slots or work buffers.
+        private boolean allowsUnsided(int slot, ItemStack stack, boolean inserting) {
+            if (slot < 0 || slot >= getSlots()) {
+                return false;
+            }
+            if (listSlotsInsert.isEmpty() && listSlotsExtract.isEmpty()) {
+                // Manual-only inventories (crafting grid, PAN adapter sub-items).
+                for (int realSlot : slotsDrop) {
+                    if (slot == realSlot) {
+                        return true;
+                    }
+                }
+            }
+            int routeCount = inserting ? listSlotsInsert.size() : listSlotsExtract.size();
+            for (int route = 0; route < routeCount; route++) {
+                if (inserting ? canInsertItemUnsafe(slot, stack, route) : canExtractItemUnsafe(slot, stack, route)) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         @Override
         public ItemStack getStackInSlot(int slot) {
-            return getStack(slot);
+            ItemStack current = getStack(slot);
+            if (this.side == null && !current.isEmpty()
+                    && !allowsUnsided(slot, current, true) && !allowsUnsided(slot, current, false)) {
+                return ItemStack.EMPTY;
+            }
+            return current;
         }
 
         @Override
@@ -638,11 +706,7 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
             if (stack.isEmpty() || slot < 0 || slot >= getSlots()) {
                 return stack;
             }
-            if (this.side != null) {
-                if (!canInsertToSide(slot, stack, toRelativeSide(this.side))) {
-                    return stack;
-                }
-            } else if (!isItemValidForSlot(slot, stack)) {
+            if (!isItemValid(slot, stack)) {
                 return stack;
             }
 
@@ -676,7 +740,8 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
             if (existing.isEmpty()) {
                 return ItemStack.EMPTY;
             }
-            if (this.side != null && !canExtractFromSide(slot, existing, toRelativeSide(this.side))) {
+            if (this.side == null ? !allowsUnsided(slot, existing, false)
+                    : !canExtractFromSide(slot, existing, toRelativeSide(this.side))) {
                 return ItemStack.EMPTY;
             }
             int taken = Math.min(amount, existing.getCount());
@@ -702,7 +767,7 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
             if (this.side != null) {
                 return canInsertToSide(slot, stack, toRelativeSide(this.side));
             }
-            return isItemValidForSlot(slot, stack);
+            return allowsUnsided(slot, stack, true) && isItemValidForSlot(slot, stack);
         }
     }
 

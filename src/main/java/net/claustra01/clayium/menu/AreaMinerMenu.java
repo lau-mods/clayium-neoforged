@@ -34,12 +34,11 @@ public class AreaMinerMenu extends ClayiumBaseMenu implements IClayButtonMenu {
     private final int[] synced = new int[10]; // 0..3 CE, 4..7 laser, 8 state, 9 boxState
 
     public AreaMinerMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public AreaMinerMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public AreaMinerMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.AREA_MINER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.miner = be instanceof AreaMinerBlockEntity m ? m : null;
         this.container = this.miner != null ? wrapContainer(this.miner) : new SimpleContainer(40);
         this.tier = this.miner != null ? this.miner.getTier() : 8;

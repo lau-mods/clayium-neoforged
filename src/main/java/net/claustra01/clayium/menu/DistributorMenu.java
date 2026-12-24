@@ -21,12 +21,11 @@ public class DistributorMenu extends ClayiumBaseMenu {
     private final Container container;
 
     public DistributorMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public DistributorMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public DistributorMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.DISTRIBUTOR.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.distributor = be instanceof DistributorBlockEntity d ? d : null;
         this.container = this.distributor != null ? wrapContainer(this.distributor) : new SimpleContainer(48);
         initializeLayout();

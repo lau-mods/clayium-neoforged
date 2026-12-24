@@ -3,6 +3,7 @@ package net.claustra01.clayium.blockentity;
 import java.util.List;
 import net.claustra01.clayium.filter.ClayiumFilterMatcher;
 import net.claustra01.clayium.registry.ClayiumBlockEntities;
+import net.claustra01.clayium.transfer.ClayiumTransfer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
@@ -18,18 +19,11 @@ public class AreaCollectorBlockEntity extends AreaMinerBlockEntity {
     }
 
     @Override
-    protected void initParams() {
-        super.initParams();
-        this.energyPerTick = 100L;
-        this.progressPerTick = 100L;
-        this.progressPerJob = 10L;
-        this.maxJobCountInLoop = 1000;
-    }
-
-    @Override
     protected void initParamsByTier(int tier) {
         super.initParamsByTier(tier);
+        // AreaMiner field initializers run after the virtual initParams() call.
         this.energyPerTick = 100L;
+        this.progressPerJob = 10L;
         this.state = initState();
     }
 
@@ -54,45 +48,39 @@ public class AreaCollectorBlockEntity extends AreaMinerBlockEntity {
             if (ClayiumFilterMatcher.isFilter(filter) && !ClayiumFilterMatcher.match(filter, entityStack)) {
                 continue;
             }
-            while (!entityStack.isEmpty() && this.progress >= this.progressPerJob) {
-                ItemStack single = entityStack.copyWithCount(1);
-                if (!insertSingleItem(single)) {
-                    return;
-                }
-                this.progress -= this.progressPerJob;
-                entityStack.shrink(1);
-                if (entityStack.isEmpty()) {
-                    entity.discard();
-                    break;
-                }
-                entity.setItem(entityStack);
-                if (this.state == STATE_ONCE_RUNNING) {
-                    setState(STATE_STOPPED);
-                    return;
-                }
+            int moved = collect(entityStack);
+            if (moved == entityStack.getCount()) {
+                entity.discard();
+            } else if (moved > 0) {
+                // Keep the old tracked stack untouched so the client sees the new count.
+                entity.setItem(entityStack.copyWithCount(entityStack.getCount() - moved));
+            }
+            if (!isDoingWork() || this.progress < this.progressPerJob) {
+                break;
             }
         }
         this.progress = 0L;
     }
 
-    private boolean insertSingleItem(ItemStack single) {
-        for (int i = 0; i < this.slotNum; i++) {
-            ItemStack existing = getStack(i);
-            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, single)) {
-                int max = Math.min(64, existing.getMaxStackSize());
-                if (existing.getCount() < max) {
-                    existing.grow(1);
-                    markForSync();
-                    return true;
-                }
-            }
+    int collect(ItemStack stack) {
+        int requested = (int) Math.min(stack.getCount(), this.progress / this.progressPerJob);
+        if (requested <= 0 || !isDoingWork()) {
+            return 0;
         }
-        for (int i = 0; i < this.slotNum; i++) {
-            if (getStack(i).isEmpty()) {
-                setStack(i, single);
-                return true;
-            }
+        if (this.state == STATE_ONCE_RUNNING) {
+            requested = 1;
         }
-        return false;
+        ItemStack remainder = ClayiumTransfer.produceItemStack(
+                stack.copyWithCount(requested), this.items, 0, this.slotNum, getInventoryStackLimit(0));
+        int moved = requested - remainder.getCount();
+        if (moved > 0) {
+            this.progress -= moved * this.progressPerJob;
+            if (this.state == STATE_ONCE_RUNNING) {
+                this.progress = 0L;
+                setState(STATE_STOPPED);
+            }
+            markForSync();
+        }
+        return moved;
     }
 }

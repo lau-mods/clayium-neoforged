@@ -40,6 +40,8 @@ public class MetalChestBlockEntity extends ClayContainerBlockEntity {
         }
         this.listSlotsInsert.add(allSlots);
         this.listSlotsExtract.add(allSlots);
+        this.insertRoutes = new int[]{0, 0, 0, 0, 0, 0};
+        this.extractRoutes = new int[]{0, 0, 0, 0, 0, 0};
         this.slotsDrop = allSlots;
     }
 

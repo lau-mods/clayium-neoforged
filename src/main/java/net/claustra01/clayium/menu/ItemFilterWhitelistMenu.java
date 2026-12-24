@@ -12,6 +12,7 @@ import net.minecraft.world.Container;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -132,8 +133,28 @@ public class ItemFilterWhitelistMenu extends ClayiumBaseMenu {
                 public boolean mayPickup(Player player) {
                     return slotCol != heldSlotIndex;
                 }
+
+                @Override
+                public boolean mayPlace(ItemStack stack) {
+                    return slotCol != heldSlotIndex;
+                }
             });
         }
+    }
+
+    @Override
+    public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (clickType == ClickType.SWAP
+                && (button == this.heldSlotIndex || (this.heldSlotIndex < 0 && button == Inventory.SLOT_OFFHAND))) {
+            return;
+        }
+        if (this.heldSlotIndex >= 0 && slotId >= 0 && slotId < this.slots.size()) {
+            Slot target = this.slots.get(slotId);
+            if (target.container == this.playerInventory && target.getContainerSlot() == this.heldSlotIndex) {
+                return;
+            }
+        }
+        super.clicked(slotId, button, clickType, player);
     }
 
     @Override

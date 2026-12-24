@@ -47,9 +47,8 @@ public class ClaySteelPickaxeItem extends PickaxeItem implements ITieredItem {
 
     @Override
     public boolean mineBlock(ItemStack stack, Level level, BlockState state, BlockPos pos, LivingEntity entity) {
-        boolean result = super.mineBlock(stack, level, state, pos, entity);
         ClaySteelToolHelper.handleMineBlock(stack, level, pos, entity);
-        return result;
+        return !stack.isEmpty() && super.mineBlock(stack, level, state, pos, entity);
     }
 
     @Override

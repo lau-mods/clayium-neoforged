@@ -35,24 +35,23 @@ public class PANAdapterMenu extends ClayiumBaseMenu implements IClayButtonMenu {
         this(
                 containerId,
                 playerInv,
-                buf.readBlockPos(),
+                readTarget(buf),
                 buf.readBlockPos(),
                 buf.readableBytes() > 0 ? buf.readVarInt() : 0
         );
     }
 
     public PANAdapterMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
-        this(containerId, playerInv, targetPos, interactionPos, 0);
+        this(containerId, playerInv, playerInv.player.level().getBlockEntity(targetPos), interactionPos, 0);
     }
 
     public PANAdapterMenu(
             int containerId,
             Inventory playerInv,
-            BlockPos targetPos,
+            BlockEntity be,
             BlockPos interactionPos,
             int syncedPageNum) {
         super(ClayiumMenus.PAN_ADAPTER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.adapter = be instanceof PANAdapterBlockEntity pa ? pa : null;
         int resolvedPages = syncedPageNum > 0
                 ? syncedPageNum
@@ -166,11 +165,20 @@ public class PANAdapterMenu extends ClayiumBaseMenu implements IClayButtonMenu {
 
     @Override
     public void clicked(int slotId, int button, ClickType clickType, Player player) {
+        if (slotId >= 0 && slotId < this.machineSlotCount && !this.slots.get(slotId).isActive()) {
+            return;
+        }
         super.clicked(slotId, button, clickType, player);
         if (!this.level.isClientSide && this.adapter != null && slotId >= 0 && slotId < this.machineSlotCount) {
             this.adapter.onSlotChange();
             broadcastChanges();
         }
+    }
+
+    @Override
+    public boolean stillValid(Player player) {
+        return (this.level.isClientSide || (this.adapter != null && !this.adapter.isRemoved()))
+                && super.stillValid(player);
     }
 
     @Override

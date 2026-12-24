@@ -24,12 +24,11 @@ public class AutoCrafterMenu extends ClayiumBaseMenu {
     private final int[] energyShorts = new int[4];
 
     public AutoCrafterMenu(int containerId, Inventory playerInv, FriendlyByteBuf buf) {
-        this(containerId, playerInv, buf.readBlockPos(), buf.readBlockPos());
+        this(containerId, playerInv, readTarget(buf), buf.readBlockPos());
     }
 
-    public AutoCrafterMenu(int containerId, Inventory playerInv, BlockPos targetPos, BlockPos interactionPos) {
+    public AutoCrafterMenu(int containerId, Inventory playerInv, BlockEntity be, BlockPos interactionPos) {
         super(ClayiumMenus.AUTO_CRAFTER.get(), containerId, playerInv, interactionPos, null, null);
-        BlockEntity be = playerInv.player.level().getBlockEntity(targetPos);
         this.crafter = be instanceof AutoCrafterBlockEntity ac ? ac : null;
         this.container = this.crafter != null ? wrapContainer(this.crafter) : new SimpleContainer(43);
         initializeLayout();

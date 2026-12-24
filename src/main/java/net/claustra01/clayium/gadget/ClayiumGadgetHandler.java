@@ -40,9 +40,7 @@ public final class ClayiumGadgetHandler {
     public static final ResourceLocation HEALTH_MODIFIER_ID = ClayiumMod.id("gadget_health");
     public static final ResourceLocation LONG_ARM_MODIFIER_ID = ClayiumMod.id("gadget_long_arm");
 
-    private static final Map<FlightKey, Integer> PREVIOUS_FLIGHT_LEVEL = new ConcurrentHashMap<>();
-
-    private record FlightKey(UUID playerId, boolean clientSide) {}
+    private static final Map<UUID, Integer> PREVIOUS_FLIGHT_LEVEL = new ConcurrentHashMap<>();
 
     public record GadgetScanResult(
             int overclockLevel,
@@ -174,13 +172,15 @@ public final class ClayiumGadgetHandler {
         Player player = event.getEntity();
         GadgetScanResult scan = scanGadgets(player);
 
-        applyHealth(player, scan.healthLevel());
-        applyLongArm(player, scan.longArmLevel());
+        if (!player.level().isClientSide) {
+            applyHealth(player, scan.healthLevel());
+            applyLongArm(player, scan.longArmLevel());
+        }
         applyFlight(player, scan.flightLevel());
 
-        if (!player.level().isClientSide && scan.autoEatLevel() >= 0 && player.canEat(false)) {
+        if (!player.level().isClientSide && scan.autoEatLevel() >= 0 && player.getFoodData().needsFood()) {
             for (ItemStack eatStack : scan.autoEatStacks()) {
-                if (eatStack.getItem() instanceof GadgetItem g && player.canEat(false)) {
+                if (eatStack.getItem() instanceof GadgetItem g && player.getFoodData().needsFood()) {
                     tryAutoEat(player, eatStack, g.getLevel());
                 }
             }
@@ -189,9 +189,7 @@ public final class ClayiumGadgetHandler {
 
     @SubscribeEvent
     public static void onPlayerLoggedOut(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID id = event.getEntity().getUUID();
-        PREVIOUS_FLIGHT_LEVEL.remove(new FlightKey(id, false));
-        PREVIOUS_FLIGHT_LEVEL.remove(new FlightKey(id, true));
+        PREVIOUS_FLIGHT_LEVEL.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent
@@ -239,7 +237,7 @@ public final class ClayiumGadgetHandler {
         if (healthLevel >= 0) {
             if (existing == null || Double.compare(existing.amount(), expected) != 0) {
                 attr.removeModifier(HEALTH_MODIFIER_ID);
-                attr.addTransientModifier(new AttributeModifier(HEALTH_MODIFIER_ID, expected, AttributeModifier.Operation.ADD_VALUE));
+                attr.addPermanentModifier(new AttributeModifier(HEALTH_MODIFIER_ID, expected, AttributeModifier.Operation.ADD_VALUE));
             }
         } else if (existing != null) {
             attr.removeModifier(HEALTH_MODIFIER_ID);
@@ -275,25 +273,26 @@ public final class ClayiumGadgetHandler {
     }
 
     private static void applyFlight(Player player, int flightLevel) {
-        FlightKey key = new FlightKey(player.getUUID(), player.level().isClientSide);
+        if (flightLevel >= 0) {
+            Vec3 motion = player.getDeltaMovement();
+            player.fallDistance = computeDampenedFallDistance(player.fallDistance, motion.y);
+        }
+        if (player.level().isClientSide) {
+            return;
+        }
+        UUID key = player.getUUID();
         int oldMode = PREVIOUS_FLIGHT_LEVEL.getOrDefault(key, -1);
 
         if (flightLevel >= 0) {
             if (!player.getAbilities().mayfly) {
                 player.getAbilities().mayfly = true;
-                if (!player.level().isClientSide) {
-                    player.onUpdateAbilities();
-                }
+                player.onUpdateAbilities();
             }
-            Vec3 motion = player.getDeltaMovement();
-            player.fallDistance = computeDampenedFallDistance(player.fallDistance, motion.y);
         } else if (oldMode != -1 && !player.isCreative() && !player.isSpectator()) {
             if (player.getAbilities().mayfly || player.getAbilities().flying) {
                 player.getAbilities().mayfly = false;
                 player.getAbilities().flying = false;
-                if (!player.level().isClientSide) {
-                    player.onUpdateAbilities();
-                }
+                player.onUpdateAbilities();
             }
         }
         PREVIOUS_FLIGHT_LEVEL.put(key, flightLevel);

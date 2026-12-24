@@ -71,6 +71,12 @@ public class AutoTraderScreen extends ClayiumBaseScreen<AutoTraderMenu> {
     protected void renderBg(GuiGraphics guiGraphics, float partialTick, int mouseX, int mouseY) {
         super.renderBg(guiGraphics, partialTick, mouseX, mouseY);
         updateButtonStates();
+        MerchantOffer offer = getSelectedOffer();
+        if (offer != null) {
+            drawPreviewItem(guiGraphics, offer.getCostA(), this.leftPos + 36, this.topPos + 24);
+            drawPreviewItem(guiGraphics, offer.getCostB(), this.leftPos + 62, this.topPos + 24);
+            drawPreviewItem(guiGraphics, offer.getResult(), this.leftPos + 120, this.topPos + 24);
+        }
     }
 
     @Override
@@ -85,22 +91,15 @@ public class AutoTraderScreen extends ClayiumBaseScreen<AutoTraderMenu> {
     }
 
     @Override
-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+    protected void renderTooltip(GuiGraphics guiGraphics, int mouseX, int mouseY) {
+        super.renderTooltip(guiGraphics, mouseX, mouseY);
         MerchantOffer offer = getSelectedOffer();
-        if (offer == null) {
+        if (offer == null || !this.menu.getCarried().isEmpty()) {
             return;
         }
         ItemStack costA = offer.getCostA();
         ItemStack costB = offer.getCostB();
         ItemStack result = offer.getResult();
-
-        drawPreviewItem(guiGraphics, costA, this.leftPos + 36, this.topPos + 24);
-        if (!costB.isEmpty()) {
-            drawPreviewItem(guiGraphics, costB, this.leftPos + 62, this.topPos + 24);
-        }
-        drawPreviewItem(guiGraphics, result, this.leftPos + 120, this.topPos + 24);
-
         if (!costA.isEmpty() && isHovering(36, 24, 16, 16, mouseX, mouseY)) {
             guiGraphics.renderTooltip(this.font, costA, mouseX, mouseY);
         } else if (!costB.isEmpty() && isHovering(62, 24, 16, 16, mouseX, mouseY)) {

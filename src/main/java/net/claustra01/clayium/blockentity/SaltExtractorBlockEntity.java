@@ -63,7 +63,7 @@ public class SaltExtractorBlockEntity extends CobblestoneGeneratorBlockEntity {
 
     @Override
     public boolean canInsertToSide(int slot, ItemStack stack, RelativeSide relSide) {
-        return slot == this.clayEnergySlot && super.canInsertToSide(slot, stack, relSide);
+        return slot == this.clayEnergySlot && canInsertToSideDefault(slot, stack, relSide);
     }
 
     @Override
