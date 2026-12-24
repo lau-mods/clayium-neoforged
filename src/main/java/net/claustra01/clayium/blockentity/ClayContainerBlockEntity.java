@@ -594,22 +594,12 @@ public abstract class ClayContainerBlockEntity extends BlockEntity implements IG
             this.items.set(i, ItemStack.EMPTY);
         }
         if (this.items.size() > 256) {
-            int previous = -1;
             ListTag entries = tag.getList("Items", Tag.TAG_COMPOUND);
             for (int i = 0; i < entries.size(); i++) {
                 CompoundTag entry = entries.getCompound(i);
                 int slot = entry.getInt("Slot");
-                if (entry.contains("Slot", Tag.TAG_BYTE)) {
-                    // Old saves are ordered by slot. Unwrap visible byte rollovers so
-                    // a later page cannot overwrite an earlier stack on migration.
-                    slot &= 255;
-                    while (slot <= previous) {
-                        slot += 256;
-                    }
-                }
                 if (slot >= 0 && slot < this.items.size()) {
                     this.items.set(slot, ItemStack.parse(registries, entry).orElse(ItemStack.EMPTY));
-                    previous = slot;
                 }
             }
         } else if (tag.contains("Items")) {

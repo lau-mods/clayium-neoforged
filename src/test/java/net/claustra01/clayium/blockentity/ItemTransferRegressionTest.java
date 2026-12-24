@@ -12,7 +12,6 @@ import net.minecraft.core.RegistryAccess;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.Bootstrap;
-import net.minecraft.world.ContainerHelper;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.state.BlockState;
@@ -36,13 +35,12 @@ class ItemTransferRegressionTest {
     }
 
     @Test
-    void metalChestPreservesEverySlotAcrossByteBoundariesAndReadsLegacySaves() {
+    void metalChestPreservesEverySlotAcrossByteBoundaries() {
         MetalChestBlockEntity chest = new MetalChestBlockEntity(BlockPos.ZERO, state("europium_chest"));
         for (int i = 0; i < chest.getInventorySize(); i++) {
             chest.setStack(i, new ItemStack(i % 3 == 0 ? Items.GOLD_INGOT : Items.CLAY_BALL, i % 63 + 1));
         }
-        CompoundTag legacy = ContainerHelper.saveAllItems(new CompoundTag(), chest.getItems(), registries);
-        for (CompoundTag tag : new CompoundTag[]{legacy, chest.saveCustomOnly(registries), chest.getUpdateTag(registries)}) {
+        for (CompoundTag tag : new CompoundTag[]{chest.saveCustomOnly(registries), chest.getUpdateTag(registries)}) {
             MetalChestBlockEntity loaded = new MetalChestBlockEntity(BlockPos.ZERO, state("europium_chest"));
             loaded.loadCustomOnly(tag, registries);
             for (int i = 0; i < chest.getInventorySize(); i++) {
